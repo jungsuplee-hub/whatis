@@ -63,7 +63,7 @@ function OpcenterPresales({ai=false,lab=false,dm=false}:{ai?:boolean;lab?:boolea
     if(el.contentDocument?.readyState==='complete')resize()
     return ()=>{el.removeEventListener('load',resize);observer?.disconnect()}
   },[])
-  return <iframe ref={frame} className={"opcenter-presales-frame"+(lab?" opcenter-lab-frame":"")} allowFullScreen src={dm?"./mes/dm/?embed=1":lab?"./mes/?embed=1":ai?"./mes/ai/?embed=1":"./mes/presales/?embed=1"} title={dm?"Siemens DM 고객 소개":lab?"MES 실습 연구실":ai?"Opcenter AI Deep Dive":"Opcenter Presales Field Guide"}/>
+  return <iframe ref={frame} className={"opcenter-presales-frame"+(lab?" opcenter-lab-frame":"")} allowFullScreen src={dm?"./mes/dm/?embed=1&v=957aa12":lab?"./mes/?embed=1":ai?"./mes/ai/?embed=1":"./mes/presales/?embed=1"} title={dm?"Siemens DM 고객 소개":lab?"MES 실습 연구실":ai?"Opcenter AI Deep Dive":"Opcenter Presales Field Guide"}/>
 }
 
 function App(){
