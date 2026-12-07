@@ -1,0 +1,392 @@
+import { useState } from 'react'
+import { Head, Analogy, Block, Takeaways, Pill } from './AiParts'
+import { PageRef, BookNote, ExamSheet, CompareTable, MiniQuiz, type ExamItem, type QuizItem } from './CompParts'
+
+/* ==================================================== 1. 작은 CPU 시뮬레이터 */
+
+type Phase = 'F' | 'D' | 'E' | 'W'
+type Word = [number, number] // [동작 코드, 오퍼랜드]
+
+const PROG: Word[] = [[1, 8], [2, 9], [3, 10], [0, 0]]
+const OPS = ['HALT', 'LOAD', 'ADD', 'STORE']
+const PHASES: { k: Phase; short: string; name: string }[] = [
+  { k: 'F', short: 'FI', name: '가져오기' },
+  { k: 'D', short: 'DI', name: '해석' },
+  { k: 'E', short: 'EI', name: '실행' },
+  { k: 'W', short: 'WB', name: '기록' },
+]
+
+type Cpu = { pc: number; ir: Word | null; ac: number; mem: number[]; next: Phase; last: Phase | null; res: number | null; clock: number; halted: boolean; msg: string }
+
+const two = (n: number) => String(n).padStart(2, '0')
+const asText = (w: Word) => (w[0] === 0 ? 'HALT' : `${OPS[w[0]]} ${w[1]}`)
+
+function boot(a: number, b: number): Cpu {
+  const mem = new Array<number>(11).fill(0)
+  mem[8] = a
+  mem[9] = b
+  return { pc: 0, ir: null, ac: 0, mem, next: 'F', last: null, res: null, clock: 0, halted: false, msg: '준비됐어요. "한 박자 진행"을 눌러 클록 신호를 한 번 보내 보세요.' }
+}
+
+function tick(s: Cpu): Cpu {
+  if (s.halted) return s
+  const clock = s.clock + 1
+  if (s.next === 'F') {
+    const ir = PROG[s.pc]
+    return { ...s, ir, pc: s.pc + 1, clock, last: 'F', next: 'D', msg: `FI · PC가 가리키는 ${s.pc}번 주소에서 명령 ${two(ir[0])} ${two(ir[1])}을 IR로 가져오고, PC를 ${s.pc + 1}로 올렸어요.` }
+  }
+  const ir = s.ir as Word
+  if (s.next === 'D') {
+    const what = ir[0] === 0 ? '더 할 일이 없다는 뜻(멈춤)이에요' : `${OPS[ir[0]]} 명령이고, 오퍼랜드 ${ir[1]}는 메모리 주소예요`
+    return { ...s, clock, last: 'D', next: 'E', msg: `DI · 명령 해독기가 IR을 해석해요. 동작 코드 ${two(ir[0])}는 ${what}.` }
+  }
+  if (s.next === 'E') {
+    let res: number | null = null
+    let msg = 'EI · 더 할 일이 없어요.'
+    if (ir[0] === 1) { res = s.mem[ir[1]]; msg = `EI · 메모리 ${ir[1]}번 칸에서 값 ${res}을 읽어 왔어요.` }
+    else if (ir[0] === 2) { res = s.ac + s.mem[ir[1]]; msg = `EI · ALU가 AC(${s.ac})와 메모리 ${ir[1]}번 칸(${s.mem[ir[1]]})을 더해 ${res}을 만들었어요.` }
+    else if (ir[0] === 3) { res = s.ac; msg = `EI · 저장할 값 ${res}을 준비했어요.` }
+    return { ...s, res, clock, last: 'E', next: 'W', msg }
+  }
+  if (ir[0] === 0) return { ...s, clock, last: 'W', halted: true, msg: 'WB · HALT를 만나 멈췄어요. 프로그램이 끝났어요.' }
+  if (ir[0] === 3) {
+    const mem = s.mem.slice()
+    mem[ir[1]] = s.res as number
+    return { ...s, mem, clock, last: 'W', next: 'F', msg: `WB · 결과 ${s.res}을 메모리 ${ir[1]}번 칸에 기록했어요.` }
+  }
+  return { ...s, ac: s.res as number, clock, last: 'W', next: 'F', msg: `WB · 결과 ${s.res}을 AC에 기록했어요.` }
+}
+
+const clampNum = (v: string) => Math.max(0, Math.min(99, Math.floor(Number(v) || 0)))
+
+function CpuSim() {
+  const [a, setA] = useState(7)
+  const [b, setB] = useState(5)
+  const [cpu, setCpu] = useState<Cpu>(() => boot(7, 5))
+  const op = cpu.ir ? cpu.ir[0] : -1
+  const arg = cpu.ir ? cpu.ir[1] : -1
+  const hotCtrl = cpu.last === 'F' || cpu.last === 'D'
+  const hotAlu = cpu.last === 'E' && op === 2
+  const hotAc = cpu.last === 'W' && (op === 1 || op === 2)
+  const readRow = cpu.last === 'E' && (op === 1 || op === 2) ? arg : cpu.last === 'W' && op === 3 ? arg : -1
+  const fetchedRow = cpu.last === 'F' ? cpu.pc - 1 : -1
+  const rows = [0, 1, 2, 3, 8, 9, 10]
+
+  const reset = (na = a, nb = b) => setCpu(boot(na, nb))
+  const runInstr = () => setCpu(s => {
+    let c = s
+    do { c = tick(c) } while (!c.halted && c.next !== 'F')
+    return c
+  })
+
+  return (
+    <div className="aic-panel cc-cpu">
+      <div className="cc-inputs">
+        <label>첫 번째 수 <input className="cc-num" type="number" inputMode="numeric" min={0} max={99} value={a} onChange={e => { const v = clampNum(e.target.value); setA(v); reset(v, b) }} /></label>
+        <label>두 번째 수 <input className="cc-num" type="number" inputMode="numeric" min={0} max={99} value={b} onChange={e => { const v = clampNum(e.target.value); setB(v); reset(a, v) }} /></label>
+        <span className="aic-note small">두 수를 더해서 메모리 10번 칸에 저장하는 프로그램이에요.</span>
+      </div>
+
+      <ol className="cc-phases" aria-label="명령어 수행 4단계">
+        {PHASES.map(p => (
+          <li key={p.k} className={(cpu.last === p.k ? 'done ' : '') + (!cpu.halted && cpu.next === p.k ? 'next' : '')}>
+            <b>{p.short}</b><span>{p.name}</span>
+          </li>
+        ))}
+      </ol>
+
+      <div className="cc-machine">
+        <div className="cc-units">
+          <div className={'cc-unit' + (hotCtrl ? ' hot' : '')}>
+            <h3>제어 장치</h3>
+            <small>명령을 읽고 해석해서 지시를 내려요</small>
+            <dl>
+              <div><dt>PC <em>다음 명령의 주소</em></dt><dd>{cpu.pc}</dd></div>
+              <div><dt>IR <em>지금 처리하는 명령</em></dt><dd>{cpu.ir ? `${two(cpu.ir[0])} ${two(cpu.ir[1])}` : '—'}</dd></div>
+            </dl>
+            {cpu.ir && <p className="cc-decoded">{asText(cpu.ir)} = 동작 코드 {two(cpu.ir[0])} + 오퍼랜드 {two(cpu.ir[1])}</p>}
+          </div>
+          <div className={'cc-unit' + (hotAlu ? ' hot' : '')}>
+            <h3>ALU</h3>
+            <small>덧셈 같은 산술·논리 연산을 해요</small>
+            <dl><div><dt>직전 연산 결과</dt><dd>{cpu.last === 'E' || cpu.last === 'W' ? (cpu.res ?? '—') : '—'}</dd></div></dl>
+          </div>
+          <div className={'cc-unit' + (hotAc ? ' hot' : '')}>
+            <h3>레지스터</h3>
+            <small>CPU 안의 아주 빠른 기억 칸이에요</small>
+            <dl><div><dt>AC <em>연산 결과를 임시로 보관</em></dt><dd>{cpu.ac}</dd></div></dl>
+          </div>
+        </div>
+
+        <div className="cc-memory">
+          <h3>메모리</h3>
+          <small>명령과 데이터가 같은 메모리에 있어요 (폰 노이만 구조)</small>
+          <table>
+            <thead><tr><th scope="col">주소</th><th scope="col">내용</th><th scope="col">종류</th></tr></thead>
+            <tbody>
+              {rows.map(r => (
+                <tr key={r} className={(r === readRow || r === fetchedRow ? 'hot ' : '') + (r === cpu.pc && !cpu.halted ? 'pc' : '')}>
+                  <th scope="row">{r === cpu.pc && !cpu.halted ? '▶ ' : ''}{r}</th>
+                  <td>{r < 4 ? `${asText(PROG[r])}  (${two(PROG[r][0])} ${two(PROG[r][1])})` : cpu.mem[r]}</td>
+                  <td>{r < 4 ? '명령' : '데이터'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <p className="cc-msg" aria-live="polite"><b>클록 {cpu.clock}번째</b> {cpu.msg}</p>
+      <div className="aic-row">
+        <button type="button" className="aic-btn" disabled={cpu.halted} onClick={() => setCpu(tick)}>한 박자 진행 (클록 1번)</button>
+        <button type="button" className="aic-btn ghost" disabled={cpu.halted} onClick={runInstr}>명령 하나 끝까지</button>
+        <button type="button" className="aic-btn ghost" onClick={() => reset()}>처음부터</button>
+      </div>
+      {cpu.halted && (
+        <p className="aic-donenote" role="status">끝났어요. 메모리 10번 칸에 {a} + {b} = <b>{cpu.mem[10]}</b>이(가) 저장됐어요. 명령 4개를 처리하는 데 클록 {cpu.clock}번이 걸렸어요 (명령마다 4번씩).</p>
+      )}
+    </div>
+  )
+}
+
+/* ============================================================ 2. 클록과 헤르츠 */
+
+function ClockLab() {
+  const [n, setN] = useState(10)
+  const [fa, setFa] = useState(4.0)
+  const [sa, setSa] = useState(2.0)
+  const [fb, setFb] = useState(3.0)
+  const [sb, setSb] = useState(1.0)
+  const time = (f: number, s: number) => (n * s) / (10 * f) // n은 '억 개', f는 GHz
+  const ta = time(fa, sa)
+  const tb = time(fb, sb)
+  const max = Math.max(ta, tb)
+  const rate = (f: number, s: number) => String(Math.round((f / s) * 10))
+  const faster = Math.abs(ta - tb) < 0.005 ? '두 CPU의 속도가 같아요' : ta < tb ? 'CPU A가 더 빨라요' : 'CPU B가 더 빨라요'
+
+  const row = (label: string, f: number, s: number, setF: (v: number) => void, setS: (v: number) => void, t: number, id: string) => (
+    <div className="cc-cpubox">
+      <h3>{label}</h3>
+      <div className="aic-slider">
+        <label htmlFor={id + '-f'}><span>클록 속도</span><b>{f.toFixed(1)} GHz</b></label>
+        <input id={id + '-f'} type="range" min={1} max={5} step={0.1} value={f} onChange={e => setF(Number(e.target.value))} />
+      </div>
+      <div className="aic-slider">
+        <label htmlFor={id + '-s'}><span>명령 하나당 평균 클록 수</span><b>{s.toFixed(1)}번</b></label>
+        <input id={id + '-s'} type="range" min={1} max={4} step={0.1} value={s} onChange={e => setS(Number(e.target.value))} />
+      </div>
+      <div className="cc-timebar"><i style={{ width: Math.max(4, (t / max) * 100) + '%' }} /></div>
+      <p><b>{t.toFixed(2)}초</b> <span className="aic-note small">· 초당 약 {rate(f, s)}억 개 처리</span></p>
+    </div>
+  )
+
+  return (
+    <div className="aic-panel">
+      <div className="aic-slider">
+        <label htmlFor="cc-clock-n"><span>실행할 명령의 수</span><b>{n}억 개</b></label>
+        <input id="cc-clock-n" type="range" min={1} max={50} step={1} value={n} onChange={e => setN(Number(e.target.value))} />
+      </div>
+      <div className="cc-twocpu">
+        {row('CPU A', fa, sa, setFa, setSa, ta, 'cc-a')}
+        {row('CPU B', fb, sb, setFb, setSb, tb, 'cc-b')}
+      </div>
+      <p className="aic-donenote" aria-live="polite"><b>{faster}.</b> 실행 시간 = 명령 수 × 명령당 클록 수 × 클록 한 번의 시간 (교재의 n × s × t)이에요.</p>
+    </div>
+  )
+}
+
+/* ========================================================= 3. RISC와 CISC */
+
+const CISC_CODE = ['MULT 5:7, 4:3']
+const RISC_CODE = ['LOAD A, 5:7', 'LOAD B, 4:3', 'PROD A, B', 'STORE 5:7, A']
+
+function IsaLab() {
+  const [kind, setKind] = useState<'CISC' | 'RISC'>('CISC')
+  const [x, setX] = useState(3)
+  const [sc, setSc] = useState(4)
+  const [sr, setSr] = useState(1.2)
+  const cisc = 1000 * sc
+  const risc = 1000 * x * sr
+  const max = Math.max(cisc, risc)
+  const verdict = Math.abs(cisc - risc) / max < 0.03 ? '거의 비슷해요' : risc < cisc ? `RISC가 약 ${Math.round((1 - risc / cisc) * 100)}% 적게 걸려요` : `CISC가 약 ${Math.round((1 - cisc / risc) * 100)}% 적게 걸려요`
+  const code = kind === 'CISC' ? CISC_CODE : RISC_CODE
+
+  return (
+    <div className="aic-panel">
+      <p className="aic-note small">같은 일("두 값을 곱해서 다시 저장")을 두 방식으로 쓰면 이렇게 달라요.</p>
+      <div className="aic-tabs" role="group" aria-label="명령어 방식">
+        <button type="button" aria-pressed={kind === 'CISC'} onClick={() => setKind('CISC')}>CISC · 복잡한 명령 하나</button>
+        <button type="button" aria-pressed={kind === 'RISC'} onClick={() => setKind('RISC')}>RISC · 단순한 명령 여러 개</button>
+      </div>
+      <ol className="cc-code" aria-live="polite">
+        {code.map(c => <li key={c}><code>{c}</code></li>)}
+      </ol>
+      <p>{kind === 'CISC' ? '명령 1개. 안에서 읽기·곱하기·쓰기를 여러 클록에 걸쳐 처리해요. 사람이 읽기에는 편해요.' : '명령 4개. 하나하나가 단순하고 길이가 비슷해서 파이프라인에 태우기 좋아요. 대신 명령 수가 늘어요.'}</p>
+
+      <h3 className="cc-sub">그럼 누가 더 빠를까요? 직접 바꿔 보세요</h3>
+      <div className="aic-slider">
+        <label htmlFor="cc-isa-x"><span>RISC로 쓰면 명령이 몇 배로 늘어나는가</span><b>{x.toFixed(1)}배</b></label>
+        <input id="cc-isa-x" type="range" min={1} max={5} step={0.1} value={x} onChange={e => setX(Number(e.target.value))} />
+      </div>
+      <div className="aic-slider">
+        <label htmlFor="cc-isa-sc"><span>CISC 명령 하나의 평균 클록 수</span><b>{sc.toFixed(1)}번</b></label>
+        <input id="cc-isa-sc" type="range" min={1} max={8} step={0.1} value={sc} onChange={e => setSc(Number(e.target.value))} />
+      </div>
+      <div className="aic-slider">
+        <label htmlFor="cc-isa-sr"><span>RISC 명령 하나의 평균 클록 수</span><b>{sr.toFixed(1)}번</b></label>
+        <input id="cc-isa-sr" type="range" min={1} max={2} step={0.1} value={sr} onChange={e => setSr(Number(e.target.value))} />
+      </div>
+      <div className="cc-bars2" aria-live="polite">
+        <div><span>CISC 총 {Math.round(cisc).toLocaleString('en-US')}클록</span><div className="cc-timebar"><i style={{ width: (cisc / max) * 100 + '%' }} /></div></div>
+        <div><span>RISC 총 {Math.round(risc).toLocaleString('en-US')}클록</span><div className="cc-timebar alt"><i style={{ width: (risc / max) * 100 + '%' }} /></div></div>
+      </div>
+      <p className="aic-donenote"><b>{verdict}.</b> 명령이 늘어도 하나당 클록이 크게 줄면 RISC가 이길 수 있어요. 어느 쪽이 항상 빠른 게 아니라 숫자의 균형이에요. (CISC 명령 1,000개 기준의 설명용 계산이에요.)</p>
+    </div>
+  )
+}
+
+/* ================================================================ 시험 정리 */
+
+const EXAM: ExamItem[] = [
+  {
+    term: '폰 노이만 구조',
+    def: '프로그램(명령어)과 데이터를 같은 메모리에 저장하고, 명령을 순차적으로 꺼내 실행하는 컴퓨터 구조.',
+    points: ['CPU · 메모리 · 입출력(디스크 포함)이 기본 골격', '명령어 로드 → 실행 → 저장을 순차 수행', '명령과 데이터가 하나의 버스를 공유해서 병목이 생길 수 있음'],
+  },
+  {
+    term: 'CPU의 구성',
+    def: '연산을 하는 ALU, 흐름을 통제하는 제어 장치, 내부 기억 장치인 레지스터로 이루어진다.',
+    points: ['ALU: 산술·논리 연산(가산기, 보수기, 누산기 등), FPU·정수·논리 연산 장치', '제어 장치: 프로그램 카운터(PC), 명령 레지스터(IR), 명령 해독기', '레지스터: 범용 레지스터와 전용 레지스터(PC 등)로 구분'],
+  },
+  {
+    term: '주요 레지스터',
+    def: 'CPU 안에서 가장 빠른 기억 장소.',
+    points: ['PC(Program Counter): 다음에 가져올 명령이 있는 메모리 주소', 'IR(Instruction Register): 현재 수행 중인 명령어', 'AC(Accumulator): 산술·논리 연산 결과를 임시로 기억'],
+  },
+  {
+    term: '명령어 구조',
+    def: '명령어 = 동작 코드(Op-code) + 오퍼랜드(Operand).',
+    points: ['동작 코드: 어떤 동작을 할지 구분', '오퍼랜드: 실행에 필요한 자료, 또는 자료가 저장된 위치'],
+  },
+  {
+    term: '명령어 수행 과정',
+    def: 'FI → DI → EI → WB 네 단계를 거친다.',
+    points: ['FI(Fetch): 메모리에서 명령을 읽어 오고 PC를 증가', 'DI(Decode): 명령을 해석', 'EI(Execute): ALU 등에서 실제로 수행', 'WB(Write Back): 결과를 기록. 단계마다 1클록이면 명령 하나에 4클록'],
+  },
+  {
+    term: '실행 시간',
+    def: '실행 시간 = n × s × t.',
+    points: ['n: 명령어 개수', 's: 명령어당 평균 동작 단계(클록) 수', 't: 한 단계의 수행 시간(클록 주기)', '클록(Hz)만 높다고 빠른 것이 아니라 s와 n도 함께 봐야 함'],
+  },
+]
+
+const QUIZ: QuizItem[] = [
+  {
+    q: '현재 수행 중인 명령어를 저장하고 있는 레지스터는 무엇일까요?',
+    options: ['PC (프로그램 카운터)', 'IR (명령 레지스터)', 'AC (누산기)', 'ALU'],
+    answer: 1,
+    why: 'IR은 지금 처리하는 명령을 담고, PC는 다음에 가져올 명령의 주소를, AC는 연산 결과를 임시로 담아요. ALU는 레지스터가 아니라 연산 장치예요.',
+  },
+  {
+    q: '명령어 한 개를 처리하는 네 단계의 올바른 순서는?',
+    options: ['해석 → 가져오기 → 실행 → 기록', '가져오기 → 실행 → 해석 → 기록', '가져오기 → 해석 → 실행 → 기록', '가져오기 → 기록 → 해석 → 실행'],
+    answer: 2,
+    why: 'FI(가져오기) → DI(해석) → EI(실행) → WB(기록)이에요. 해석을 하려면 먼저 명령을 가져와야 해요.',
+  },
+  {
+    q: 'CPU A는 4GHz에 명령당 평균 2클록, CPU B는 3GHz에 명령당 평균 1클록이에요. 같은 프로그램을 더 빨리 끝내는 쪽은?',
+    options: ['A, 클록이 더 높으니까', 'B, 명령당 클록이 더 적어서 결과적으로 더 빨라요', '정확히 같다', '알 수 없다'],
+    answer: 1,
+    why: '명령 수가 같을 때 걸리는 시간은 (명령당 클록 수 ÷ 클록 속도)에 비례해요. A는 2÷4=0.5, B는 1÷3≈0.33이라 B가 더 빨라요.',
+  },
+  {
+    q: 'RISC의 특징으로 알맞은 것은?',
+    options: ['명령어가 복잡하고 종류가 매우 많다', '메모리에는 Load와 Store 명령으로만 접근한다', '마이크로프로그램 제어가 필수다', '파이프라인을 쓰기 어렵다'],
+    answer: 1,
+    why: 'RISC는 단순한 명령을 규칙적으로 만들어 파이프라인과 슈퍼스칼라에 유리하고, 메모리 접근은 Load/Store로 제한해요.',
+  },
+  {
+    q: '"ADD 9"에서 숫자 9에 해당하는 것은?',
+    options: ['동작 코드(Op-code)', '오퍼랜드(Operand)', '프로그램 카운터', '클록'],
+    answer: 1,
+    why: '명령어는 동작 코드(ADD)와 오퍼랜드(9)로 이루어져요. 오퍼랜드는 실행에 필요한 자료나 그 자료의 저장 위치를 나타내요.',
+  },
+  {
+    q: '제어 신호를 하드웨어 회로로 직접 만들어 속도가 빠르지만 비싸고, RISC에 주로 쓰이는 제어 장치 구현 방식은?',
+    options: ['마이크로프로그램 방식', '고정 배선(Hardwired) 방식', '인터럽트 방식', '캐시 방식'],
+    answer: 1,
+    why: '고정 배선 방식은 속도가 빠르고 가격이 높으며 RISC에 쓰여요. 마이크로프로그램 방식은 제어 신호를 ROM에 저장해 두고 필요할 때 발생시켜서 느리지만 저렴하고, CISC에 쓰여요.',
+  },
+]
+
+/* ===================================================================== 본문 */
+
+export default function CompCh1() {
+  return (
+    <>
+      <Head
+        tag="1장 · 컴퓨터의 심장"
+        title="CPU는 명령을 어떻게 하나씩 처리할까요"
+        lead="컴퓨터가 하는 일은 결국 명령을 하나씩 가져와서 해석하고 실행하는 일의 반복이에요. 아주 작은 CPU를 직접 한 박자씩 움직여 보면서 PC, IR, ALU, 레지스터가 어떻게 협력하는지 봐요."
+      />
+      <PageRef pages="17–23쪽" />
+      <Analogy>
+        <b>주방의 요리사.</b> 메모리는 레시피 책과 재료 창고예요. PC는 "지금 몇 번째 줄 차례인지" 가리키는 손가락, IR은 지금 읽고 있는 한 줄이에요. 제어 장치가 읽어서 해석하고, ALU는 실제로 써는 도구이며, 레지스터는 손 닿는 도마 위 공간이에요. 클록은 "한 동작씩 해요" 하고 박자를 맞춰 주는 메트로놈이고요.
+      </Analogy>
+
+      <Block no="1 / 3" title="한 박자씩 CPU를 움직여 보세요">
+        <p>아래 프로그램은 두 수를 더해서 저장해요. 버튼을 한 번 누를 때마다 클록 신호가 한 번 들어가고, 명령 하나는 네 박자(FI → DI → EI → WB)에 끝나요. 색이 바뀐 곳이 지금 일하는 곳이에요.</p>
+        <CpuSim />
+        <p className="aic-note">교재는 CPU의 3대 부품으로 ALU, 제어 장치, 레지스터를 꼽아요. 명령도 데이터도 같은 메모리에 있고, 하나의 통로(버스)로 오가는 것이 폰 노이만 구조의 특징이에요. 이 통로가 좁아서 생기는 병목을 줄이려는 노력이 다음 장 이후의 이야기예요.</p>
+      </Block>
+
+      <Block no="2 / 3" title="헤르츠가 높으면 무조건 빠를까요?">
+        <p>클록(Clock)은 CPU에 일정한 간격으로 들어가는 전기 신호예요. 1Hz는 1초에 한 번이고, 4GHz는 1초에 40억 번이에요. 신호가 빠를수록 박자가 빠른 건 맞지만, 한 박자에 얼마나 일하느냐도 중요해요. 두 CPU의 값을 바꿔서 비교해 보세요.</p>
+        <ClockLab />
+        <BookNote>교재는 "Hz가 높으면 속도가 빠른 CPU"라고 정리해요. 시험에서는 이 표현을 쓰되, 실제 성능은 명령 수, 명령당 클록 수, 클록 속도가 함께 정한다는 점(n × s × t)을 기억하세요.</BookNote>
+      </Block>
+
+      <Block no="3 / 3" title="복잡한 명령 하나 vs 단순한 명령 여러 개">
+        <p>명령어를 설계하는 방식은 크게 두 갈래예요. 하나의 기능에 명령 하나를 두는 CISC, 단순한 명령을 조합해서 기능을 만드는 RISC예요.</p>
+        <IsaLab />
+        <CompareTable
+          caption="CISC와 RISC 비교"
+          head={['구분', 'CISC', 'RISC']}
+          rows={[
+            ['명령 처리', '명령 하나를 여러 사이클에 걸쳐 처리', '대부분의 명령을 하나의 사이클 안팎에 처리'],
+            ['메모리 접근', '많은 명령이 메모리를 직접 참조', 'Load/Store 명령만 메모리에 접근'],
+            ['파이프라인', '명령 길이와 시간이 제각각이라 적용이 어려움', '규칙적이라 파이프라인·슈퍼스칼라에 유리'],
+            ['소프트웨어 부담', '복잡한 마이크로프로그램(제어 장치)', '복잡한 컴파일러'],
+            ['제어 장치', '마이크로프로그램 방식이 일반적', '고정 배선(Hardwired) 방식이 일반적'],
+            ['예', 'x86 계열', 'ARM, MIPS, RISC-V'],
+          ]}
+        />
+        <BookNote>교재 표 1-3의 '장점' 행에는 CISC 칸에 "파이프라이닝 사용이 어려움"이라고 적혀 있어요. 이것은 장점이 아니라 CISC의 약점이에요. 위 표는 이 부분을 바로잡아 정리했어요. 또 요즘의 x86 CPU는 CISC 명령을 안에서 단순한 마이크로 연산으로 쪼개어 실행해서, 두 방식의 경계가 예전보다 흐려졌어요.</BookNote>
+      </Block>
+
+      <Takeaways items={[
+        'CPU는 명령을 가져오고(FI), 해석하고(DI), 실행하고(EI), 기록하는(WB) 네 단계를 쉬지 않고 반복해요.',
+        'PC는 다음 명령의 주소, IR은 지금 처리하는 명령, AC는 연산 결과를 잠시 담는 칸이에요.',
+        '성능은 클록 속도만이 아니라 명령 수 × 명령당 클록 수 × 클록 시간으로 정해져요.',
+        'CISC는 복잡한 명령으로 명령 수를 줄이고, RISC는 단순한 명령으로 파이프라인에 유리하게 만들어요.',
+      ]} />
+
+      <ExamSheet items={EXAM}>
+        <CompareTable
+          caption="제어 장치 구현 방식 비교"
+          head={['구분', '고정 배선(Hardwired)', '마이크로프로그램(Micro Program)']}
+          rows={[
+            ['신호 생성', '상태 계수기·PLA 같은 하드웨어 회로가 제어 신호를 만듦', '가능한 제어 신호 조합을 ROM에 저장해 두고 필요할 때 발생시킴(소프트웨어 방식)'],
+            ['속도', '빠름(고속 처리)', '상대적으로 느림'],
+            ['가격', '고가', '저렴'],
+            ['적용', 'RISC', 'CISC'],
+          ]}
+        />
+        <p className="aic-note small">EPIC(명시적 병렬 명령어 컴퓨팅)은 병렬 처리와 함께 다루는 편이 이해하기 쉬워서 다음 장 'VLIW와 EPIC'에서 정리해요.</p>
+      </ExamSheet>
+
+      <MiniQuiz id="cc1-quiz" items={QUIZ} />
+      <Pill tone="info">다음 장에서는 이 네 단계를 겹쳐서 훨씬 빠르게 만드는 기술을 만나요.</Pill>
+    </>
+  )
+}
