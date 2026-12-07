@@ -124,3 +124,84 @@ export function MiniQuiz({ id, items }: { id: string; items: QuizItem[] }) {
     </section>
   )
 }
+
+/* ---------------------------------------------------- 그림 칩 (작은 도식) */
+
+const SEP = new Set(['→', '←', '⇄', '↔', '+', '=', '|', '…', '×', '↓', '↑', '—', '÷'])
+
+/** ['CPU', '→', '캐시'] 처럼 낱말과 화살표로 작은 도식을 만든다 */
+export function Chips({ parts }: { parts: string[] }) {
+  return (
+    <span className="cc-chips" aria-label={parts.join(' ')}>
+      {parts.map((p, i) => (SEP.has(p) ? <i key={i} aria-hidden="true">{p}</i> : <b key={i}>{p}</b>))}
+    </span>
+  )
+}
+
+/* ------------------------------------------------- 그림으로 정리 (카드) */
+
+export type PicCard = { pic: string[]; t: string; d: string }
+
+export function PicSummary({ items }: { items: PicCard[] }) {
+  return (
+    <section className="cc-pics">
+      <span className="aic-eyebrow">그림으로 정리</span>
+      <h2>이 장을 카드 {items.length}장으로</h2>
+      <div className="cc-picgrid">
+        {items.map(c => (
+          <article key={c.t} className="cc-pic">
+            <div className="pic"><Chips parts={c.pic} /></div>
+            <h3>{c.t}</h3>
+            <p>{c.d}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+/* ------------------------------------------------------ 그림 비교 카드 */
+
+export type Side = { tag: string; title: string; pic?: ReactNode; points: string[]; good?: string; bad?: string }
+
+export function Vs({ sides, label }: { sides: Side[]; label: string }) {
+  return (
+    <div className={'cc-vs n' + sides.length} role="group" aria-label={label}>
+      {sides.map(s => (
+        <article key={s.title} className="cc-vscard">
+          <span className="cc-vstag">{s.tag}</span>
+          <h3>{s.title}</h3>
+          {s.pic && <div className="cc-vspic">{s.pic}</div>}
+          <ul>{s.points.map(p => <li key={p}>{p}</li>)}</ul>
+          {s.good && <p className="good"><b>좋은 점</b>{s.good}</p>}
+          {s.bad && <p className="bad"><b>아쉬운 점</b>{s.bad}</p>}
+        </article>
+      ))}
+    </div>
+  )
+}
+
+/* ---------------------------------------------------------- 단계 흐름 */
+
+export type FlowStep = { t: string; d: string }
+
+export function StepFlow({ steps, label }: { steps: FlowStep[]; label: string }) {
+  const [i, setI] = useState(0)
+  const last = steps.length - 1
+  return (
+    <div className="aic-panel">
+      <ol className="cc-flow" aria-label={label}>
+        {steps.map((s, k) => (
+          <li key={s.t} className={k === i ? 'on' : k < i ? 'done' : ''}>
+            <button type="button" aria-pressed={k === i} onClick={() => setI(k)}><b>{k + 1}</b><span>{s.t}</span></button>
+          </li>
+        ))}
+      </ol>
+      <p className="cc-msg" aria-live="polite"><b>{i + 1}단계</b>{steps[i].d}</p>
+      <div className="aic-row">
+        <button type="button" className="aic-btn" disabled={i === last} onClick={() => setI(i + 1)}>다음 단계</button>
+        <button type="button" className="aic-btn ghost" disabled={i === 0} onClick={() => setI(0)}>처음부터</button>
+      </div>
+    </div>
+  )
+}

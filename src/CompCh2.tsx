@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Head, Analogy, Block, Takeaways, Pill } from './AiParts'
-import { PageRef, BookNote, ExamSheet, CompareTable, MiniQuiz, Interview, Deeper, type ExamItem, type QuizItem } from './CompParts'
+import { Head, Analogy, Block, Pill } from './AiParts'
+import { PageRef, BookNote, ExamSheet, CompareTable, MiniQuiz, Interview, Deeper, PicSummary, Vs, Chips, type ExamItem, type QuizItem } from './CompParts'
 
 /* ================================================ 1. 파이프라인 시간표 */
 
@@ -384,36 +384,48 @@ const QUIZ: QuizItem[] = [
 export default function CompCh2() {
   return (
     <>
-      <Head
-        tag="2장 · 더 빠르게"
-        title="한 번에 더 많이, 겹쳐서, 나눠서"
-        lead="클록을 올리는 것만으로는 한계가 와요. 그래서 컴퓨터는 명령을 겹쳐서 처리하고, 여러 개를 동시에 처리하고, 여러 코어가 일을 나눠 맡는 길을 찾았어요. 시간표를 직접 그려 보며 큰 흐름을 잡아 봐요."
-      />
+      <Head tag="2장 · 더 빠르게" title="겹치고, 동시에, 나눠서" lead="박자(클록)를 마냥 빠르게 할 수는 없어요. 그래서 컴퓨터는 세 갈래로 빨라졌어요. 그림으로 하나씩 봐요." />
       <PageRef pages="24–33쪽" />
-      <Analogy>
-        <b>세탁소의 작업 라인.</b> 빨래를 한 벌씩 씻고, 말리고, 다리고, 포장까지 끝낸 뒤에 다음 빨래를 시작하면 앞의 기계들은 계속 놀아요. 첫 빨래가 건조기로 가면 바로 두 번째를 세탁기에 넣는 것이 파이프라인이에요. 세탁기를 여러 대 두면 한 번에 여러 개를 처리하고, 직원을 늘리면 코어를 늘리는 것과 같아요.
-      </Analogy>
+      <div className="cc-open">
+        <h2>빨라지는 세 갈래</h2>
+        <Vs label="빨라지는 세 갈래" sides={[
+          { tag: '1 · 겹치기', title: '파이프라인', pic: <Chips parts={['씻기', '→', '말리기', '→', '개기']} />, points: ['앞 빨래가 건조기로 가면 다음 빨래를 바로 세탁기에'] },
+          { tag: '2 · 동시에', title: '슈퍼스칼라', pic: <Chips parts={['세탁기', '+', '세탁기']} />, points: ['계산 장치를 여러 개 두고 한 박자에 여러 명령'] },
+          { tag: '3 · 나눠서', title: '멀티코어 · 멀티프로세서', pic: <Chips parts={['직원', '+', '직원', '+', '직원']} />, points: ['CPU(코어)를 여러 개 두고 일을 나눠 맡겨요'] },
+        ]} />
+      </div>
+      <Analogy><b>세탁소.</b> 한 벌씩 씻고·말리고·개고 나서야 다음 빨래를 시작하면 기계들이 놀아요. 겹치고(파이프라인), 기계를 늘리고(슈퍼스칼라), 직원을 늘리면(멀티코어) 빨라져요.</Analogy>
 
-      <Block no="1 / 3" title="파이프라인: 겹쳐서 처리해요">
-        <p>1장에서 본 명령 하나의 네 단계를 겹치면 시간표가 어떻게 바뀌는지 봐요. 명령 개수를 바꿔 보세요.</p>
+      <Block no="1 / 4" title="겹치기: 파이프라인 시간표">
+        <p>색칸 하나가 한 박자예요. "순서대로"와 "파이프라인"을 번갈아 눌러 시간표 길이를 비교해 보세요.</p>
         <PipelineLab uid="pl" />
       </Block>
 
-      <Block no="2 / 3" title="계산기를 늘리면 끝없이 빨라질까요?">
-        <p>8개의 계산 명령이 있어요. 어떤 명령은 다른 명령의 결과가 있어야 시작할 수 있어요. 동시에 처리할 수 있는 유닛 수를 바꿔 보세요.</p>
+      <Block no="2 / 4" title="동시에: 계산 장치를 늘리면 끝없이 빨라질까요?">
+        <p>8개의 계산 중 몇 개는 앞의 결과가 있어야 시작할 수 있어요. 장치 수를 늘려 보세요. 어느 순간부터 줄이 더 짧아지지 않아요.</p>
         <WidthLab simple />
       </Block>
 
-      <Block no="3 / 3" title="코어를 두 배로 늘리면 두 배 빨라질까요?">
-        <p>요즘 CPU는 코어를 여러 개 넣어서 일을 나눠 맡겨요. 그런데 일 중에 순서대로만 할 수 있는 부분이 있으면 어떻게 될까요? 두 슬라이더를 움직여 보세요.</p>
+      <Block no="3 / 4" title="나눠서: 코어를 두 배로 늘리면 두 배 빨라질까요?">
+        <p>회색은 순서대로만 할 수 있는 일, 파란색은 나눠 할 수 있는 일이에요. 코어를 늘려도 회색은 줄지 않아요.</p>
         <AmdahlLab />
       </Block>
 
-      <Takeaways items={[
-        '파이프라인은 명령의 단계를 겹쳐서 같은 시간에 더 많은 명령을 끝내요.',
-        '유닛을 늘려도 앞 결과를 기다려야 하는 명령 때문에 늘린 만큼 빨라지지 않아요.',
-        '코어를 늘리면 나눌 수 있는 일만 빨라져요. 순서대로 해야 하는 부분이 한계를 정해요.',
-        '여러 CPU를 묶는 방법은 크게, 메모리를 함께 쓰는 방식(SMP)과 각자 쓰고 메시지로 협력하는 방식(MPP·클러스터)으로 나뉘어요.',
+      <Block no="4 / 4" title="CPU 여러 개를 묶는 두 가지 방법">
+        <Vs label="SMP와 MPP" sides={[
+          { tag: '한 컴퓨터 안', title: 'SMP · 메모리를 함께 써요', pic: <Chips parts={['CPU', 'CPU', 'CPU', '↓', '공유 메모리']} />, points: ['모든 CPU가 하나의 메모리와 통로(버스)를 공유', '하나의 운영체제'], good: '프로그램 짜기 쉬워요', bad: 'CPU가 늘면 통로가 붐벼요' },
+          { tag: '여러 컴퓨터', title: 'MPP · 클러스터 · 각자 써요', pic: <Chips parts={['CPU+메모리', '⇄', 'CPU+메모리']} />, points: ['노드마다 자기 메모리와 운영체제', '네트워크로 메시지를 주고받아요'], good: '크게 늘리기 좋아요', bad: '일을 나누는 프로그램이 어려워요' },
+        ]} />
+        <p className="aic-note">그 사이에 NUMA가 있어요. 메모리를 함께 쓰되, 가까운 메모리는 빠르고 먼 메모리는 느린 구조예요.</p>
+      </Block>
+
+      <PicSummary items={[
+        { pic: ['FI', 'DI', 'EI', 'WB'], t: '파이프라인', d: '단계를 겹쳐 같은 시간에 더 많은 명령을 끝내요.' },
+        { pic: ['ALU', '+', 'ALU'], t: '슈퍼스칼라', d: '한 박자에 여러 명령. 서로 기다리는 명령 때문에 한계가 있어요.' },
+        { pic: ['순서대로', '+', '나눌 수 있는 일'], t: '암달의 법칙', d: '나눌 수 없는 부분이 코어를 늘려도 넘을 수 없는 벽이에요.' },
+        { pic: ['코어 1', '→', '스레드 2'], t: '하이퍼스레딩', d: '쉬는 틈에 다른 일을 끼워 넣어 한 코어를 둘처럼 써요.' },
+        { pic: ['CPU들', '→', '공유 메모리'], t: 'SMP', d: '쉽지만 통로가 병목이에요.' },
+        { pic: ['노드', '⇄', '노드'], t: 'MPP · 클러스터', d: '크게 늘리기 좋지만 나눠 짜기 어려워요.' },
       ]} />
 
       <Interview items={[
@@ -471,7 +483,7 @@ export default function CompCh2() {
       </Deeper>
 
       <MiniQuiz id="cc2-quiz" items={QUIZ} />
-      <Pill tone="info">다음 장은 CPU가 빨라진 만큼 중요해진 메모리와 캐시 이야기예요.</Pill>
+      <Pill tone="info">다음 장은 빨라진 CPU를 기다리게 만드는 범인, 메모리와 캐시 이야기예요.</Pill>
     </>
   )
 }

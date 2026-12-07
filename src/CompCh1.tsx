@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Head, Analogy, Block, Takeaways, Pill } from './AiParts'
-import { PageRef, BookNote, ExamSheet, CompareTable, MiniQuiz, Interview, Deeper, type ExamItem, type QuizItem } from './CompParts'
+import { Head, Analogy, Block, Pill } from './AiParts'
+import { PageRef, BookNote, ExamSheet, CompareTable, MiniQuiz, Interview, Deeper, PicSummary, Vs, Chips, type ExamItem, type QuizItem } from './CompParts'
 
 /* ==================================================== 1. 작은 CPU 시뮬레이터 */
 
@@ -307,51 +307,75 @@ const QUIZ: QuizItem[] = [
   },
 ]
 
+/* ================================================================ 여는 그림 */
+
+const PARTS = [
+  { k: 'ctrl', name: '제어 장치', d: '명령을 읽고 해석해서 다른 부품에 "이거 해" 하고 지시해요. 지휘자예요.' },
+  { k: 'alu', name: 'ALU', d: '덧셈, 비교 같은 실제 계산을 해요. 계산기예요.' },
+  { k: 'reg', name: '레지스터', d: 'CPU 안의 아주 작고 빠른 메모 칸이에요. 지금 쓰는 값만 잠깐 둬요.' },
+  { k: 'mem', name: '메모리(RAM)', d: '실행 중인 프로그램의 명령과 데이터가 함께 들어 있어요. 전원을 끄면 지워져요.' },
+  { k: 'io', name: '입출력 장치', d: '키보드, 화면, 디스크처럼 바깥과 주고받는 장치예요.' },
+  { k: 'bus', name: '버스', d: 'CPU, 메모리, 입출력 장치를 잇는 공용 통로예요. 이 통로가 붐비면 전체가 느려져요(폰 노이만 병목).' },
+]
+
+function VonNeumann() {
+  const [k, setK] = useState('ctrl')
+  const p = PARTS.find(x => x.k === k) ?? PARTS[0]
+  const btn = (key: string, label: string) => (
+    <button type="button" className={'cc-vnpart' + (k === key ? ' on' : '')} aria-pressed={k === key} onClick={() => setK(key)}>{label}</button>
+  )
+  return (
+    <div className="cc-open">
+      <h2>컴퓨터를 그림 한 장으로</h2>
+      <div className="cc-vn">
+        <div className="cc-vnbox cpu"><b>CPU</b>{btn('ctrl', '제어 장치')}{btn('alu', 'ALU')}{btn('reg', '레지스터')}</div>
+        <div className="cc-vnbus">{btn('bus', '⇄ 버스 ⇄')}</div>
+        <div className="cc-vnbox mem"><b>메모리</b>{btn('mem', '명령 + 데이터')}</div>
+        <div className="cc-vnbus"><span aria-hidden="true">⇄</span></div>
+        <div className="cc-vnbox io"><b>입출력</b>{btn('io', '키보드 · 화면 · 디스크')}</div>
+      </div>
+      <p className="cc-msg" aria-live="polite"><b>{p.name}</b>{p.d}</p>
+      <p>부품을 눌러 보세요. 명령과 데이터가 같은 메모리에 있고 CPU가 하나씩 꺼내 처리하는 이 구조를 <b>폰 노이만 구조</b>라고 해요.</p>
+    </div>
+  )
+}
+
 /* ===================================================================== 본문 */
 
 export default function CompCh1() {
   return (
     <>
-      <Head
-        tag="1장 · 컴퓨터의 심장"
-        title="CPU는 명령을 어떻게 하나씩 처리할까요"
-        lead="컴퓨터가 하는 일은 결국 명령을 하나씩 가져와서 해석하고 실행하는 일의 반복이에요. 아주 작은 CPU를 직접 한 박자씩 움직여 보면서 큰 흐름만 잡아 봐요."
-      />
+      <Head tag="1장 · 컴퓨터의 심장" title="CPU는 명령을 어떻게 처리할까요" lead="컴퓨터가 하는 일은 명령을 하나씩 가져와 해석하고 실행하는 일의 반복이에요. 그림과 작은 CPU로 큰 흐름만 잡아요." />
       <PageRef pages="17–23쪽" />
-      <Analogy>
-        <b>주방의 요리사.</b> 메모리는 레시피 책과 재료 창고예요. PC는 "지금 몇 번째 줄 차례인지" 가리키는 손가락, IR은 지금 읽고 있는 한 줄이에요. 제어 장치가 읽어서 해석하고, ALU는 실제로 써는 도구이며, 레지스터는 손 닿는 도마 위 공간이에요. 클록은 "한 동작씩 해요" 하고 박자를 맞춰 주는 메트로놈이고요.
-      </Analogy>
+      <VonNeumann />
+      <Analogy><b>주방의 요리사.</b> 메모리는 레시피 책, PC는 "지금 몇 번째 줄"을 가리키는 손가락, ALU는 칼, 레지스터는 도마, 클록은 박자를 맞추는 메트로놈이에요.</Analogy>
 
       <Block no="1 / 3" title="한 박자씩 CPU를 움직여 보세요">
-        <p>아래 프로그램은 두 수를 더해서 저장해요. 버튼을 누를 때마다 클록 신호가 한 번 들어가고, 명령 하나는 네 박자(가져오기 → 해석 → 실행 → 기록)에 끝나요. 색이 바뀐 곳이 지금 일하는 곳이에요.</p>
+        <p>버튼 한 번 = 클록 한 번. 명령 하나는 네 박자(가져오기 → 해석 → 실행 → 기록)에 끝나요. 색이 바뀐 곳이 지금 일하는 곳이에요.</p>
         <CpuSim />
-        <p className="aic-note">명령도 데이터도 같은 메모리에 있다는 점이 폰 노이만 구조의 특징이에요. 지금 컴퓨터 대부분이 이 방식이에요.</p>
       </Block>
 
       <Block no="2 / 3" title="GHz가 높으면 무조건 빠를까요?">
-        <p>클록은 CPU에 일정한 간격으로 들어가는 박자예요. 4GHz는 1초에 40억 번이에요. 그런데 한 박자에 얼마나 일하는지도 중요해요. 두 CPU의 값을 바꿔서 비교해 보세요.</p>
+        <p>4GHz는 1초에 박자가 40억 번이에요. 그런데 명령 하나에 박자가 몇 번 드는지도 중요해요. 막대가 짧을수록 빨라요.</p>
         <ClockLab />
       </Block>
 
       <Block no="3 / 3" title="스마트폰 칩과 PC 칩은 왜 다를까요?">
-        <p>명령을 설계하는 방식은 크게 두 갈래예요. 스마트폰에 많은 ARM은 단순한 명령을 조합하는 RISC 계열이고, 전통적인 PC·서버의 x86은 복잡한 명령을 지원하는 CISC 계열이에요.</p>
-        <CompareTable
-          caption="RISC와 CISC, 이것만 기억하세요"
-          head={['구분', 'RISC (예: ARM)', 'CISC (예: x86)']}
-          rows={[
-            ['명령의 모양', '단순하고 규칙적', '복잡하고 다양'],
-            ['강점', '전력을 적게 쓰고 파이프라인에 유리', '명령 하나로 많은 일을 해서 프로그램이 짧음'],
-            ['많이 쓰이는 곳', '스마트폰, 태블릿, 임베디드', 'PC, 서버'],
-          ]}
-        />
-        <p className="aic-note">요즘은 경계가 흐려졌어요. x86 CPU도 안에서는 복잡한 명령을 단순한 조각으로 쪼개 실행하고, ARM 기반 노트북과 서버도 늘고 있어요.</p>
+        <p>같은 일("두 수를 곱해서 저장")을 두 방식으로 쓰면 이렇게 달라요.</p>
+        <Vs label="RISC와 CISC" sides={[
+          { tag: 'PC·서버 (x86)', title: 'CISC · 복잡한 명령 하나', pic: <Chips parts={['MULT', '=', '읽기+곱하기+쓰기']} />, points: ['명령 하나가 많은 일을 해요', '명령마다 길이와 시간이 제각각'], good: '프로그램이 짧아요', bad: '겹쳐서 처리(파이프라인)하기 어려워요' },
+          { tag: '스마트폰 (ARM)', title: 'RISC · 단순한 명령 여러 개', pic: <Chips parts={['LOAD', '→', 'LOAD', '→', 'PROD', '→', 'STORE']} />, points: ['명령 하나는 한 가지 일만', '모양이 규칙적이라 줄 세우기 쉬움'], good: '전력이 적고 파이프라인에 유리해요', bad: '명령 수가 늘어나요' },
+        ]} />
+        <p className="aic-note">요즘은 경계가 흐려졌어요. x86도 안에서는 명령을 단순한 조각으로 쪼개 실행하고, ARM 노트북·서버도 늘고 있어요.</p>
       </Block>
 
-      <Takeaways items={[
-        'CPU는 명령을 가져오고(FI), 해석하고(DI), 실행하고(EI), 기록하는(WB) 네 단계를 쉬지 않고 반복해요.',
-        'PC는 다음 명령의 주소, IR은 지금 처리하는 명령, AC는 연산 결과를 잠시 담는 칸이에요.',
-        '성능은 GHz만이 아니라 명령 수 × 명령당 클록 수 × 클록 시간으로 정해져요.',
-        'RISC는 단순한 명령으로 전력과 파이프라인에 유리하고, CISC는 복잡한 명령으로 프로그램을 짧게 만들어요.',
+      <PicSummary items={[
+        { pic: ['CPU', '⇄', '메모리'], t: '폰 노이만 구조', d: '명령과 데이터가 같은 메모리에 있고 CPU가 하나씩 꺼내 처리해요.' },
+        { pic: ['가져오기', '→', '해석', '→', '실행', '→', '기록'], t: '명령 처리 4단계', d: 'FI → DI → EI → WB를 쉬지 않고 반복해요.' },
+        { pic: ['PC', 'IR', 'AC'], t: '레지스터 삼총사', d: '다음 명령의 주소, 지금 명령, 계산 결과를 담아요.' },
+        { pic: ['명령 수', '×', '박자 수', '×', '박자 길이'], t: '성능은 세 값의 곱', d: 'GHz(박자 길이)만 보면 안 돼요.' },
+        { pic: ['ARM', '=', 'RISC'], t: '단순한 명령', d: '전력 효율이 좋아 스마트폰에 많이 쓰여요.' },
+        { pic: ['x86', '=', 'CISC'], t: '복잡한 명령', d: 'PC와 서버에서 오래 쓰여 왔어요.' },
       ]} />
 
       <Interview items={[
@@ -390,7 +414,7 @@ export default function CompCh1() {
       </Deeper>
 
       <MiniQuiz id="cc1-quiz" items={QUIZ} />
-      <Pill tone="info">다음 장에서는 이 네 단계를 겹쳐서 훨씬 빠르게 만드는 기술을 만나요.</Pill>
+      <Pill tone="info">다음 장에서는 이 네 단계를 겹치고 나눠서 훨씬 빠르게 만드는 방법을 봐요.</Pill>
     </>
   )
 }

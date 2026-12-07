@@ -9,6 +9,14 @@ import { Head, Pill } from './AiParts'
 const READY: Record<string, LazyExoticComponent<ComponentType>> = {
   cpu: lazy(() => import('./CompCh1')),
   speed: lazy(() => import('./CompCh2')),
+  cache: lazy(() => import('./CompCh3')),
+  process: lazy(() => import('./CompCh4')),
+  sync: lazy(() => import('./CompCh5')),
+  vmem: lazy(() => import('./CompCh6')),
+  io: lazy(() => import('./CompCh7')),
+  storage: lazy(() => import('./CompCh8')),
+  ha: lazy(() => import('./CompCh9')),
+  service: lazy(() => import('./CompCh10')),
 }
 
 type Props = {
@@ -73,8 +81,8 @@ function Home({ go, onOld, onLab }: { go: (id: string) => void; onOld: () => voi
 
       <section className="aic-lesson">
         <span className="aic-eyebrow">코스 지도</span>
-        <h2>열 개의 장, 지금 {done}개를 열었어요</h2>
-        <p>장마다 눈으로 보는 실습 → 핵심 정리 → 면접 한 줄 답 → 퀴즈 순서로 이어져요. 나머지 장도 차례로 열리고, 그동안은 이전 화면으로 같은 내용을 볼 수 있어요.</p>
+        <h2>열 개의 장{done < 10 ? `, 지금 ${done}개를 열었어요` : ''}</h2>
+        <p>장마다 여는 그림 → 눌러 보는 그림 → 그림 카드 정리 → 면접 한 줄 답 → 퀴즈 순서로 이어져요. 원하는 장부터 봐도 돼요.</p>
         {COMP_GROUPS.map(g => (
           <div key={g.id} className="cc-mapgroup">
             <h3>{g.label}</h3>
@@ -98,11 +106,12 @@ function Home({ go, onOld, onLab }: { go: (id: string) => void; onOld: () => voi
         <span className="aic-eyebrow">이렇게 보세요</span>
         <h2>한 장은 이렇게 되어 있어요</h2>
         <ol className="aic-ladder">
-          <li><span className="n">1</span><b>눈으로 보는 실습</b><p>비유와 직접 만져 보는 그림으로 큰 개념만 익혀요. 화면의 숫자는 이해를 돕는 예시예요.</p></li>
-          <li><span className="n">2</span><b>핵심 정리</b><p>꼭 남겨야 할 네 줄이에요.</p></li>
-          <li><span className="n">3</span><b>면접 한 줄 답</b><p>"이게 뭔가요?"라는 질문에 한두 문장으로 답하는 연습을 해요.</p></li>
-          <li><span className="n">4</span><b>더 깊이 (선택)</b><p>교재의 세부 내용과 시험용 정리는 접혀 있어요. 궁금한 분만 펼쳐 보세요.</p></li>
-          <li><span className="n">5</span><b>스스로 점검</b><p>짧은 퀴즈로 확인해요.</p></li>
+          <li><span className="n">1</span><b>여는 그림</b><p>장 전체를 그림 한 장으로 먼저 봐요.</p></li>
+          <li><span className="n">2</span><b>눌러 보는 그림</b><p>큰 개념 2~4개를 직접 움직여 보며 익혀요. 화면의 숫자는 이해를 돕는 예시예요.</p></li>
+          <li><span className="n">3</span><b>그림 카드 정리</b><p>장의 핵심을 작은 그림 카드 여섯 장으로 다시 묶어요.</p></li>
+          <li><span className="n">4</span><b>면접 한 줄 답</b><p>"이게 뭔가요?"에 한두 문장으로 답하는 연습을 해요.</p></li>
+          <li><span className="n">5</span><b>더 깊이 보기 (선택)</b><p>교재의 세부 내용과 시험용 정리는 접혀 있어요. 궁금한 분만 펼쳐요.</p></li>
+          <li><span className="n">6</span><b>스스로 점검</b><p>퀴즈 네 문제로 확인해요.</p></li>
         </ol>
       </section>
 

@@ -35,42 +35,42 @@ export const COMP: CompChapter[] = [
   },
   {
     id: 'cache', no: 3, tag: '3장', title: '메모리와 캐시', sub: '메모리 계층 · 지역성 · 캐시 정책', pages: '34–44쪽',
-    group: 'inside', ready: false, oldChapter: 'memory',
+    group: 'inside', ready: true, oldChapter: 'memory',
     topics: ['메모리 동작과 성능', 'DRAM의 종류', '캐시와 지역성', '쓰기 정책', '주소 매핑 방식', '캐시 일관성 프로토콜', '교체 알고리즘'],
   },
   {
     id: 'process', no: 4, tag: '4장', title: '운영체제와 프로세스', sub: '커널 · 프로세스 · 스레드 · 스케줄링', pages: '45–85쪽',
-    group: 'os', ready: false, oldChapter: 'operating',
+    group: 'os', ready: true, oldChapter: 'operating',
     topics: ['커널의 기능과 분류', '임베디드 OS와 RTOS', '프로세스와 PCB', '스레드와 멀티스레드', 'CPU 스케줄링', '선점형과 비선점형', '문맥 교환'],
   },
   {
     id: 'sync', no: 5, tag: '5장', title: '동기화와 교착상태', sub: '상호 배제 · 세마포어 · 데드락', pages: '86–98쪽',
-    group: 'os', ready: false, oldChapter: 'operating',
+    group: 'os', ready: true, oldChapter: 'operating',
     topics: ['비동기 병행 프로세스', '상호 배제', '세마포어', '교착상태의 발생 조건', '예방·회피·발견·복구'],
   },
   {
     id: 'vmem', no: 6, tag: '6장', title: '가상 메모리', sub: '페이징 · TLB · 스래싱', pages: '99–111, 123–134쪽',
-    group: 'os', ready: false, oldChapter: 'virtual',
+    group: 'os', ready: true, oldChapter: 'virtual',
     topics: ['가상 주소', '페이징과 TLB', '세그먼트와 단편화', '요구 페이징', 'LRU·FIFO 교체', '스래싱과 작업 세트', '지역성'],
   },
   {
     id: 'io', no: 7, tag: '7장', title: '입출력과 디스크', sub: '인터리빙 · DMA · 디스크 스케줄링 · RAID', pages: '112–122, 135–149쪽',
-    group: 'store', ready: false, oldChapter: 'storage',
+    group: 'store', ready: true, oldChapter: 'storage',
     topics: ['메모리 인터리빙', 'DMA와 사이클 스틸링', '디스크 스케줄링', '디스크 공간 할당', 'RAID 레벨'],
   },
   {
     id: 'storage', no: 8, tag: '8장', title: '스토리지 시스템', sub: 'DAS · NAS · SAN · 가상화', pages: '150–182쪽',
-    group: 'store', ready: false, oldChapter: 'storage',
+    group: 'store', ready: true, oldChapter: 'storage',
     topics: ['DAS·NAS·SAN 비교', 'IP-SAN과 iSCSI', '스토리지 가상화', 'HSM과 VTL', 'FAN'],
   },
   {
     id: 'ha', no: 9, tag: '9장', title: '멈추지 않는 시스템', sub: '클러스터 · 결함 허용 · HA · DR', pages: '183–204쪽',
-    group: 'service', ready: false, oldChapter: 'resilience',
+    group: 'service', ready: true, oldChapter: 'resilience',
     topics: ['분산 처리와 클러스터', '결함 허용 시스템', '가용성과 HA', '재난 복구 시스템(DRS)'],
   },
   {
     id: 'service', no: 10, tag: '10장', title: '서비스가 된 컴퓨팅', sub: 'ASP · SaaS · P2P · 그리드 · 클라우드', pages: '205–268쪽',
-    group: 'service', ready: false, oldChapter: 'cloud',
+    group: 'service', ready: true, oldChapter: 'cloud',
     topics: ['ASP와 xSP', '유틸리티 컴퓨팅', 'SaaS', 'P2P', '그리드 컴퓨팅', '클라우드 컴퓨팅'],
   },
 ]
