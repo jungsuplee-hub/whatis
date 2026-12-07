@@ -150,3 +150,30 @@
   .cc-map { grid-template-columns: minmax(0, 1fr); }
   .cc-phases li { padding: 6px 4px; font-size: 11px; }
 }
+
+/* 면접 한 줄 답 */
+.cc-interview { display: grid; gap: 10px; margin-top: 28px; padding: 18px; border: 2px solid var(--a-ink); border-radius: 14px; background: var(--a-card); }
+.cc-interview h2 { margin: 0; }
+.cc-ans { border: 1px solid var(--a-line); border-radius: 10px; background: var(--a-paper); }
+.cc-ans summary { cursor: pointer; padding: 12px 14px; font-weight: 700; list-style-position: inside; }
+.cc-ans[open] summary { border-bottom: 1px dashed var(--a-line); }
+.cc-ans p { margin: 0; padding: 12px 14px; }
+
+/* 더 깊이 (접힘) */
+.cc-deeper { margin-top: 28px; border: 1px dashed var(--a-muted); border-radius: 14px; background: var(--a-paper); }
+.cc-deeper > summary { display: grid; gap: 2px; cursor: pointer; padding: 14px 18px; }
+.cc-deeper > summary b { font-size: 16px; }
+.cc-deeper > summary span { font-size: 13px; color: var(--a-muted); }
+.cc-deeper[open] > summary { border-bottom: 1px dashed var(--a-muted); }
+.cc-deeper-body { display: grid; gap: 16px; min-width: 0; padding: 18px; }
+.cc-deeper-body .cc-sub { margin: 14px 0 0; }
+.cc-deeper .cc-exam { margin-top: 6px; border: 1px solid var(--a-line); }
+.cc-deeper .cc-exam > h3 { margin: 0; font-size: 16px; }
+
+/* 코어 수 실습 막대 */
+.cc-seg-rows { display: grid; gap: 10px; }
+.cc-seg-row { display: grid; gap: 4px; font-size: 13px; color: var(--a-muted); }
+.cc-seg { display: flex; height: 34px; min-width: 0; border-radius: 8px; overflow: hidden; transition: width 0.2s; }
+.cc-seg i { display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; font-style: normal; font-size: 12px; font-weight: 700; color: #fff; transition: width 0.2s; }
+.cc-seg i.ser { background: #5f665d; }
+.cc-seg i.par { background: #304bd5; }

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Head, Analogy, Block, Takeaways, Pill } from './AiParts'
-import { PageRef, BookNote, ExamSheet, CompareTable, MiniQuiz, type ExamItem, type QuizItem } from './CompParts'
+import { PageRef, BookNote, ExamSheet, CompareTable, MiniQuiz, Interview, Deeper, type ExamItem, type QuizItem } from './CompParts'
 
 /* ================================================ 1. 파이프라인 시간표 */
 
@@ -12,7 +12,7 @@ const BR_AT = 2 // 세 번째 명령(0부터 세어 2)이 분기 명령
 const MODE_LABEL: Record<Mode, string> = { seq: '순서대로 (파이프라인 없음)', pipe: '파이프라인', super: '슈퍼스칼라 (2개씩)' }
 const BR_LABEL: Record<Br, string> = { none: '분기 없음', wait: '분기 · 결과 나올 때까지 대기', hit: '분기 · 예측이 맞음', miss: '분기 · 예측이 틀림' }
 
-function PipelineLab() {
+function PipelineLab({ full = false, uid = 'pl' }: { full?: boolean; uid?: string }) {
   const [n, setN] = useState(5)
   const [mode, setMode] = useState<Mode>('pipe')
   const [br, setBr] = useState<Br>('none')
@@ -27,18 +27,20 @@ function PipelineLab() {
   return (
     <div className="aic-panel">
       <div className="aic-slider">
-        <label htmlFor="cc-pl-n"><span>실행할 명령의 수</span><b>{n}개</b></label>
-        <input id="cc-pl-n" type="range" min={2} max={8} step={1} value={n} onChange={e => setN(Number(e.target.value))} />
+        <label htmlFor={uid + '-n'}><span>실행할 명령의 수</span><b>{n}개</b></label>
+        <input id={uid + '-n'} type="range" min={2} max={8} step={1} value={n} onChange={e => setN(Number(e.target.value))} />
       </div>
-      <div className="aic-tabs" role="group" aria-label="처리 방식">
-        {(Object.keys(MODE_LABEL) as Mode[]).map(m => <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}>{MODE_LABEL[m]}</button>)}
+      <div className="aic-tabs" role="group" aria-label={'처리 방식 ' + uid}>
+        {(Object.keys(MODE_LABEL) as Mode[]).filter(m => full || m !== 'super').map(m => <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}>{MODE_LABEL[m]}</button>)}
       </div>
-      <div className="aic-tabs" role="group" aria-label="분기 명령 상황">
-        {(Object.keys(BR_LABEL) as Br[]).map(b => <button key={b} type="button" aria-pressed={br === b} disabled={mode === 'seq' && b !== 'none'} onClick={() => setBr(b)}>{BR_LABEL[b]}</button>)}
-      </div>
+      {full && (
+        <div className="aic-tabs" role="group" aria-label="분기 명령 상황">
+          {(Object.keys(BR_LABEL) as Br[]).map(b => <button key={b} type="button" aria-pressed={br === b} disabled={mode === 'seq' && b !== 'none'} onClick={() => setBr(b)}>{BR_LABEL[b]}</button>)}
+        </div>
+      )}
 
       <div className="aic-tablewrap">
-        <table className="cc-gantt" aria-label="명령별 클록 진행표">
+        <table className="cc-gantt" aria-label={'명령별 클록 진행표 ' + uid}>
           <thead>
             <tr><th scope="col">명령</th>{cols.map(c => <th key={c} scope="col">{c + 1}</th>)}</tr>
           </thead>
@@ -105,7 +107,7 @@ function schedule(w: number): number[][] {
   return out
 }
 
-function WidthLab() {
+function WidthLab({ simple = false }: { simple?: boolean }) {
   const [w, setW] = useState(2)
   const [who, setWho] = useState<'run' | 'compile'>('run')
   const cycles = schedule(w)
@@ -123,10 +125,12 @@ function WidthLab() {
         <input id="cc-w" type="range" min={1} max={8} step={1} value={w} onChange={e => setW(Number(e.target.value))} />
         <div className="ticks"><span>1</span><span>4</span><span>8</span></div>
       </div>
-      <div className="aic-tabs" role="group" aria-label="누가 묶을까">
-        <button type="button" aria-pressed={who === 'run'} onClick={() => setWho('run')}>CPU가 실행 중에 판단 (슈퍼스칼라)</button>
-        <button type="button" aria-pressed={who === 'compile'} onClick={() => setWho('compile')}>컴파일러가 미리 묶음 (VLIW · EPIC)</button>
-      </div>
+      {!simple && (
+        <div className="aic-tabs" role="group" aria-label="누가 묶을까">
+          <button type="button" aria-pressed={who === 'run'} onClick={() => setWho('run')}>CPU가 실행 중에 판단 (슈퍼스칼라)</button>
+          <button type="button" aria-pressed={who === 'compile'} onClick={() => setWho('compile')}>컴파일러가 미리 묶음 (VLIW · EPIC)</button>
+        </div>
+      )}
       <ol className="cc-cycles" aria-live="polite">
         {cycles.map((c, i) => (
           <li key={i}>
@@ -140,10 +144,53 @@ function WidthLab() {
         {w >= 3 ? `유닛을 ${w}개로 늘려도 ${best}클록 밑으로는 내려가지 않아요. 5번은 3번과 4번을, 3번은 1번과 2번을 기다려야 하기 때문이에요.` : '유닛을 하나씩 늘려 보세요. 어느 순간부터 더 줄지 않아요.'}
       </p>
       <p className="aic-note">
-        {who === 'run'
+        {who === 'run' || simple
           ? '슈퍼스칼라: 어떤 명령끼리 동시에 실행해도 되는지 CPU가 실행 중에 찾아요. 기존 프로그램을 그대로 써도 돼서 호환성이 높지만, 판단하는 회로가 복잡해요.'
           : 'VLIW/EPIC: 동시에 실행해도 되는 명령을 컴파일러가 미리 찾아 하나의 긴 명령어로 묶어요. CPU는 단순해지지만, 프로그램을 그 구조에 맞게 다시 컴파일해야 해요.'}
       </p>
+    </div>
+  )
+}
+
+/* ============================================== 코어를 늘리면 N배 빨라질까 */
+
+const CORE_STEPS = [1, 2, 4, 8, 16, 32, 64]
+
+function AmdahlLab() {
+  const [p, setP] = useState(80)
+  const [ci, setCi] = useState(3)
+  const n = CORE_STEPS[ci]
+  const par = p / 100
+  const serial = (1 - par) * 100
+  const parN = (par * 100) / n
+  const total = serial + parN
+  const speedup = 100 / total
+  const limit = p >= 100 ? null : 1 / (1 - par)
+
+  return (
+    <div className="aic-panel">
+      <div className="aic-slider">
+        <label htmlFor="cc-amd-p"><span>일 중에서 동시에 나눠 할 수 있는 부분</span><b>{p}%</b></label>
+        <input id="cc-amd-p" type="range" min={0} max={100} step={5} value={p} onChange={e => setP(Number(e.target.value))} />
+        <div className="ticks"><span>전부 순서대로만</span><span>전부 나눠 할 수 있음</span></div>
+      </div>
+      <div className="aic-slider">
+        <label htmlFor="cc-amd-n"><span>일하는 코어(일꾼)의 수</span><b>{n}개</b></label>
+        <input id="cc-amd-n" type="range" min={0} max={CORE_STEPS.length - 1} step={1} value={ci} onChange={e => setCi(Number(e.target.value))} />
+        <div className="ticks"><span>1</span><span>8</span><span>64</span></div>
+      </div>
+      <div className="cc-seg-rows" role="img" aria-label={`코어 1개일 때 100, 코어 ${n}개일 때 ${total.toFixed(0)}의 시간이 걸려요`}>
+        <div className="cc-seg-row"><span>코어 1개</span>
+          <div className="cc-seg"><i className="ser" style={{ width: serial + '%' }}>{serial >= 12 ? '순서대로' : ''}</i><i className="par" style={{ width: par * 100 + '%' }}>{p >= 12 ? '나눌 수 있는 일' : ''}</i></div></div>
+        <div className="cc-seg-row"><span>코어 {n}개</span>
+          <div className="cc-seg" style={{ width: total + '%' }}><i className="ser" style={{ width: (serial / total) * 100 + '%' }}>{serial / total >= 0.25 ? '순서대로' : ''}</i><i className="par" style={{ width: (parN / total) * 100 + '%' }} /></div></div>
+      </div>
+      <div className="aic-stats cc-stats3" aria-live="polite">
+        <div><small>걸리는 시간</small><b>{total.toFixed(0)}%</b></div>
+        <div><small>빨라진 정도</small><b>{speedup.toFixed(1)}배</b></div>
+        <div><small>코어를 끝없이 늘려도</small><b>{limit === null ? '제한 없음' : `최대 ${limit.toFixed(1)}배`}</b></div>
+      </div>
+      <p className="aic-note">순서대로만 할 수 있는 부분은 코어가 아무리 많아도 줄지 않아요. 그래서 코어를 두 배로 늘려도 속도가 두 배가 되지는 않아요. (이 규칙을 암달의 법칙이라고 불러요.)</p>
     </div>
   )
 }
@@ -313,34 +360,22 @@ const QUIZ: QuizItem[] = [
     why: '첫 명령이 끝나는 데 4클록이 걸리고, 그 뒤로는 매 클록 하나씩 끝나서 5 + 3 = 8클록이에요.',
   },
   {
-    q: '슈퍼스칼라와 VLIW의 가장 큰 차이는?',
-    options: ['동시에 실행할 명령을 찾는 시점이 다르다 (실행 시 vs 컴파일 시)', '파이프라인 단계의 수가 다르다', '클록 속도가 다르다', '메모리 종류가 다르다'],
-    answer: 0,
-    why: '슈퍼스칼라는 CPU가 실행 중에 찾고, VLIW는 컴파일러가 미리 찾아 하나의 긴 명령어로 묶어요. 그래서 VLIW는 하드웨어가 단순하지만 호환성이 떨어질 수 있어요.',
-  },
-  {
-    q: '파이프라인에서 분기 명령이 문제가 되는 이유는?',
-    options: ['분기 명령은 클록이 필요 없어서', '분기 결과가 나오기 전에는 다음에 어떤 명령을 가져와야 하는지 알 수 없어서', '분기 명령은 메모리를 쓰지 않아서', 'ALU가 고장 나서'],
+    q: '일의 절반(50%)만 동시에 나눠 할 수 있다면, 코어를 아무리 많이 늘려도 낼 수 있는 최대 속도는 처음의 몇 배일까요?',
+    options: ['약 1.5배', '2배', '4배', '코어 수만큼'],
     answer: 1,
-    why: '다음 명령이 무엇인지 결과가 나올 때까지 몰라서 기다리게 돼요. 그래서 분기 예측, 분기 목적지 선인출, 지연 분기 같은 보완책을 써요.',
+    why: '순서대로 해야 하는 절반은 줄지 않아요. 나머지 절반을 0에 가깝게 줄여도 전체 시간은 절반이 남아서 최대 2배예요.',
   },
   {
-    q: '"하나의 제어 장치가 여러 ALU에 같은 명령을 내리고, 각 ALU가 서로 다른 데이터를 처리한다"에 해당하는 분류는?',
-    options: ['SISD', 'MISD', 'SIMD', 'MIMD'],
-    answer: 2,
-    why: '명령은 하나(Single Instruction)이고 데이터는 여러 개(Multiple Data)인 SIMD예요. 벡터·어레이 컴퓨터가 대표적이에요.',
-  },
-  {
-    q: '프로세서가 늘어날수록 공유 버스에 부하가 몰려 확장성이 떨어지는 구조는?',
-    options: ['MPP', 'SMP', 'SISD', 'VLIW'],
+    q: '기능 유니트를 8개로 늘려도 8개의 명령이 8배 빨리 끝나지 않는 이유는?',
+    options: ['유닛이 서로 전기를 방해해서', '어떤 명령은 앞 명령의 결과가 있어야 시작할 수 있어서', '클록이 느려져서', '메모리가 없어서'],
     answer: 1,
-    why: 'SMP는 모든 프로세서가 하나의 OS, 메모리, 버스를 공유해서 프로그래밍은 쉽지만 프로세서가 늘면 버스가 병목이 돼요. NUMA는 이 병목을 줄이려는 구조예요.',
+    why: '앞의 결과를 기다려야 하는 명령 때문에 동시에 실행할 수 있는 개수에 한계가 생겨요.',
   },
   {
-    q: '노드마다 자기 CPU와 전용 메모리를 가지고 메모리를 공유하지 않으며, 메시지로 통신하는 방식은?',
-    options: ['SMP', 'NUMA', 'MPP', '하이퍼스레딩'],
-    answer: 2,
-    why: 'MPP는 노드마다 CPU, 메모리, OS를 따로 두고 메시지 패싱으로 통신해요. 확장성은 뛰어나지만 프로그래밍이 어려워요.',
+    q: '여러 CPU가 메모리와 버스를 함께 쓰는 구조(SMP)에서 CPU를 계속 늘리면 어떤 문제가 커질까요?',
+    options: ['전기 요금', '공유 버스가 붐벼서 생기는 병목', '글자 깨짐', '화면 해상도'],
+    answer: 1,
+    why: '모두가 하나의 통로를 쓰기 때문에 CPU가 늘수록 통로가 막혀요. 이 병목을 줄이려는 구조가 NUMA, 아예 따로 쓰는 구조가 MPP예요.',
   },
 ]
 
@@ -352,16 +387,44 @@ export default function CompCh2() {
       <Head
         tag="2장 · 더 빠르게"
         title="한 번에 더 많이, 겹쳐서, 나눠서"
-        lead="클록을 올리는 것만으로는 한계가 와요. 그래서 컴퓨터는 명령을 겹쳐서 처리하고, 여러 개를 동시에 처리하고, 아예 여러 CPU가 함께 일하는 길을 찾았어요. 시간표를 직접 그려 보며 어떤 방법이 왜 빨라지는지, 그리고 어디서 막히는지 확인해 봐요."
+        lead="클록을 올리는 것만으로는 한계가 와요. 그래서 컴퓨터는 명령을 겹쳐서 처리하고, 여러 개를 동시에 처리하고, 여러 코어가 일을 나눠 맡는 길을 찾았어요. 시간표를 직접 그려 보며 큰 흐름을 잡아 봐요."
       />
       <PageRef pages="24–33쪽" />
       <Analogy>
-        <b>세탁소의 작업 라인.</b> 빨래를 한 벌씩 씻고, 말리고, 다리고, 포장까지 끝낸 뒤에 다음 빨래를 시작하면 앞의 기계들은 계속 놀아요. 첫 빨래가 건조기로 가면 바로 두 번째를 세탁기에 넣는 것이 파이프라인이에요. 세탁기를 여러 대 두면 슈퍼스칼라이고, 아예 가게를 여러 개 차리면 멀티 프로세서예요.
+        <b>세탁소의 작업 라인.</b> 빨래를 한 벌씩 씻고, 말리고, 다리고, 포장까지 끝낸 뒤에 다음 빨래를 시작하면 앞의 기계들은 계속 놀아요. 첫 빨래가 건조기로 가면 바로 두 번째를 세탁기에 넣는 것이 파이프라인이에요. 세탁기를 여러 대 두면 한 번에 여러 개를 처리하고, 직원을 늘리면 코어를 늘리는 것과 같아요.
       </Analogy>
 
-      <Block no="1 / 4" title="파이프라인: 겹쳐서 처리해요">
-        <p>1장에서 본 명령 하나의 네 단계를 겹치면 시간표가 어떻게 바뀌는지 봐요. 처리 방식과 분기 상황을 바꿔 보세요. 분기는 "조건에 따라 어디로 갈지"가 정해지는 명령이고, 세 번째 명령이 분기라고 가정했어요.</p>
-        <PipelineLab />
+      <Block no="1 / 3" title="파이프라인: 겹쳐서 처리해요">
+        <p>1장에서 본 명령 하나의 네 단계를 겹치면 시간표가 어떻게 바뀌는지 봐요. 명령 개수를 바꿔 보세요.</p>
+        <PipelineLab uid="pl" />
+      </Block>
+
+      <Block no="2 / 3" title="계산기를 늘리면 끝없이 빨라질까요?">
+        <p>8개의 계산 명령이 있어요. 어떤 명령은 다른 명령의 결과가 있어야 시작할 수 있어요. 동시에 처리할 수 있는 유닛 수를 바꿔 보세요.</p>
+        <WidthLab simple />
+      </Block>
+
+      <Block no="3 / 3" title="코어를 두 배로 늘리면 두 배 빨라질까요?">
+        <p>요즘 CPU는 코어를 여러 개 넣어서 일을 나눠 맡겨요. 그런데 일 중에 순서대로만 할 수 있는 부분이 있으면 어떻게 될까요? 두 슬라이더를 움직여 보세요.</p>
+        <AmdahlLab />
+      </Block>
+
+      <Takeaways items={[
+        '파이프라인은 명령의 단계를 겹쳐서 같은 시간에 더 많은 명령을 끝내요.',
+        '유닛을 늘려도 앞 결과를 기다려야 하는 명령 때문에 늘린 만큼 빨라지지 않아요.',
+        '코어를 늘리면 나눌 수 있는 일만 빨라져요. 순서대로 해야 하는 부분이 한계를 정해요.',
+        '여러 CPU를 묶는 방법은 크게, 메모리를 함께 쓰는 방식(SMP)과 각자 쓰고 메시지로 협력하는 방식(MPP·클러스터)으로 나뉘어요.',
+      ]} />
+
+      <Interview items={[
+        { q: '파이프라인이 무엇인가요?', a: '명령 처리를 여러 단계로 나눠 두고, 앞 명령이 다음 단계로 넘어가면 바로 다음 명령을 시작하는 방식이에요. 한 명령이 걸리는 시간은 같아도 같은 시간에 끝내는 명령 수가 늘어나요. 세탁소 작업 라인과 비슷해요.' },
+        { q: '코어를 두 배로 늘리면 성능도 두 배가 되나요?', a: '아니에요. 동시에 나눠 할 수 있는 부분만 빨라지고, 순서대로 해야 하는 부분이 남아 있으면 한계가 생겨요(암달의 법칙). 코어끼리 데이터를 주고받는 비용도 들어요.' },
+        { q: '멀티코어와 클러스터는 어떻게 다른가요?', a: '멀티코어(SMP)는 한 컴퓨터 안에서 메모리를 함께 쓰므로 프로그램을 짜기 쉽지만 CPU가 늘면 통로가 붐벼요. 클러스터(MPP)는 여러 컴퓨터가 각자 메모리를 갖고 네트워크로 협력해서 크게 늘리기 좋지만 프로그램을 짜기 어려워요.' },
+      ]} />
+
+      <Deeper title="더 깊이 보기 · 분기, VLIW, 하이퍼스레딩, Flynn 분류, SMP·MPP·NUMA" hint="교재의 세부 내용과 시험용 정리예요. 면접 준비만 한다면 건너뛰어도 괜찮아요.">
+        <h3 className="cc-sub">분기 명령은 왜 파이프라인을 방해할까요?</h3>
+        <PipelineLab full uid="pf" />
         <CompareTable
           caption="파이프라인의 문제와 보완책"
           head={['보완책', '내용']}
@@ -373,68 +436,39 @@ export default function CompCh2() {
             ['캐시 분리', '명령 캐시와 데이터 캐시를 나눠 메모리 참조 시간을 줄인다'],
           ]}
         />
-      </Block>
-
-      <Block no="2 / 4" title="유닛을 늘리면 끝없이 빨라질까요?">
-        <p>8개의 계산 명령이 있어요. 어떤 명령은 다른 명령의 결과가 있어야 시작할 수 있어요. 동시에 실행할 수 있는 유닛 수를 바꿔 보세요.</p>
-        <WidthLab />
         <CompareTable
           caption="슈퍼스칼라, 슈퍼파이프라인, VLIW 비교"
           head={['구분', '슈퍼스칼라', '슈퍼파이프라인', 'VLIW']}
           rows={[
             ['빨라지는 원리', '기능 유니트(ALU) 수를 늘려 동시에 여러 명령 실행', '단계를 잘게 나눠 클록 주기를 줄임', '컴파일러가 묶은 긴 명령어를 여러 유닛이 분산 실행'],
             ['병렬성을 찾는 시점', '실행 시', '실행 시', '컴파일 시'],
-            ['명령어 밀도', '유닛(ALU) 수에 좌우', '클록 주파수에 좌우', '병렬성에 좌우'],
             ['호환성', '높음', '높음', 'object code 수준 호환성이 낮을 수 있음'],
           ]}
         />
-        <BookNote>EPIC은 이 흐름의 연장이에요. 병렬성을 컴파일러가 명시적으로 찾아 기계어에 새겨 넣는 방식으로, 인텔과 HP가 64비트용으로 설계했어요. 병렬 처리를 하드웨어에만 맡기지 않고 소프트웨어가 돕자는 아이디어예요.</BookNote>
-      </Block>
+        <BookNote>EPIC은 VLIW의 연장이에요. 병렬성을 컴파일러가 명시적으로 찾아 기계어에 새겨 넣는 방식으로, 인텔과 HP가 64비트용으로 설계했지만(아이태니엄) 널리 퍼지지는 않았어요.</BookNote>
 
-      <Block no="3 / 4" title="한 코어를 둘처럼: 하이퍼스레딩">
-        <p>CPU는 메모리의 데이터를 기다리느라 자주 쉬어요. 그 빈 시간에 다른 스레드를 끼워 넣으면 어떻게 될까요?</p>
+        <h3 className="cc-sub">한 코어를 둘처럼: 하이퍼스레딩</h3>
         <SmtLab />
-        <CompareTable
-          caption="병렬 처리 기법 비교"
-          head={['기법', '핵심']}
-          rows={[
-            ['파이프라인', '시간적 병렬 처리. 명령 단계를 겹쳐서 효율을 높임'],
-            ['어레이(Array) 기술', '공간적 병렬 처리. 다수의 동기화된 프로세서를 이용'],
-            ['듀얼 코어', '하나의 CPU 칩에 코어가 두 개'],
-            ['하이퍼스레딩', '하나의 코어에서 가상으로 두 개의 스레드를 처리'],
-          ]}
-        />
-        <BookNote>교재는 하이퍼스레딩이 "실용성 면에서는 큰 의미가 없다"고 적어요. 코어를 늘리는 쪽으로 발전했다는 뜻이에요. 하지만 같은 아이디어(SMT)는 지금도 인텔, AMD 등의 CPU에 널리 쓰여요. 시험에서는 개념과 장단점을, 실제로는 지금도 쓰인다는 점을 함께 기억하세요.</BookNote>
-      </Block>
+        <BookNote>교재는 하이퍼스레딩이 "실용성 면에서는 큰 의미가 없다"고 적어요. 코어를 늘리는 쪽으로 발전했다는 뜻이에요. 하지만 같은 아이디어(SMT)는 지금도 인텔, AMD 등의 CPU에 널리 쓰여요.</BookNote>
 
-      <Block no="4 / 4" title="여러 CPU가 함께 일하는 방법">
-        <p>병렬 컴퓨터는 명령과 데이터가 몇 개 흐르는지로 나눠요(Flynn 분류). 칸을 눌러 보세요.</p>
+        <h3 className="cc-sub">병렬 컴퓨터의 분류 (Flynn)</h3>
         <FlynnLab />
-        <p>MIMD 중 SMP, NUMA, MPP는 메모리를 어떻게 나눠 쓰느냐가 달라요. 프로세서 수를 늘릴 때 성능이 얼마나 따라 오르는지 비교해 봐요.</p>
+
+        <h3 className="cc-sub">프로세서를 늘릴 때 구조별로 얼마나 따라 오를까요?</h3>
         <ScaleLab />
         <CompareTable
           caption="SMP, MPP, NUMA 비교"
           head={['구분', 'SMP', 'MPP', 'NUMA']}
           rows={[
             ['구조', '프로세서·메모리·I/O 등 모든 자원을 균등하게 공유', '노드마다 CPU·메모리·I/O를 따로 가지며 독점적으로 연결', '여러 CPU 보드를 연결해 하나의 멀티프로세서 시스템으로 통합'],
-            ['운영체제', '하나의 OS 커널', '노드마다 OS 커널', '하나의 OS (표준 개방형 OS 지원)'],
+            ['운영체제', '하나의 OS 커널', '노드마다 OS 커널', '하나의 OS'],
             ['데이터 전달', '공유 메모리에 직접 접근', '명시적인 메시지 전달', '공유 메모리 접근 + 로컬 캐시 메모리 사용'],
-            ['프로그래밍', '쉬움. 기존 단일 프로세서와 같은 인터페이스', '어려움. 병렬 소프트웨어가 불완전', '쉬움'],
-            ['확장성', '일정 규모까지(버스 병목)', '일정 규모까지 노드 단위로 증설', '일정 규모까지 노드 단위로 증설'],
+            ['프로그래밍', '쉬움', '어려움', '쉬움'],
             ['잘 맞는 곳', '대용량 OLTP처럼 데이터 교환이 잦은 환경', '과학 계산, 노드 간 통신이 적은 분야', 'SMP의 확장성 한계를 보완'],
           ]}
         />
-        <p className="aic-note small">참고: 버스는 CPU와 메모리가 값을 주고받는 통로예요. 주소를 전달하는 주소 버스와 실제 값을 전달하는 데이터 버스가 있어요.</p>
-      </Block>
-
-      <Takeaways items={[
-        '파이프라인은 명령의 단계를 겹쳐서 같은 시간에 더 많은 명령을 끝내요. 분기 같은 의존 관계가 있으면 효과가 줄어요.',
-        '슈퍼스칼라는 유닛을 늘려 동시에 처리하지만, 서로 기다려야 하는 명령 때문에 늘린 만큼 빨라지지 않아요.',
-        'VLIW와 EPIC은 병렬성을 컴파일러가 미리 찾고, 슈퍼스칼라는 CPU가 실행 중에 찾아요.',
-        'SMP는 쉬운 대신 버스가 병목이고, MPP는 확장성이 좋은 대신 프로그래밍이 어려우며, NUMA는 그 사이를 노려요.',
-      ]} />
-
-      <ExamSheet items={EXAM} />
+        <ExamSheet items={EXAM} />
+      </Deeper>
 
       <MiniQuiz id="cc2-quiz" items={QUIZ} />
       <Pill tone="info">다음 장은 CPU가 빨라진 만큼 중요해진 메모리와 캐시 이야기예요.</Pill>

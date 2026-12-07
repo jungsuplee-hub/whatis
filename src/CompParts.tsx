@@ -18,8 +18,7 @@ export type ExamItem = { term: string; def: string; points: string[]; note?: str
 export function ExamSheet({ items, children }: { items: ExamItem[]; children?: ReactNode }) {
   return (
     <section className="cc-exam">
-      <span className="aic-eyebrow">시험 정리</span>
-      <h2>정의 · 특징 · 비교로 한 번에 정리해요</h2>
+      <h3>교재 용어로 정리한 상세 내용 (시험 대비)</h3>
       <div className="cc-examgrid">
         {items.map(it => (
           <article key={it.term} className="cc-examcard">
@@ -51,6 +50,36 @@ export function CompareTable({ caption, head, rows }: { caption: string; head: s
         </tbody>
       </table>
     </div>
+  )
+}
+
+/* ---------------------------------------------------------- 면접 한 줄 답 */
+
+export type InterviewItem = { q: string; a: string }
+
+export function Interview({ items }: { items: InterviewItem[] }) {
+  return (
+    <section className="cc-interview">
+      <span className="aic-eyebrow">면접에서는 이렇게</span>
+      <h2>먼저 내 말로 답해 보고, 눌러서 비교해 보세요</h2>
+      {items.map(it => (
+        <details key={it.q} className="cc-ans">
+          <summary>Q. {it.q}</summary>
+          <p>{it.a}</p>
+        </details>
+      ))}
+    </section>
+  )
+}
+
+/* -------------------------------------------------- 더 깊이 (원하는 사람만) */
+
+export function Deeper({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+  return (
+    <details className="cc-deeper">
+      <summary><b>{title}</b><span>{hint ?? '필요한 분만 펼쳐 보세요. 건너뛰어도 다음 장을 보는 데 문제없어요.'}</span></summary>
+      <div className="cc-deeper-body">{children}</div>
+    </details>
   )
 }
 

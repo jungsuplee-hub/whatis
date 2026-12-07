@@ -61,7 +61,7 @@ function Home({ go, onOld, onLab }: { go: (id: string) => void; onOld: () => voi
       <Head
         tag="컴퓨터 구조 · 운영체제"
         title="프로그램 한 줄이 실행되기까지"
-        lead="CPU, 메모리, 운영체제, 저장장치, 그리고 서비스까지. 컴퓨터가 일하는 길을 따라가며 직접 눌러 보고, 장마다 시험 정리로 마무리해요. 교재 『컴퓨터 구조 운영 체제』를 바탕으로 처음부터 다시 정리했어요."
+        lead="CPU, 메모리, 운영체제, 저장장치, 그리고 서비스까지. 컴퓨터가 일하는 길을 따라가며 큰 개념을 직접 눌러 보며 익혀요. 비전공자도 면접에서 설명할 수 있는 수준을 목표로 하고, 더 깊은 내용은 원하는 분만 펼쳐 볼 수 있어요. 교재 『컴퓨터 구조 운영 체제』를 바탕으로 정리했어요."
       />
 
       <section className="aic-lesson">
@@ -74,7 +74,7 @@ function Home({ go, onOld, onLab }: { go: (id: string) => void; onOld: () => voi
       <section className="aic-lesson">
         <span className="aic-eyebrow">코스 지도</span>
         <h2>열 개의 장, 지금 {done}개를 열었어요</h2>
-        <p>장마다 이해 → 핵심 정리 → 시험 정리 → 퀴즈 순서로 이어져요. 나머지 장도 차례로 열리고, 그동안은 이전 화면으로 같은 내용을 볼 수 있어요.</p>
+        <p>장마다 눈으로 보는 실습 → 핵심 정리 → 면접 한 줄 답 → 퀴즈 순서로 이어져요. 나머지 장도 차례로 열리고, 그동안은 이전 화면으로 같은 내용을 볼 수 있어요.</p>
         {COMP_GROUPS.map(g => (
           <div key={g.id} className="cc-mapgroup">
             <h3>{g.label}</h3>
@@ -96,12 +96,13 @@ function Home({ go, onOld, onLab }: { go: (id: string) => void; onOld: () => voi
 
       <section className="aic-lesson">
         <span className="aic-eyebrow">이렇게 보세요</span>
-        <h2>한 장은 네 부분으로 되어 있어요</h2>
+        <h2>한 장은 이렇게 되어 있어요</h2>
         <ol className="aic-ladder">
-          <li><span className="n">1</span><b>이해</b><p>비유와 직접 해 보는 실습으로 원리를 몸으로 익혀요. 화면의 숫자는 이해를 돕는 예시예요.</p></li>
-          <li><span className="n">2</span><b>핵심 정리</b><p>실습에서 본 내용을 네 줄로 다시 묶어요.</p></li>
-          <li><span className="n">3</span><b>시험 정리</b><p>정의, 특징, 비교표를 교재의 용어 그대로 정리해요. 교재가 지금과 다르게 쓴 부분은 따로 짚어 줘요.</p></li>
-          <li><span className="n">4</span><b>스스로 점검</b><p>퀴즈로 이해한 것을 확인해요.</p></li>
+          <li><span className="n">1</span><b>눈으로 보는 실습</b><p>비유와 직접 만져 보는 그림으로 큰 개념만 익혀요. 화면의 숫자는 이해를 돕는 예시예요.</p></li>
+          <li><span className="n">2</span><b>핵심 정리</b><p>꼭 남겨야 할 네 줄이에요.</p></li>
+          <li><span className="n">3</span><b>면접 한 줄 답</b><p>"이게 뭔가요?"라는 질문에 한두 문장으로 답하는 연습을 해요.</p></li>
+          <li><span className="n">4</span><b>더 깊이 (선택)</b><p>교재의 세부 내용과 시험용 정리는 접혀 있어요. 궁금한 분만 펼쳐 보세요.</p></li>
+          <li><span className="n">5</span><b>스스로 점검</b><p>짧은 퀴즈로 확인해요.</p></li>
         </ol>
       </section>
 
@@ -124,7 +125,7 @@ function Soon({ c, onOld }: { c: CompChapter; onOld: () => void }) {
         <h2>교재 목차를 기준으로 이렇게 구성할 예정이에요</h2>
         <ul className="aic-list">{c.topics.map(t => <li key={t}>{t}</li>)}</ul>
         <div className="aic-callout">
-          <p><b>기다리는 동안.</b> 같은 내용을 이전 화면에서 볼 수 있어요. 새 장이 열리면 이 자리에 실습과 시험 정리가 나타나요.</p>
+          <p><b>기다리는 동안.</b> 같은 내용을 이전 화면에서 볼 수 있어요. 새 장이 열리면 이 자리에 실습과 면접 한 줄 답이 나타나요.</p>
         </div>
         <div className="aic-row"><button type="button" className="aic-btn" onClick={onOld}>이전 화면에서 보기</button></div>
       </section>
