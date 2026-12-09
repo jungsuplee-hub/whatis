@@ -153,9 +153,11 @@ export function WorkItemsView() {
       <span className="pd-flex" />
       <PTool icon={img('ria/images/table/vertical.png')} arrow title="Customize Table" onClick={() => st.openDialog(close => <ColumnsDialog cols={cols} onClose={close} onSave={setCols} />)} />
       <PSep />
-      <PTool icon={img('ria/images/details/table.gif')} on={mode === 'table'} title="Table" onClick={() => setMode('table')} />
-      <PTool icon={img('ria/images/details/treetable.gif')} on={mode === 'tree'} title="Tree" onClick={() => setMode('tree')} />
-      <PTool icon={img('ria/images/table/horizontal.png')} on={mode === 'matrix'} title="Matrix" onClick={() => setMode('matrix')} />
+      <span className="pd-tb-group">
+        <PTool icon={img('ria/images/details/table.gif')} on={mode === 'table'} title="Table" onClick={() => setMode('table')} />
+        <PTool icon={img('ria/images/details/treetable.gif')} on={mode === 'tree'} title="Tree" onClick={() => setMode('tree')} />
+        <Menu align="right" width={170} items={[{ label: 'Table', onClick: () => setMode('table') }, { label: 'Tree', onClick: () => setMode('tree') }, { label: 'Matrix', onClick: () => setMode('matrix') }]} trigger={(_o, t) => <PTool arrow on={mode === 'matrix'} title="More views" onClick={t} />} />
+      </span>
       <PSep />
       <PTool icon={ACT('refreshBtn.png')} arrow title="Refresh" onClick={() => st.toast('Work Items refreshed', 'info')} />
     </div>

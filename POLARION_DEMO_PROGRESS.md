@@ -122,7 +122,8 @@
 11. [완료] (많이 쓰는 기능 우선) 새 작업항목 인라인 생성(NewWorkItemForm: Save▾/Cancel, "Title:", 편집 필드격자, PolarionRte 설명 편집기, Comments Title+편집기, Approvals/Linked Work Items 편집행) · 편집모드 설명=PolarionRte · 댓글 작성=Title+편집기 · 내비 검색 실시간 트리 필터(굵은 일치, Press ↵ 안내, 지우기) · 검색결과 페이지(Search 바, 결과 헤더 Results from/Show/Sort, 섹션 Work Items/Documents(Matching parts)/Pages/Plans/Test Runs/Collections/Attachments) · My Polarion(LiveReport: My Tasks and Defects, Documents Awaiting My Signature, Work Items Awaiting My Approval, Potential Change Impact, Links, Activities=Home과 공용 ActivityStream)
 12. [완료] 템플릿 LiveReport 페이지(ReportPages.tsx, seed DB_VERSION=9): Requirements = System Requirement System Test Case Coverage / System Requirement Specification Approval Status / System Requirement Statistics, Design = Software Requirement Software Test Case Coverage / Software Requirement Specification Approval Status / Software Requirement Statistics / System Requirement Software Requirement Coverage. 실측 /tmp/pol/capture7.mjs (50~53). 다이얼로그 크롬(54px 캡션 ?·×, 버튼 왼쪽 정렬·주 버튼 먼저). 실제 Work Items 표는 우클릭 메뉴가 없음(우클릭=셀 편집) → 구현 안 함
 13. [완료] 저장소 홈(route repohome: 프로젝트 선택기 ▸ Repository, "Default Repository" 헤더, 내비 Home/Documents & Pages/Work Items, 실제 이미지 img/repohome/*.png)
-14. [다음] Work Items 보기 전환(실제: Table·Tree + ▾), Traceability/Builds/Variants 세부
+14. [완료] Work Items 보기 전환 = 실제(Table·Tree + ▾ 메뉴에 Matrix), 나머지 데모 전용 페이지(Traceability/Builds/Variants/Timesheet/Repository/Reports/Classic Wiki/관리 하위)의 제목·섹션 바를 2612 위키 스타일로 통일
+15. [남은 과제] 실서버에 데이터가 없어 1:1 비교 못한 화면: Test Run 상세/실행, Plan 상세, Collection 상세 (실서버에 샘플 테스트런·플랜을 만들어도 된다는 허락이 있으면 캡처 후 맞출 수 있음)
 주의: 다른 세션(Teamcenter 작업)이 같은 저장소에 push함 → 커밋은 /tmp/pol/commit.sh "메시지" 사용(소스만 커밋→pull --rebase→빌드→amend→push)
 - 비교 방법: 원격 `/tmp/pol/demoshots.mjs <outdir> [shot,...]`로 데모 캡처 → tgz → download_file → 로컬 `/tmp/join.py`로 풀기 → Read로 실제 캡처와 비교
 1. (스크린샷 수령 전) 좌측 내비 트리 + 헤더 툴바 정합부터 보강.
