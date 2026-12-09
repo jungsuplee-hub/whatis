@@ -1,0 +1,428 @@
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useStore } from './store'
+import {
+  actionsFor, ASIL, COMPONENTS, PRIORITY, RESOLUTIONS, VERIFICATION, VERSIONS, TYPES, isReq, isTest, roleDef, rolesFrom, rpn, rpnTone,
+  severitiesFor, statusOpt, stripHtml, targetsAllowed, typeDef, fmtDate, fmtDateTime, fileSize, wordDiff, uid,
+  type Link, type Step, type TypeId, type WorkItem, type WfAction,
+} from './model'
+import * as ops from './ops'
+import { Avatar, Btn, Dialog, EnumLabel, Field, I, Menu, RichText, Section, Severity, Status, Tabs, TypeIcon, UserTag, relTime, download, type MenuItem } from './ui'
+
+type Draft = Pick<WorkItem, 'title' | 'description' | 'severity' | 'priority' | 'assignee' | 'due' | 'plannedIn' | 'estimate' | 'remaining' | 'spent' | 'custom'> & { steps?: Step[] }
+const toDraft = (w: WorkItem): Draft => ({ title: w.title, description: w.description, severity: w.severity, priority: w.priority, assignee: [...w.assignee], due: w.due, plannedIn: [...w.plannedIn], estimate: w.estimate, remaining: w.remaining, spent: w.spent, custom: { ...w.custom }, steps: w.steps?.map(s => ({ ...s })) })
+
+export function ItemRef({ id, showTitle = true, onOpen }: { id: string; showTitle?: boolean; onOpen?: (id: string) => void }) {
+  const { items, nav, db } = useStore()
+  const w = items[id] || db.items[id]
+  if (!w) return <span className="pd-muted">{id}</span>
+  return <span className="pd-itemref"><TypeIcon t={w.type} s={14} /><button type="button" className="pd-link" onClick={() => onOpen ? onOpen(id) : nav({ view: 'workitem', id }, w.project)}>{w.id}</button>{showTitle && <span className="pd-itemref-t"> - {w.title}</span>}</span>
+}
+
+export function WorkItemForm({ id, compact, onOpenFull, onClose }: { id: string; compact?: boolean; onOpenFull?: () => void; onClose?: () => void }) {
+  const st = useStore()
+  const { items, db, canEdit, me, act } = st
+  const w = items[id]
+  const [tab, setTab] = useState<'form' | 'history'>('form')
+  const [draft, setDraft] = useState<Draft | null>(w ? toDraft(w) : null)
+  const [editingTitle, setEditingTitle] = useState(false)
+  const lastId = useRef(id)
+  useEffect(() => { if (w && (lastId.current !== id || !dirtyRef.current)) { setDraft(toDraft(w)); lastId.current = id } }, [id, w])
+  useEffect(() => { if (w) st.pushRecent('workitem', w.id, `${w.id} - ${w.title}`) }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
+  const dirty = !!(w && draft && JSON.stringify(toDraft(w)) !== JSON.stringify(draft))
+  const dirtyRef = useRef(dirty)
+  dirtyRef.current = dirty
+  const save = () => { if (!w || !draft || !dirty) return; act(d => { ops.updateItem(d, d.me, w.id, { ...draft }) }, `${w.id} saved`) }
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && dirtyRef.current) { e.preventDefault(); save() } }
+    document.addEventListener('keydown', k)
+    return () => document.removeEventListener('keydown', k)
+  })
+  if (!w || !draft) return <div className="pd-form-empty"><I n="items" s={28} /><b>Select a Work Item</b><span>Click a row to open its form here.</span></div>
+  const set = (patch: Partial<Draft>) => setDraft(d => (d ? { ...d, ...patch } : d))
+  const setC = (k: string, v: string | number | boolean) => setDraft(d => (d ? { ...d, custom: { ...d.custom, [k]: v } } : d))
+  const ro = !canEdit
+  const watching = w.watchers.includes(me.id)
+
+  const doAction = (a: WfAction) => {
+    const run = (extra: Partial<WorkItem> = {}) => {
+      if (dirty) act(d => { ops.updateItem(d, d.me, w.id, { ...draft }) })
+      act(d => { ops.runAction(d, d.me, w.id, a.id, extra); if (a.signature && db.settings.esign) ops.signItem(d, d.me, w.id, a.name === 'Approve' ? 'Approved' : a.name) }, `${w.id}: ${a.name} → ${statusOpt(w.type, a.to).name}`)
+    }
+    if (a.signature && db.settings.esign) st.openDialog(close => <SignDialog what={`${w.id} - ${w.title}`} action={a.name} onClose={close} onSign={() => { close(); run() }} />)
+    else if (a.requires?.includes('resolution')) st.openDialog(close => <ResolutionDialog action={a.name} onClose={close} onOk={res => { close(); run({ resolution: res }) }} />)
+    else run()
+  }
+  const acts = actionsFor(w.type, w.status)
+  const docOf = db.docs[Object.values(db.docs).find(d => d.blocks.some(b => b.kind === 'wi' && b.wi === w.id))?.id || '']
+
+  const moreItems: MenuItem[] = [
+    { label: 'Copy ID and Title', icon: 'copy', onClick: () => { try { navigator.clipboard.writeText(`${w.id} - ${w.title}`) } catch { /* blocked */ } st.toast('Copied to clipboard') } },
+    { label: 'Link to…', icon: 'link', disabled: ro, onClick: () => st.openDialog(close => <LinkDialog from={w.id} onClose={close} />) },
+    { label: 'Create linked Work Item…', icon: 'plus', disabled: ro, onClick: () => st.openDialog(close => <CreateItemDialog onClose={close} linkTo={{ id: w.id }} type={isReq(w.type) ? (w.type === 'systemrequirement' ? 'systemtestcase' : 'softwaretestcase') : 'task'} />) },
+    { label: 'Duplicate', icon: 'copy', disabled: ro, onClick: () => act(d => { const nid = ops.createItem(d, d.me, w.project, { ...structuredClone(w), title: w.title + ' (copy)', type: w.type }); ops.addLink(d, d.me, nid, 'relates_to', w.id) }, 'Work Item duplicated') },
+    { label: 'Impact Analysis', icon: 'target', onClick: () => st.openDialog(close => <ImpactDialog id={w.id} onClose={close} />) },
+    { label: 'Show in Traceability Matrix', icon: 'matrix', onClick: () => st.nav({ view: 'traceability' }) },
+    ...(docOf ? [{ label: 'Open in Document: ' + docOf.title, icon: 'doc', onClick: () => st.nav({ view: 'doc', id: docOf.id, sub: w.id }) }] : []),
+    { label: '', sep: true },
+    { label: 'Export to PDF', icon: 'download', onClick: () => exportItemPdf(w) },
+    { label: 'Export to Word', icon: 'download', onClick: () => { download(`${w.id}.doc`, itemHtml(w), 'application/msword'); st.toast(`${w.id}.doc downloaded`) } },
+    { label: '', sep: true },
+    { label: 'Delete', icon: 'trash', danger: true, disabled: ro, onClick: () => { if (window.confirm(`Delete ${w.id}? This cannot be undone in the demo.`)) { act(d => ops.deleteItem(d, d.me, w.id), `${w.id} deleted`); onClose?.() } } },
+  ]
+  const aiItems: MenuItem[] = [
+    { label: 'Polarion Copilot', header: true },
+    { label: 'Check requirement quality', icon: 'shield', onClick: () => st.askCopilot(`Check the quality of ${w.id} against ${db.settings.validation}`, 'validate', w.id) },
+    { label: 'Find similar Work Items', icon: 'search', onClick: () => st.askCopilot(`Find Work Items similar to ${w.id}`, 'similar', w.id) },
+    { label: 'Consistency check of linked items', icon: 'link', onClick: () => st.askCopilot(`Check the consistency of ${w.id} with its linked Work Items`, 'consistency', w.id) },
+    ...(isReq(w.type) ? [{ label: 'Generate test cases', icon: 'test', onClick: () => st.askCopilot(`Generate test cases for ${w.id}`, 'gentests', w.id) }] : []),
+    { label: 'Summarize discussion & history', icon: 'comment', onClick: () => st.askCopilot(`Summarize ${w.id}`, 'summarize', w.id) },
+  ]
+
+  return <div className={'pd-form' + (compact ? ' compact' : '')}>
+    <div className="pd-form-title">
+      <div className="pd-form-titlerow">
+        <TypeIcon t={w.type} s={compact ? 18 : 22} />
+        <button type="button" className="pd-form-id" onClick={() => st.nav({ view: 'workitem', id: w.id }, w.project)} title="Open Work Item">{w.id}</button>
+        <span className="pd-form-dash">-</span>
+        {editingTitle && !ro ? <input className="pd-title-in" autoFocus value={draft.title} onChange={e => set({ title: e.target.value })} onBlur={() => setEditingTitle(false)} onKeyDown={e => { if (e.key === 'Enter') setEditingTitle(false) }} />
+          : <h2 className="pd-form-h" onClick={() => !ro && setEditingTitle(true)} title={ro ? undefined : 'Click to edit the title'}>{draft.title}</h2>}
+      </div>
+      <div className="pd-form-meta"><span>{typeDef(w.type).name}</span><span>·</span><Status type={w.type} s={w.status} /><span>·</span><span>Updated {relTime(w.updated)}</span>{w.resolution && <><span>·</span><span>Resolution: {w.resolution}</span></>}</div>
+    </div>
+    <div className="pd-form-toolbar">
+      {!ro && <Btn kind={dirty ? 'primary' : 'secondary'} icon="save" disabled={!dirty} onClick={save} title="Save (Ctrl+S)">Save</Btn>}
+      {dirty && <Btn kind="ghost" onClick={() => setDraft(toDraft(w))}>Cancel</Btn>}
+      <Menu items={acts.length ? acts.map(a => ({ label: `${a.name}  →  ${statusOpt(w.type, a.to).name}`, icon: a.signature && db.settings.esign ? 'sign' : 'right', onClick: () => doAction(a), disabled: ro })) : [{ label: 'No workflow actions available', disabled: true }]}
+        trigger={(_o, t) => <button type="button" className="pd-wf-btn" onClick={t} title="Workflow"><EnumLabel o={statusOpt(w.type, w.status)} /><I n="down" s={12} /></button>} />
+      <Btn kind="tool" icon="link" title="Link to…" disabled={ro} onClick={() => st.openDialog(close => <LinkDialog from={w.id} onClose={close} />)} />
+      <Btn kind="tool" icon="eye" title={watching ? 'Stop watching' : 'Watch'} className={watching ? 'on' : ''} onClick={() => act(d => { const x = d.items[w.id]; x.watchers = watching ? x.watchers.filter(u => u !== d.me) : [...x.watchers, d.me] }, watching ? 'You stopped watching ' + w.id : 'You are now watching ' + w.id)} />
+      {db.settings.copilot && <Menu items={aiItems} width={260} trigger={(_o, t) => <button type="button" className="pd-ai-btn" onClick={t} title="Polarion Copilot"><I n="ai" />AI<I n="down" s={12} /></button>} />}
+      <Menu items={moreItems} width={250} trigger={(_o, t) => <Btn kind="tool" icon="more" title="Actions" onClick={t} />} />
+      <span className="pd-flex" />
+      <Tabs small tabs={[{ id: 'form', label: 'Form' }, { id: 'history', label: 'History', count: db.history.filter(h => h.target === w.id).length }]} value={tab} onChange={setTab} />
+      {onOpenFull && <Btn kind="tool" icon="max" title="Open in full page" onClick={onOpenFull} />}
+      {onClose && <Btn kind="tool" icon="close" title="Close" onClick={onClose} />}
+    </div>
+    {tab === 'history' ? <HistoryTab id={w.id} /> : <div className="pd-form-body">
+      {!st.baseline && w.approvals.some(a => a.user === me.id && a.status === 'waiting') && <div className="pd-infobar"><I n="info" />Your approval is requested for this Work Item.<Btn small kind="primary" onClick={() => act(d => ops.setApproval(d, d.me, w.id, 'approved'), 'Approved ' + w.id)}>Approve</Btn><Btn small onClick={() => act(d => ops.setApproval(d, d.me, w.id, 'disapproved'), 'Disapproved ' + w.id)}>Disapprove</Btn></div>}
+      {st.links.some(l => l.suspect && (l.from === w.id)) && <div className="pd-warnbar"><I n="warn" />An upstream Work Item linked to {w.id} has changed. Review the suspect link(s) below.</div>}
+      <Section title="Description">
+        {ro ? <div className="pd-desc" dangerouslySetInnerHTML={{ __html: w.description || '<span class="pd-muted">No description</span>' }} /> : <RichText html={draft.description} onChange={h => set({ description: h })} placeholder="Enter a description…" />}
+      </Section>
+      <Section title="Properties">
+        <div className="pd-grid2">
+          <Field label="Type"><span className="pd-enum"><TypeIcon t={w.type} s={14} />{typeDef(w.type).name}</span></Field>
+          <Field label="Status"><Status type={w.type} s={w.status} /></Field>
+          <Field label={isReq(w.type) ? 'Severity (MoSCoW)' : 'Severity'}>{ro ? <Severity type={w.type} s={w.severity} /> : <select value={draft.severity} onChange={e => set({ severity: e.target.value })}>{severitiesFor(w.type).map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select>}</Field>
+          <Field label="Priority">{ro ? PRIORITY.find(p => p.id === w.priority)?.name : <select value={draft.priority} onChange={e => set({ priority: e.target.value })}>{PRIORITY.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select>}</Field>
+          <Field label="Assignee">{ro ? <UserTag id={w.assignee[0]} /> : <select value={draft.assignee[0] || ''} onChange={e => set({ assignee: e.target.value ? [e.target.value] : [] })}><option value="">Unassigned</option>{db.users.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}</select>}</Field>
+          <Field label="Author"><UserTag id={w.author} /></Field>
+          <Field label="Created">{fmtDateTime(w.created)}</Field>
+          <Field label="Updated">{fmtDateTime(w.updated)}</Field>
+          <Field label="Due Date">{ro ? fmtDate(w.due) || '—' : <input type="date" value={(draft.due || '').slice(0, 10)} onChange={e => set({ due: e.target.value ? e.target.value + 'T00:00:00.000Z' : undefined })} />}</Field>
+          <Field label="Planned In"><PlannedIn value={draft.plannedIn} ro={ro} onChange={v => set({ plannedIn: v })} /></Field>
+          {!isReq(w.type) && !isTest(w.type) && w.type !== 'risk' && <>
+            <Field label="Initial Estimate">{ro ? (w.estimate ?? '—') + ' h' : <input type="number" min={0} value={draft.estimate ?? ''} onChange={e => set({ estimate: e.target.value === '' ? undefined : Number(e.target.value) })} />}</Field>
+            <Field label="Remaining Estimate">{ro ? (w.remaining ?? '—') + ' h' : <input type="number" min={0} value={draft.remaining ?? ''} onChange={e => set({ remaining: e.target.value === '' ? undefined : Number(e.target.value) })} />}</Field>
+            <Field label="Time Spent">{(w.spent ?? 0) + ' h'} <button type="button" className="pd-link sm" disabled={ro} onClick={() => st.openDialog(close => <LogWorkDialog id={w.id} onClose={close} />)}>Log work</button></Field>
+          </>}
+        </div>
+      </Section>
+      {isReq(w.type) && <Section title="Custom Fields">
+        <div className="pd-grid2">
+          <Field label="ASIL">{ro ? String(w.custom.asil || '—') : <select value={String(draft.custom.asil || '')} onChange={e => setC('asil', e.target.value)}><option value="">—</option>{ASIL.map(a => <option key={a}>{a}</option>)}</select>}</Field>
+          <Field label="Verification Method">{ro ? String(w.custom.verificationMethod || '—') : <select value={String(draft.custom.verificationMethod || '')} onChange={e => setC('verificationMethod', e.target.value)}><option value="">—</option>{VERIFICATION.map(a => <option key={a}>{a}</option>)}</select>}</Field>
+          <Field label="Component">{ro ? String(w.custom.component || '—') : <select value={String(draft.custom.component || '')} onChange={e => setC('component', e.target.value)}><option value="">—</option>{COMPONENTS.map(a => <option key={a}>{a}</option>)}</select>}</Field>
+          {w.type === 'systemrequirement' && <Field label="Target Version">{ro ? String(w.custom.targetVersion || '—') : <select value={String(draft.custom.targetVersion || '')} onChange={e => setC('targetVersion', e.target.value)}><option value="">—</option>{VERSIONS.map(a => <option key={a}>{a}</option>)}</select>}</Field>}
+          {w.type === 'systemrequirement' && <Field label="Not Covered by Software Requirements"><input type="checkbox" disabled={ro} checked={!!draft.custom.noSoftwareCoverage} onChange={e => setC('noSoftwareCoverage', e.target.checked)} /></Field>}
+          <Field label="Cybersecurity relevant"><input type="checkbox" disabled={ro} checked={!!draft.custom.cybersecurity} onChange={e => setC('cybersecurity', e.target.checked)} /></Field>
+          {db.variantRules[w.id] && <Field label="Variant Condition"><code className="pd-code">{db.features.find(f => f.id === db.variantRules[w.id])?.name}</code></Field>}
+        </div>
+      </Section>}
+      {isTest(w.type) && <Section title="Test Case Properties"><div className="pd-grid2">
+        <Field label="Test Type">{ro ? String(w.custom.testType || '—') : <select value={String(draft.custom.testType || '')} onChange={e => setC('testType', e.target.value)}>{['Functional', 'Performance', 'Safety', 'Regression', 'Unit'].map(a => <option key={a}>{a}</option>)}</select>}</Field>
+        <Field label="Test Environment">{ro ? String(w.custom.environment || '—') : <select value={String(draft.custom.environment || '')} onChange={e => setC('environment', e.target.value)}>{['SIL', 'HIL', 'Proving ground', 'Vehicle', 'CI'].map(a => <option key={a}>{a}</option>)}</select>}</Field>
+      </div></Section>}
+      {w.type === 'risk' && <RiskSection draft={draft} setC={setC} ro={ro} />}
+      {draft.steps && <Section title="Test Steps" count={draft.steps.length}><StepsEditor steps={draft.steps} ro={ro} onChange={s => set({ steps: s })} /></Section>}
+      <LinksSection id={w.id} ro={ro} />
+      {isReq(w.type) && <TeamcenterSection w={w} ro={ro} />}
+      {isTest(w.type) && <TestRecordsSection id={w.id} />}
+      <RevisionsSection id={w.id} />
+      <Section title="Approvals" count={w.approvals.length} right={!ro && <button type="button" className="pd-link sm" onClick={() => st.openDialog(close => <AddApproverDialog id={w.id} onClose={close} />)}>+ Add approver</button>}>
+        {w.approvals.length === 0 ? <div className="pd-muted">No approvals requested.</div> : <table className="pd-mini"><tbody>{w.approvals.map(a => <tr key={a.user}><td><UserTag id={a.user} /></td><td><span className={'pd-appr ' + a.status}>{a.status === 'waiting' ? 'Waiting' : a.status === 'approved' ? 'Approved' : 'Disapproved'}</span></td><td className="pd-muted">{a.date ? fmtDate(a.date) : ''}</td><td>{a.user === me.id && !st.baseline && <span className="pd-row-actions"><Btn small kind="primary" onClick={() => act(d => ops.setApproval(d, d.me, w.id, 'approved'), 'You approved ' + w.id)}>Approve</Btn><Btn small onClick={() => act(d => ops.setApproval(d, d.me, w.id, 'disapproved'), 'You disapproved ' + w.id)}>Disapprove</Btn></span>}</td></tr>)}</tbody></table>}
+        {w.signatures && w.signatures.length > 0 && <div className="pd-sigs"><b>Electronic signatures</b>{w.signatures.map((s, i) => <div key={i}><I n="sign" /><UserTag id={s.user} /> signed as <i>{s.meaning}</i> · {fmtDateTime(s.date)}</div>)}</div>}
+      </Section>
+      <AttachmentsSection w={w} ro={ro} />
+      {w.hyperlinks.length > 0 && <Section title="Hyperlinks" count={w.hyperlinks.length}>{w.hyperlinks.map(h => <div key={h.url} className="pd-hyper"><I n="external" /><span className="pd-muted">{h.role}</span><a href={h.url} target="_blank" rel="noreferrer">{h.url}</a></div>)}</Section>}
+      <CommentsSection w={w} />
+    </div>}
+  </div>
+}
+
+function PlannedIn({ value, onChange, ro }: { value: string[]; onChange: (v: string[]) => void; ro: boolean }) {
+  const { db, project } = useStore()
+  const plans = Object.values(db.plans).filter(p => p.project === project.id)
+  return <span className="pd-chips">{value.map(p => <span key={p} className="pd-chip"><I n="plan" s={12} />{db.plans[p]?.name || p}{!ro && <button type="button" onClick={() => onChange(value.filter(x => x !== p))} aria-label="Remove"><I n="close" s={10} /></button>}</span>)}
+    {!ro && <select className="pd-chip-add" value="" onChange={e => e.target.value && onChange([...value, e.target.value])}><option value="">+ Plan</option>{plans.filter(p => !value.includes(p.id)).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>}
+    {ro && value.length === 0 && <span className="pd-muted">—</span>}</span>
+}
+
+function RiskSection({ draft, setC, ro }: { draft: Draft; setC: (k: string, v: string | number) => void; ro: boolean }) {
+  const fake = { custom: draft.custom } as WorkItem
+  const r1 = rpn(fake), r2 = rpn(fake, 'New')
+  const num = (k: string, label: string) => <Field label={label}>{ro ? String(draft.custom[k] ?? '—') : <select value={String(draft.custom[k] ?? '')} onChange={e => setC(k, Number(e.target.value))}>{[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => <option key={n} value={n}>{n}</option>)}</select>}</Field>
+  const txt = (k: string, label: string) => <Field label={label} wide>{ro ? String(draft.custom[k] || '—') : <textarea rows={2} value={String(draft.custom[k] || '')} onChange={e => setC(k, e.target.value)} />}</Field>
+  return <Section title="Risk Assessment (DFMEA)">
+    <div className="pd-grid2">
+      {txt('characteristic', 'Characteristic / Function')}{txt('effect', 'Potential Effect(s) of Failure')}{txt('causes', 'Potential Cause(s)')}{txt('controls', 'Current Controls')}
+      {num('severityRating', 'Severity Rating')}{num('occurrenceRating', 'Occurrence Rating')}{num('detectionRating', 'Detection Rating')}
+      <Field label="Risk Priority Number (calculated)"><span className={'pd-rpn ' + rpnTone(r1)}>{r1}</span><span className="pd-muted"> = S × O × D</span></Field>
+      {txt('recommendedActions', 'Recommended Actions')}{txt('takenActions', 'Taken Actions')}
+      {num('severityRatingNew', 'New Severity Rating')}{num('occurrenceRatingNew', 'New Occurrence Rating')}{num('detectionRatingNew', 'New Detection Rating')}
+      <Field label="New Risk Priority (calculated)"><span className={'pd-rpn ' + rpnTone(r2)}>{r2}</span>{r1 > 0 && <span className="pd-muted"> ({Math.round((1 - r2 / r1) * 100)}% reduction)</span>}</Field>
+    </div>
+  </Section>
+}
+
+export function StepsEditor({ steps, onChange, ro }: { steps: Step[]; onChange: (s: Step[]) => void; ro: boolean }) {
+  const upd = (i: number, k: keyof Step, v: string) => onChange(steps.map((s, j) => (j === i ? { ...s, [k]: v } : s)))
+  return <div className="pd-steps">
+    <table className="pd-steps-t"><thead><tr><th style={{ width: 36 }}>#</th><th>Step</th><th>Expected Result</th>{!ro && <th style={{ width: 70 }} />}</tr></thead>
+      <tbody>{steps.map((s, i) => <tr key={i}><td className="pd-muted">{i + 1}</td>
+        <td>{ro ? s.step : <textarea rows={2} value={s.step} placeholder="Describe the action" onChange={e => upd(i, 'step', e.target.value)} />}</td>
+        <td>{ro ? s.expected : <textarea rows={2} value={s.expected} placeholder="Expected result" onChange={e => upd(i, 'expected', e.target.value)} />}</td>
+        {!ro && <td className="pd-step-act"><button type="button" title="Move up" disabled={i === 0} onClick={() => { const n = [...steps]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; onChange(n) }}><I n="up" s={12} /></button><button type="button" title="Delete step" onClick={() => onChange(steps.filter((_, j) => j !== i))}><I n="trash" s={12} /></button></td>}
+      </tr>)}</tbody></table>
+    {!ro && <button type="button" className="pd-link sm" onClick={() => onChange([...steps, { step: '', expected: '' }])}>+ Add step</button>}
+  </div>
+}
+
+function LinksSection({ id, ro }: { id: string; ro: boolean }) {
+  const st = useStore()
+  const { links, items, act } = st
+  const out = links.filter(l => l.from === id), inc = links.filter(l => l.to === id)
+  const rows: { l: Link; label: string; other: string; dir: 'out' | 'in' }[] = [
+    ...out.map(l => ({ l, label: roleDef(l.role).name, other: l.to, dir: 'out' as const })),
+    ...inc.map(l => ({ l, label: roleDef(l.role).opposite, other: l.from, dir: 'in' as const })),
+  ].sort((a, b) => a.label.localeCompare(b.label))
+  return <Section title="Linked Work Items" count={rows.length} right={!ro && <span className="pd-row-actions"><button type="button" className="pd-link sm" onClick={() => st.openDialog(close => <LinkDialog from={id} onClose={close} />)}>+ Add link</button></span>}>
+    {rows.length === 0 ? <div className="pd-muted">No linked Work Items.</div> :
+      <table className="pd-mini pd-links"><tbody>{rows.map(({ l, label, other, dir }) => {
+        const o = items[other]
+        return <tr key={l.from + l.role + l.to} className={l.suspect ? 'suspect' : ''}>
+          <td className="pd-role">{label}</td>
+          <td><ItemRef id={other} /></td>
+          <td>{o && <Status type={o.type} s={o.status} />}</td>
+          <td className="pd-row-actions">
+            {l.suspect && <span className="pd-suspect" title={dir === 'out' ? `${other} has changed since this link was last reviewed` : `${id} has changed – the linked item should be reviewed`}><I n="warn" s={13} />suspect</span>}
+            {l.suspect && !ro && <button type="button" className="pd-link sm" onClick={() => act(d => ops.clearSuspect(d, d.me, l), 'Suspect flag cleared')}>Clear</button>}
+            {!ro && <button type="button" className="pd-x" title="Remove link" onClick={() => act(d => ops.removeLink(d, d.me, l), 'Link removed')}><I n="close" s={12} /></button>}
+          </td></tr>
+      })}</tbody></table>}
+  </Section>
+}
+
+function TeamcenterSection({ w, ro }: { w: WorkItem; ro: boolean }) {
+  const st = useStore()
+  if (!st.db.integrations.teamcenter) return null
+  const add = () => st.openDialog(close => <Dialog title="Link Teamcenter Object" icon="plug" onClose={close} width={600} footer={<Btn onClick={close}>Close</Btn>}>
+    <p className="pd-muted">Search Teamcenter (Active Workspace) through the Linked Data integration and create an OSLC link.</p>
+    <table className="pd-table"><thead><tr><th>Item ID</th><th>Name</th><th>Rev</th><th>Type</th><th /></tr></thead><tbody>
+      {[['000231', 'Front Radar Sensor ARS540', 'B'], ['000245', 'Mono Camera MFC525', 'A'], ['000312', 'Brake Control Unit ESP 9.3', 'C'], ['000410', 'EPS Steering Rack Assembly', 'A'], ['000518', 'Driver Monitoring IR Camera', 'A'], ['000602', 'Instrument Cluster 12.3"', 'B'], ['000777', 'ADAS Domain Controller', 'D']].map(([i, n, r]) =>
+        <tr key={i}><td>{i}</td><td>{n}</td><td>{r}</td><td>Item Revision</td><td><Btn small kind="primary" onClick={() => { st.act(d => { const x = d.items[w.id]; x.tcLinks = [...(x.tcLinks || []).filter(t => t.id !== i), { id: i, name: n, type: 'Item Revision', rev: r }] }, `Linked ${n} (${i}/${r}) to ${w.id}`); close() }}>Link</Btn></td></tr>)}
+    </tbody></table>
+  </Dialog>)
+  return <Section title="Linked Data – Teamcenter" count={w.tcLinks?.length || 0} right={!ro && <button type="button" className="pd-link sm" onClick={add}>+ Link Teamcenter object</button>}>
+    {!w.tcLinks?.length ? <div className="pd-muted">No Teamcenter objects linked.</div> : <table className="pd-mini"><tbody>{w.tcLinks.map(t => <tr key={t.id}><td><span className="pd-tc-ic">TC</span></td><td><b>{t.id}/{t.rev}</b> – {t.name}</td><td className="pd-muted">{t.type}</td><td className="pd-row-actions"><button type="button" className="pd-link sm" onClick={() => st.toast(`Opening ${t.name} in Active Workspace (demo)`, 'info')}>Open in Active Workspace</button>{!ro && <button type="button" className="pd-x" title="Remove" onClick={() => st.act(d => { d.items[w.id].tcLinks = (d.items[w.id].tcLinks || []).filter(x => x.id !== t.id) }, 'Teamcenter link removed')}><I n="close" s={12} /></button>}</td></tr>)}</tbody></table>}
+  </Section>
+}
+
+function TestRecordsSection({ id }: { id: string }) {
+  const { db, nav } = useStore()
+  const recs = Object.values(db.runs).flatMap(r => r.records.filter(x => x.tc === id).map(x => ({ r, x }))).sort((a, b) => (b.x.date || '').localeCompare(a.x.date || ''))
+  return <Section title="Test Records" count={recs.length}>
+    {recs.length === 0 ? <div className="pd-muted">Not executed in any Test Run yet.</div> : <table className="pd-mini"><tbody>{recs.map(({ r, x }) => <tr key={r.id}><td><button type="button" className="pd-link" onClick={() => nav({ view: 'testrun', id: r.id })}>{r.id}</button></td><td>{r.title}</td><td><span className={'pd-result ' + x.result}>{x.result === 'notrun' ? 'Not Tested' : x.result}</span></td><td className="pd-muted">{x.date ? fmtDate(x.date) : ''}</td><td>{x.defect && <ItemRef id={x.defect} showTitle={false} />}</td></tr>)}</tbody></table>}
+  </Section>
+}
+
+function RevisionsSection({ id }: { id: string }) {
+  const { db } = useStore()
+  const cs = db.commits.filter(c => c.items.includes(id)), mrs = db.mrs.filter(m => m.items.includes(id))
+  if (!cs.length && !mrs.length) return null
+  return <Section title="Linked Revisions & Merge Requests" count={cs.length + mrs.length}>
+    <table className="pd-mini"><tbody>
+      {cs.map(c => <tr key={c.hash}><td><I n="repo" /></td><td><code className="pd-code">{c.hash}</code></td><td>{c.message}</td><td className="pd-muted">{c.repo}</td><td className="pd-muted">{relTime(c.date)}</td></tr>)}
+      {mrs.map(m => <tr key={m.id}><td><I n="branch" /></td><td><code className="pd-code">!{m.id}</code></td><td>{m.title}</td><td><span className={'pd-mr ' + m.status}>{m.status}</span></td><td className="pd-muted">{relTime(m.updated)}</td></tr>)}
+    </tbody></table>
+  </Section>
+}
+
+function AttachmentsSection({ w, ro }: { w: WorkItem; ro: boolean }) {
+  const st = useStore()
+  const inp = useRef<HTMLInputElement>(null)
+  return <Section title="Attachments" count={w.attachments.length} right={!ro && <><input ref={inp} type="file" multiple hidden onChange={e => { const fs: File[] = Array.from((e.target as HTMLInputElement).files || []); if (fs.length) st.act(d => { fs.forEach(f => d.items[w.id].attachments.push({ id: uid('a'), name: f.name, size: f.size, author: d.me, date: ops.nowIso() })); ops.hist(d, { user: d.me, target: w.id, kind: 'attach', text: `attached ${fs.map(f => f.name).join(', ')} to ${w.id}`, project: w.project }) }, `${fs.length} file(s) attached`); e.target.value = '' }} /><button type="button" className="pd-link sm" onClick={() => inp.current?.click()}>+ Upload</button></>}>
+    {w.attachments.length === 0 ? <div className="pd-muted">Drop files here or use Upload.</div> : <div className="pd-attach">{w.attachments.map(a => <div key={a.id} className="pd-attach-i"><I n="attach" /><span className="pd-attach-n">{a.name}</span><span className="pd-muted">{fileSize(a.size)} · <UserTag id={a.author} avatar={false} /> · {fmtDate(a.date)}</span>{!ro && <button type="button" className="pd-x" title="Delete attachment" onClick={() => st.act(d => { d.items[w.id].attachments = d.items[w.id].attachments.filter(x => x.id !== a.id) }, 'Attachment deleted')}><I n="close" s={12} /></button>}</div>)}</div>}
+  </Section>
+}
+
+function CommentsSection({ w }: { w: WorkItem }) {
+  const st = useStore()
+  const [text, setText] = useState('')
+  const [reply, setReply] = useState<string | null>(null)
+  const [rtext, setRtext] = useState('')
+  const can = !st.baseline
+  const post = () => { if (!text.trim()) return; st.act(d => ops.addComment(d, d.me, w.id, text.trim()), 'Comment added'); setText('') }
+  return <Section title="Comments" count={w.comments.reduce((a, c) => a + 1 + c.replies.length, 0)}>
+    <div className="pd-comments">
+      {w.comments.map(c => <div key={c.id} className={'pd-comment' + (c.resolved ? ' resolved' : '')}>
+        <div className="pd-comment-h"><Avatar u={st.user(c.author)} s={24} /><b>{st.user(c.author).name}</b><span className="pd-muted">{relTime(c.date)}</span>{c.resolved && <span className="pd-tag">Resolved</span>}
+          <span className="pd-flex" />{can && <button type="button" className="pd-link sm" onClick={() => setReply(reply === c.id ? null : c.id)}>Reply</button>}{can && <button type="button" className="pd-link sm" onClick={() => st.act(d => { const x = d.items[w.id].comments.find(y => y.id === c.id); if (x) x.resolved = !x.resolved }, c.resolved ? 'Comment reopened' : 'Comment resolved')}>{c.resolved ? 'Reopen' : 'Resolve'}</button>}</div>
+        <div className="pd-comment-t">{renderMentions(c.text)}</div>
+        {c.replies.map(r => <div key={r.id} className="pd-comment reply"><div className="pd-comment-h"><Avatar u={st.user(r.author)} s={20} /><b>{st.user(r.author).name}</b><span className="pd-muted">{relTime(r.date)}</span></div><div className="pd-comment-t">{renderMentions(r.text)}</div></div>)}
+        {reply === c.id && <div className="pd-comment-new reply"><textarea autoFocus rows={2} value={rtext} placeholder="Write a reply…" onChange={e => setRtext(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && rtext.trim()) { st.act(d => ops.addComment(d, d.me, w.id, rtext.trim(), c.id), 'Reply added'); setRtext(''); setReply(null) } }} /><Btn small kind="primary" disabled={!rtext.trim()} onClick={() => { st.act(d => ops.addComment(d, d.me, w.id, rtext.trim(), c.id), 'Reply added'); setRtext(''); setReply(null) }}>Reply</Btn></div>}
+      </div>)}
+      {can && <div className="pd-comment-new"><Avatar u={st.me} s={26} /><textarea rows={2} value={text} placeholder="Add a comment… use @ to mention (Ctrl+Enter to post)" onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) post() }} /><Btn small kind="primary" disabled={!text.trim()} onClick={post}>Comment</Btn></div>}
+    </div>
+  </Section>
+}
+const renderMentions = (t: string) => t.split(/(@\w+|DP-\d+)/g).map((p, i) => p.startsWith('@') ? <b key={i} className="pd-mention">{p}</b> : /^DP-\d+$/.test(p) ? <ItemRef key={i} id={p} showTitle={false} /> : p)
+
+function HistoryTab({ id }: { id: string }) {
+  const { db } = useStore()
+  const hs = db.history.filter(h => h.target === id).slice().reverse()
+  const [sel, setSel] = useState<number | null>(hs.find(h => h.field === 'description')?.rev ?? null)
+  return <div className="pd-history">
+    <table className="pd-table pd-hist-t"><thead><tr><th>Revision</th><th>Date</th><th>Author</th><th>Change</th></tr></thead><tbody>
+      {hs.map(h => <tr key={h.rev} className={sel === h.rev ? 'sel' : ''} onClick={() => setSel(h.rev)}><td><code className="pd-code">{h.rev}</code></td><td>{fmtDateTime(h.date)}</td><td><UserTag id={h.user} /></td><td>{h.field ? <><b>{h.field}</b>{h.from !== undefined && h.field !== 'description' && <> : <s>{stripHtml(h.from || '—')}</s> → {stripHtml(h.to || '—')}</>}</> : h.text}</td></tr>)}
+    </tbody></table>
+    {sel !== null && (() => { const h = hs.find(x => x.rev === sel); if (!h || h.from === undefined || h.to === undefined) return <div className="pd-muted pd-pad">Select a field change to compare revisions.</div>; return <div className="pd-diffbox"><div className="pd-diff-h">Compare revision {h.rev - 1} ↔ {h.rev} · <b>{h.field}</b></div><div className="pd-diff">{wordDiff(stripHtml(h.from), stripHtml(h.to)).map((p, i) => <span key={i} className={'pd-d-' + p.k}>{p.t}</span>)}</div></div> })()}
+  </div>
+}
+
+// ------------------------------------------------------------------ dialogs
+export function SignDialog({ what, action, onClose, onSign }: { what: string; action: string; onClose: () => void; onSign: () => void }) {
+  const { me } = useStore()
+  const [meaning, setMeaning] = useState(action === 'Approve' ? 'Approved' : 'Reviewed')
+  const [ok, setOk] = useState(false)
+  return <Dialog title="Electronic Signature" icon="sign" onClose={onClose} width={480} footer={<><Btn onClick={onClose}>Cancel</Btn><Btn kind="primary" icon="sign" disabled={!ok} onClick={onSign}>Sign</Btn></>}>
+    <p>The workflow action <b>{action}</b> on <b>{what}</b> requires an electronic signature (21 CFR Part 11 / ISO 26262 confirmation).</p>
+    <Field label="Signer"><span className="pd-usertag"><Avatar u={me} s={18} />{me.name} ({me.id})</span></Field>
+    <Field label="Signature meaning"><select value={meaning} onChange={e => setMeaning(e.target.value)}><option>Approved</option><option>Reviewed</option><option>Authored</option><option>Verified</option></select></Field>
+    <label className="pd-check"><input type="checkbox" checked={ok} onChange={e => setOk(e.target.checked)} /> I confirm my identity and that this signature is the legally binding equivalent of my handwritten signature. <span className="pd-muted">(Re-authentication is simulated in this demo.)</span></label>
+  </Dialog>
+}
+function ResolutionDialog({ action, onClose, onOk }: { action: string; onClose: () => void; onOk: (r: string) => void }) {
+  const [r, setR] = useState(action === 'Reject' ? 'Invalid' : 'Done')
+  return <Dialog title={action} onClose={onClose} width={420} footer={<><Btn onClick={onClose}>Cancel</Btn><Btn kind="primary" onClick={() => onOk(r)}>{action}</Btn></>}>
+    <p>The workflow action requires the field <b>Resolution</b>.</p>
+    <Field label="Resolution"><select autoFocus value={r} onChange={e => setR(e.target.value)}>{RESOLUTIONS.map(x => <option key={x}>{x}</option>)}</select></Field>
+  </Dialog>
+}
+function AddApproverDialog({ id, onClose }: { id: string; onClose: () => void }) {
+  const st = useStore()
+  const w = st.db.items[id]
+  const [u, setU] = useState(st.db.users.find(x => !w.approvals.some(a => a.user === x.id))?.id || '')
+  return <Dialog title="Request Approval" icon="users" onClose={onClose} width={420} footer={<><Btn onClick={onClose}>Cancel</Btn><Btn kind="primary" disabled={!u} onClick={() => { st.act(d => ops.setApproval(d, d.me, id, 'waiting', u), `Approval requested from ${st.user(u).name}`); onClose() }}>Add</Btn></>}>
+    <Field label="Approver"><select value={u} onChange={e => setU(e.target.value)}>{st.db.users.filter(x => !w.approvals.some(a => a.user === x.id)).map(x => <option key={x.id} value={x.id}>{x.name} – {x.role}</option>)}</select></Field>
+    <p className="pd-muted">The approver is notified by e-mail and sees the request in the Work Item Approval Center of My Polarion.</p>
+  </Dialog>
+}
+function LogWorkDialog({ id, onClose }: { id: string; onClose: () => void }) {
+  const st = useStore()
+  const [h, setH] = useState(2), [c, setC] = useState(''), [date, setDate] = useState(new Date().toISOString().slice(0, 10))
+  return <Dialog title={'Log Work – ' + id} icon="clock" onClose={onClose} width={420} footer={<><Btn onClick={onClose}>Cancel</Btn><Btn kind="primary" onClick={() => { st.act(d => { d.work.push({ id: uid('wr'), user: d.me, item: id, date, hours: h, comment: c }); const w = d.items[id]; ops.updateItem(d, d.me, id, { spent: (w.spent || 0) + h, remaining: Math.max(0, (w.remaining ?? w.estimate ?? 0) - h) }) }, `Logged ${h} h on ${id}`); onClose() }}>Log Work</Btn></>}>
+    <Field label="Date"><input type="date" value={date} onChange={e => setDate(e.target.value)} /></Field>
+    <Field label="Time spent (h)"><input type="number" min={0.25} step={0.25} value={h} onChange={e => setH(Number(e.target.value))} /></Field>
+    <Field label="Comment"><input value={c} onChange={e => setC(e.target.value)} placeholder="What did you work on?" /></Field>
+  </Dialog>
+}
+
+export function LinkDialog({ from, onClose, role: initialRole }: { from: string; onClose: () => void; role?: string }) {
+  const st = useStore()
+  const src = st.db.items[from]
+  const roles = rolesFrom(src.type)
+  const [role, setRole] = useState(initialRole || roles.find(r => r.id !== 'relates_to' && r.id !== 'parent' && r.id !== 'duplicates')?.id || 'relates_to')
+  const [q, setQ] = useState('')
+  const [sel, setSel] = useState<string[]>([])
+  const [crossProject, setCrossProject] = useState(false)
+  const cands = useMemo(() => Object.values(st.db.items).filter(w => w.id !== from && (crossProject || w.project === src.project) && targetsAllowed(role, src.type, w.type) && !st.db.links.some(l => l.from === from && l.to === w.id && l.role === role) && (w.id + ' ' + w.title).toLowerCase().includes(q.toLowerCase())).slice(0, 60), [st.db, from, role, q, crossProject, src])
+  return <Dialog title={`Link ${from} to…`} icon="link" onClose={onClose} width={640} footer={<><span className="pd-muted pd-flex">{sel.length} selected</span><Btn onClick={onClose}>Cancel</Btn><Btn kind="primary" disabled={!sel.length} onClick={() => { st.act(d => sel.forEach(t => ops.addLink(d, d.me, from, role, t)), `${sel.length} link(s) created`); onClose() }}>Link</Btn></>}>
+    <div className="pd-linkdlg-top">
+      <Field label="Link role"><select value={role} onChange={e => { setRole(e.target.value); setSel([]) }}>{roles.map(r => <option key={r.id} value={r.id}>{r.name} ({r.opposite})</option>)}</select></Field>
+      <div className="pd-muted pd-small">{roleDef(role).description} Only Work Item types allowed by the link role rules of this project are listed.</div>
+      <div className="pd-row"><input className="pd-in" autoFocus placeholder="Search by ID or title" value={q} onChange={e => setQ(e.target.value)} /><label className="pd-check"><input type="checkbox" checked={crossProject} onChange={e => setCrossProject(e.target.checked)} />Include other projects</label></div>
+    </div>
+    <div className="pd-pick">{cands.length === 0 ? <div className="pd-muted pd-pad">No Work Items match the link role rules for “{roleDef(role).name}”.</div> : cands.map(w => <label key={w.id} className={'pd-pick-row' + (sel.includes(w.id) ? ' on' : '')}><input type="checkbox" checked={sel.includes(w.id)} onChange={e => setSel(s => e.target.checked ? [...s, w.id] : s.filter(x => x !== w.id))} /><TypeIcon t={w.type} s={14} /><b>{w.id}</b><span>{w.title}</span><Status type={w.type} s={w.status} />{w.project !== src.project && <span className="pd-tag">{st.db.projects.find(p => p.id === w.project)?.name}</span>}</label>)}</div>
+  </Dialog>
+}
+
+export function CreateItemDialog({ onClose, type: t0, linkTo, onCreated, plan, docInsert }: { onClose: () => void; type?: TypeId; linkTo?: { id: string; role?: string }; onCreated?: (id: string) => void; plan?: string; docInsert?: boolean }) {
+  const st = useStore()
+  const { project } = st
+  const [type, setType] = useState<TypeId>(t0 || 'systemrequirement')
+  const [title, setTitle] = useState('')
+  const [desc, setDesc] = useState('')
+  const [sev, setSev] = useState('')
+  const [assignee, setAssignee] = useState(st.me.id)
+  const src = linkTo ? st.db.items[linkTo.id] : undefined
+  const autoRole = src ? (linkTo?.role || rolesFrom(type).find(r => r.id !== 'relates_to' && targetsAllowed(r.id, type, src.type))?.id || 'relates_to') : ''
+  const create = (open: boolean) => {
+    let nid = ''
+    st.act(d => {
+      nid = ops.createItem(d, d.me, project.id, { type, title: title.trim(), description: desc, severity: sev || undefined, assignee: assignee ? [assignee] : [], plannedIn: plan ? [plan] : [] })
+      if (src) ops.addLink(d, d.me, nid, autoRole, src.id)
+    }, `Work Item created`)
+    onClose()
+    if (nid) { onCreated?.(nid); if (open && !docInsert) st.nav({ view: 'workitem', id: nid }) }
+  }
+  return <Dialog title={docInsert ? 'Insert new Work Item' : 'Create Work Item'} icon="plus" onClose={onClose} width={620} footer={<><Btn onClick={onClose}>Cancel</Btn>{!docInsert && <Btn disabled={!title.trim()} onClick={() => create(false)}>Create</Btn>}<Btn kind="primary" disabled={!title.trim()} onClick={() => create(true)}>{docInsert ? 'Insert' : 'Create and Open'}</Btn></>}>
+    <div className="pd-grid2">
+      <Field label="Type"><select value={type} onChange={e => { setType(e.target.value as TypeId); setSev('') }}>{TYPES.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></Field>
+      <Field label="Project"><span>{project.name}</span></Field>
+      <Field label="Title" wide><input autoFocus value={title} onChange={e => setTitle(e.target.value)} placeholder={isReq(type) ? 'e.g. Rear cross-traffic alert' : 'Short summary'} onKeyDown={e => { if (e.key === 'Enter' && title.trim()) create(true) }} /></Field>
+      <Field label="Description" wide><RichText html={desc} onChange={setDesc} placeholder={isReq(type) ? 'The system shall …' : 'Describe the work item'} minHeight={60} /></Field>
+      <Field label="Severity"><select value={sev || severitiesFor(type)[isReq(type) ? 1 : 3].id} onChange={e => setSev(e.target.value)}>{severitiesFor(type).map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select></Field>
+      <Field label="Assignee"><select value={assignee} onChange={e => setAssignee(e.target.value)}><option value="">Unassigned</option>{st.db.users.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}</select></Field>
+      {src && <Field label="Link" wide><span><b>{roleDef(autoRole).name}</b> <ItemRef id={src.id} /></span></Field>}
+      {plan && <Field label="Planned In" wide><span>{st.db.plans[plan]?.name}</span></Field>}
+    </div>
+    <div className="pd-muted pd-small">Initial status: <b>{isReq(type) ? 'Draft' : 'Open'}</b> · ID is assigned automatically ({project.prefix}-{(st.db.counters[project.prefix] || 900) + 1})</div>
+  </Dialog>
+}
+
+export function ImpactDialog({ id, onClose }: { id: string; onClose: () => void }) {
+  const st = useStore()
+  const { links, items } = st
+  const walk = (cur: string, dir: 'up' | 'down', depth: number, seen: Set<string>): ReactNode => {
+    if (depth > 3) return null
+    const ls = dir === 'up' ? links.filter(l => l.from === cur) : links.filter(l => l.to === cur)
+    if (!ls.length) return null
+    return <ul className="pd-impact">{ls.map(l => {
+      const o = dir === 'up' ? l.to : l.from
+      if (seen.has(o + dir)) return null
+      const s2 = new Set(seen); s2.add(o + dir)
+      const w = items[o]
+      return <li key={l.from + l.role + l.to}><span className="pd-role">{dir === 'up' ? roleDef(l.role).name : roleDef(l.role).opposite}</span> <ItemRef id={o} onOpen={x => { onClose(); st.nav({ view: 'workitem', id: x }) }} /> {w && <Status type={w.type} s={w.status} />}{l.suspect && <span className="pd-suspect"><I n="warn" s={12} />suspect</span>}{walk(o, dir, depth + 1, s2)}</li>
+    })}</ul>
+  }
+  return <Dialog title={'Impact Analysis – ' + id} icon="target" onClose={onClose} width={760} footer={<Btn kind="primary" onClick={onClose}>Close</Btn>}>
+    <p className="pd-muted">Shows all Work Items that would be affected by a change of <ItemRef id={id} /> (downstream) and the items it depends on (upstream), up to 4 levels.</p>
+    <div className="pd-impact-cols">
+      <div><h4><I n="down" /> Downstream (impacted)</h4>{walk(id, 'down', 0, new Set([id + 'down'])) || <div className="pd-muted">No downstream items.</div>}</div>
+      <div><h4><I n="up" /> Upstream (depends on)</h4>{walk(id, 'up', 0, new Set([id + 'up'])) || <div className="pd-muted">No upstream items.</div>}</div>
+    </div>
+  </Dialog>
+}
+
+export function itemHtml(w: WorkItem) {
+  return `<html><head><meta charset="utf-8"><title>${w.id}</title></head><body style="font-family:Arial"><h1>${w.id} - ${w.title}</h1><p><b>Type:</b> ${typeDef(w.type).name} &nbsp; <b>Status:</b> ${statusOpt(w.type, w.status).name}</p><div>${w.description}</div>${w.steps ? '<h2>Test Steps</h2><table border="1" cellpadding="4"><tr><th>#</th><th>Step</th><th>Expected</th></tr>' + w.steps.map((s, i) => `<tr><td>${i + 1}</td><td>${s.step}</td><td>${s.expected}</td></tr>`).join('') + '</table>' : ''}<p style="color:#888">Exported from Polarion 2612 (demo)</p></body></html>`
+}
+export function exportItemPdf(w: WorkItem) {
+  const win = window.open('', '_blank')
+  if (!win) return
+  win.document.write(itemHtml(w))
+  win.document.close()
+  win.focus()
+  window.setTimeout(() => win.print(), 300)
+}
