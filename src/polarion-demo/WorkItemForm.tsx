@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useStore } from './store'
 import {
-  actionsFor, ASIL, COMPONENTS, PRIORITY, RESOLUTIONS, VERIFICATION, VERSIONS, TYPES, isReq, isTest, roleDef, rolesFrom, rpn, rpnTone,
+  actionsFor, ASIL, COMPONENTS, LINK_ROLES, esc, PRIORITY, RESOLUTIONS, VERIFICATION, VERSIONS, TYPES, isReq, isTest, roleDef, rolesFrom, rpn, rpnTone,
   severitiesFor, statusOpt, stripHtml, targetsAllowed, typeDef, fmtDate, fmtDateTime, fileSize, wordDiff, uid,
   type Link, type Step, type TypeId, type WorkItem, type WfAction,
 } from './model'
 import * as ops from './ops'
-import { Avatar, Btn, Dialog, Field, I, Menu, PTool, PSep, RichText, Section, Severity, Status, TypeIcon, UserTag, relTime, download, type MenuItem } from './ui'
+import { Avatar, Btn, Dialog, Field, I, Menu, PTool, PSep, PolarionRte, RichText, Section, Severity, Status, TypeIcon, UserTag, relTime, download, type MenuItem } from './ui'
 import { ACT, enumIcon, img } from './assets'
 
 const PRIO_VAL: Record<string, number> = { highest: 90, high: 70, medium: 50, low: 30, lowest: 10 }
@@ -454,4 +454,91 @@ export function exportItemPdf(w: WorkItem) {
   win.document.close()
   win.focus()
   window.setTimeout(() => win.print(), 300)
+}
+
+// New Work Item form as Polarion 2612 opens it in the lower pane of the Work Items view:
+// Save▾ / Cancel, "Title:" field, editable field grid, Description editor, Comments, Approvals and Linked Work Items rows.
+export function NewWorkItemForm({ type, onDone }: { type: TypeId; onDone: (id: string | null) => void }) {
+  const st = useStore()
+  const { project, db, me } = st
+  const req = isReq(type)
+  const sevs = severitiesFor(type)
+  const [title, setTitle] = useState('')
+  const [sev, setSev] = useState(sevs[req ? 1 : 3]?.id || sevs[0].id)
+  const [assignee, setAssignee] = useState('')
+  const [category, setCategory] = useState('')
+  const [target, setTarget] = useState('')
+  const [asil, setAsil] = useState('')
+  const [notCovered, setNotCovered] = useState(false)
+  const [desc, setDesc] = useState('')
+  const [cTitle, setCTitle] = useState('')
+  const [cText, setCText] = useState('')
+  const [apUser, setApUser] = useState('')
+  const [approvers, setApprovers] = useState<string[]>([])
+  const [role, setRole] = useState('relates_to')
+  const [linkId, setLinkId] = useState('')
+  const [linksNew, setLinksNew] = useState<{ role: string; to: string }[]>([])
+  const releases = Object.values(db.plans).filter(p => p.project === project.id && p.template === 'release')
+  const roles = LINK_ROLES
+  const addLinkRow = () => { const t = linkId.trim().toUpperCase(); if (!t) return; if (!st.items[t]) { st.toast(t + ' does not exist', 'warn'); return } setLinksNew(l => [...l, { role, to: t }]); setLinkId('') }
+  const save = (open: boolean) => {
+    if (!title.trim()) { st.toast('Title is required', 'warn'); return }
+    let nid = ''
+    st.act(d => {
+      nid = ops.createItem(d, d.me, project.id, { type, title: title.trim(), description: desc, severity: sev, assignee: assignee ? [assignee] : [d.me], custom: { ...(req ? { asil } : {}), ...(target ? { targetVersion: target } : {}), ...(notCovered ? { notCovered: true } : {}) }, categories: category ? [category] : [] } as Parameters<typeof ops.createItem>[3])
+      if (cText.replace(/<[^>]*>/g, '').trim()) ops.addComment(d, d.me, nid, (cTitle ? '<b>' + esc(cTitle) + '</b><br>' : '') + cText)
+      approvers.forEach(u => ops.setApproval(d, d.me, nid, 'waiting', u))
+      linksNew.forEach(l => ops.addLink(d, d.me, nid, l.role, l.to))
+    }, 'Work Item created')
+    if (nid) { onDone(nid); if (open) st.nav({ view: 'workitem', id: nid }) }
+  }
+  const F = (label: string, v: ReactNode, r?: boolean) => <div className="pd-ff"><label>{r && <i>*</i>}{label}:</label><div className="pd-ff-v">{v}</div></div>
+  const plus = (fn: () => void, t: string) => <button type="button" className="pd-nwi-plus" title={t} onClick={fn}><img src={img('ria/images/plus_icon.png')} alt={t} /></button>
+  return <div className="pd-wiform pd-nwi">
+    <div className="pd-tbar pd-wi-tbar">
+      <Menu width={210} items={[{ label: 'Save', onClick: () => save(false) }, { label: 'Save and Open', onClick: () => save(true) }]} trigger={(_o, t) => <span className="pd-tb-group"><PTool icon={ACT('save.gif')} label="Save" title="Save (CTRL + S)" onClick={() => save(false)} /><PTool arrow title="Save options" onClick={t} /></span>} />
+      <PTool icon={ACT('cancel.gif')} label="Cancel" onClick={() => onDone(null)} />
+      <span className="pd-flex" />
+      <PTool icon={img('ria/images/control/commentsScroll.png')} title="Comments" disabled />
+      <PTool icon={img('ria/images/control/linksScroll.png')} title="Linked Work Items" disabled />
+      <PTool icon={img('ria/images/control/topScroll.svg')} title="Top" disabled />
+      <PSep />
+      <PTool icon={img('ria/images/control/prev_wi.gif')} title="Previous Item" disabled />
+      <PTool icon={img('ria/images/control/next_wi.gif')} title="Next Item" disabled />
+    </div>
+    <div className="pd-nwi-body">
+      <div className="pd-nwi-title"><label>Title:</label><input autoFocus value={title} onChange={e => setTitle(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') save(false); if (e.key === 'Escape') onDone(null) }} aria-label="Title" /></div>
+      <div className="pd-ff-grid pd-nwi-grid">
+        <div className="pd-ff-col">
+          {F('Type', <span className="pd-nwi-type"><TypeIcon t={type} s={16} /><b>{typeDef(type).name}</b></span>, true)}
+          {F('Project', <b>{project.name}</b>)}
+          {F('Author', <b>{st.user(me.id).name}</b>)}
+          {F('Categories', <span className="pd-nwi-pick"><select value={category} onChange={e => setCategory(e.target.value)}><option value="">--</option>{['ACC', 'LKA', 'AEB', 'DMS', 'HMI', 'Safety', 'Security'].map(c => <option key={c}>{c}</option>)}</select>{plus(() => st.toast('Category added', 'info'), 'Add category')}</span>)}
+          {F('Assignee(s)', <span className="pd-nwi-pick"><select value={assignee} onChange={e => setAssignee(e.target.value)}><option value="">-- automatic --</option>{db.users.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select>{plus(() => st.toast('Add another assignee from the list', 'info'), 'Add assignee')}</span>)}
+        </div>
+        <div className="pd-ff-col">
+          {F('Severity', <span className="pd-dwp-sel pd-nwi-sel"><Severity type={type} s={sev} /><select value={sev} onChange={e => setSev(e.target.value)} aria-label="Severity">{sevs.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select></span>, true)}
+          {F('Status', <b className="pd-nwi-st"><Status type={type} s={req ? 'draft' : 'open'} /></b>, true)}
+          {F('Resolution', <span />)}
+          {F('Target Version', <span className="pd-nwi-pick"><select value={target} onChange={e => setTarget(e.target.value)}><option value="">--</option>{releases.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></span>)}
+          {req && F('ASIL', <span className="pd-nwi-pick"><select value={asil} onChange={e => setAsil(e.target.value)}><option value="">--</option>{ASIL.map(a => <option key={a}>{a}</option>)}</select></span>)}
+          {type === 'systemrequirement' && F('Not Covered by Software Requirements', <input type="checkbox" checked={notCovered} onChange={e => setNotCovered(e.target.checked)} />)}
+        </div>
+      </div>
+      <Section title="Description"><PolarionRte html={desc} onChange={setDesc} /></Section>
+      <Section title="Comments"><div className="pd-nwi-ct"><label>Title:</label><input value={cTitle} onChange={e => setCTitle(e.target.value)} aria-label="Comment title" /></div><div className="pd-nwi-cb"><PolarionRte html={cText} onChange={setCText} small minHeight={130} /></div></Section>
+      <Section title="Approvals">
+        <table className="pd-nwi-tab"><thead><tr><th style={{ width: 200 }}>Approving User</th><th>State</th><th style={{ width: 70 }}>Actions</th></tr></thead><tbody>
+          {approvers.map(u => <tr key={u}><td>{st.user(u).name}</td><td>Waiting</td><td><button type="button" className="pd-link sm" onClick={() => setApprovers(a => a.filter(x => x !== u))}>Remove</button></td></tr>)}
+          <tr><td><select value={apUser} onChange={e => setApUser(e.target.value)}><option value="">--</option>{db.users.filter(x => !approvers.includes(x.id)).map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></td><td><select disabled><option>Waiting</option></select></td><td>{plus(() => { if (apUser) { setApprovers(a => [...a, apUser]); setApUser('') } }, 'Add approver')}</td></tr>
+        </tbody></table>
+      </Section>
+      <Section title="Linked Work Items">
+        <table className="pd-nwi-tab"><thead><tr><th style={{ width: 70 }}>Suspect</th><th style={{ width: 200 }}>Role</th><th>Title</th><th style={{ width: 130 }}>Project</th><th style={{ width: 130 }}>Revision</th><th style={{ width: 100 }}>Status</th><th style={{ width: 100 }}>Assignee(s)</th><th style={{ width: 70 }}>Actions</th></tr></thead><tbody>
+          {linksNew.map((l, i) => { const o = st.items[l.to]; return <tr key={i}><td><input type="checkbox" disabled /></td><td>{roleDef(l.role).name}</td><td><ItemRef id={l.to} /></td><td>{db.projects.find(p => p.id === o?.project)?.name}</td><td>Head</td><td>{o && <Status type={o.type} s={o.status} />}</td><td>{o?.assignee.map(x => st.user(x).name).join(', ')}</td><td><button type="button" className="pd-link sm" onClick={() => setLinksNew(ls => ls.filter((_, j) => j !== i))}>Remove</button></td></tr> })}
+          <tr><td><input type="checkbox" aria-label="Suspect" /></td><td><select value={role} onChange={e => setRole(e.target.value)}>{roles.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}</select></td><td><input value={linkId} onChange={e => setLinkId(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') addLinkRow() }} placeholder={project.prefix + '-…'} aria-label="Linked Work Item ID" list="pd-nwi-ids" /><datalist id="pd-nwi-ids">{Object.values(st.items).filter(x => x.project === project.id).slice(0, 300).map(x => <option key={x.id} value={x.id}>{x.title}</option>)}</datalist></td><td /><td><select disabled><option>Head</option></select></td><td /><td /><td>{plus(addLinkRow, 'Add link')}</td></tr>
+        </tbody></table>
+      </Section>
+    </div>
+  </div>
 }

@@ -1413,3 +1413,36 @@ button.pd-nav-tw.open { background-image: url('./img/ria/images/tree/T-_lite.svg
 .pd-dwp-li { display: flex; align-items: center; gap: 4px; padding: 2px 0 2px 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pd-dwp-li img { width: 16px; height: 16px; }
 .pd-dwp-sel .pd-sev, .pd-dwp-sel .pd-enum { font-weight: 700; }
+
+/* New Work Item form (lower pane, 2612) + field rich-text editor */
+.pd-nwi-body { padding: 10px 10px 30px; }
+.pd-nwi-title { display: flex; align-items: center; gap: 6px; padding: 10px 18px 10px 10px; background: #f3f4ef; margin-bottom: 10px; }
+.pd-nwi-title label { font: 700 20px var(--pd-font); color: #000028; }
+.pd-root .pd-nwi-title input { flex: 1; height: 40px; min-height: 0; padding: 0 8px; font: 700 18px var(--pd-font); border: 1px solid #a9a9a9; border-radius: 2px; background: #fff; }
+.pd-nwi-grid .pd-ff { min-height: 36px; }
+.pd-nwi-type { display: inline-flex; align-items: center; gap: 4px; }
+.pd-nwi-pick { display: inline-flex; align-items: center; gap: 8px; }
+.pd-root .pd-nwi select, .pd-root .pd-nwi .pd-nwi-tab input:not([type=checkbox]) { height: 28px; min-height: 0; padding: 0 6px; font: 700 13px var(--pd-font); border: 1px solid #b9b9b9; border-radius: 2px; background: #fff; min-width: 160px; }
+.pd-nwi-sel { width: 160px; flex: none; }
+.pd-nwi-st .pd-enum { gap: 4px; }
+.pd-nwi-plus { width: 18px; height: 18px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.pd-nwi-plus img { width: 12px; height: 12px; }
+.pd-nwi-ct { display: flex; align-items: center; gap: 6px; margin: 4px 0 8px; }
+.pd-nwi-ct label { font-weight: 700; }
+.pd-root .pd-nwi-ct input { width: 620px; height: 28px; min-height: 0; padding: 0 6px; border: 1px solid #a9a9a9; }
+.pd-nwi-cb { margin-left: 42px; }
+.pd-nwi-tab { width: 100%; border-collapse: collapse; font-size: 13px; }
+.pd-nwi-tab th { text-align: left; font-weight: 400; color: #555; padding: 4px; border-bottom: 1px solid #e0e0e0; }
+.pd-nwi-tab td { padding: 8px 4px; border-bottom: 1px solid #ececec; vertical-align: middle; }
+.pd-rte { border: 0; }
+.pd-rte-tb { display: flex; align-items: center; flex-wrap: wrap; gap: 1px; padding: 4px 0 6px; }
+.pd-rte-b { width: 28px; height: 26px; padding: 0; display: grid; place-items: center; background: #fff; border: 1px solid #dcdcda; cursor: pointer; }
+.pd-rte-b:hover { background: #e9f7f8; }
+.pd-rte-b img { width: 16px; height: 16px; }
+.pd-rte-s { width: 6px; }
+.pd-root .pd-rte-sel { height: 26px; min-height: 0; width: 96px; padding: 0 4px; font: 13px var(--pd-font); border: 1px solid #dcdcda; border-radius: 0; background: #fff; }
+.pd-root .pd-rte-sel.sz { width: 46px; }
+.pd-rte-ed { border: 1px solid #a9a9a9; padding: 8px; background: #fff; outline: none; font: 13.33px/1.5 var(--pd-font); overflow: auto; }
+.pd-rte-ed:focus { border-color: #1d8fe1; }
+.pd-root .pd-nwi .pd-rte-sel { min-width: 0; width: 96px; font-weight: 400; border-color: #dcdcda; border-radius: 0; }
+.pd-root .pd-nwi .pd-rte-sel.sz { width: 46px; }

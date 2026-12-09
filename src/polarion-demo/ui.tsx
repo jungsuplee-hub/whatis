@@ -249,3 +249,29 @@ export function ListBar({ newIcon, newLabel = 'New', onNew, canNew = true, q, se
     <PTool icon={img('ria/images/actions/refreshBtn.png')} arrow title="Refresh" onClick={onRefresh || (() => st.toast('Refreshed', 'info'))} />
   </div>
 }
+
+// Rich-text editor with the 2612 field-editor toolbar (undo/redo, B I U S, x² x₂, colours, font, size,
+// clear formatting, lists, indent, alignment, image, table).
+export function PolarionRte({ html, onChange, minHeight = 160, small }: { html: string; onChange: (h: string) => void; minHeight?: number; small?: boolean }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (ref.current && ref.current.innerHTML !== html) ref.current.innerHTML = html }, [html])
+  const x = (c: string, v?: string) => { ref.current?.focus(); document.execCommand(c, false, v); if (ref.current) onChange(ref.current.innerHTML) }
+  const D = (f: string) => img('ria/images/dle/' + f)
+  const b = (f: string, c: string, t: string, v?: string) => <button type="button" className="pd-rte-b" title={t} onMouseDown={e => { e.preventDefault(); x(c, v) }}><img src={D(f)} alt={t} /></button>
+  return <div className="pd-rte">
+    <div className="pd-rte-tb">
+      {!small && <>{b('undo.png', 'undo', 'Undo')}{b('redo.png', 'redo', 'Redo')}<span className="pd-rte-s" /></>}
+      {b('bold.png', 'bold', 'Bold')}{b('italic.png', 'italic', 'Italic')}
+      {!small && <>{b('underline.png', 'underline', 'Underline')}{b('strike.png', 'strikeThrough', 'Strikethrough')}{b('superscript.png', 'superscript', 'Superscript')}{b('subscript.png', 'subscript', 'Subscript')}{b('font_color.png', 'foreColor', 'Font color', '#d80000')}{b('font_background_color.png', 'hiliteColor', 'Background color', '#fff59d')}</>}
+      <span className="pd-rte-s" />
+      <select className="pd-rte-sel" defaultValue="Segoe UI" aria-label="Font" onChange={e => x('fontName', e.target.value)}>{['Segoe UI', 'Arial', 'Courier New', 'Georgia', 'Times New Roman'].map(f => <option key={f}>{f}</option>)}</select>
+      <select className="pd-rte-sel sz" defaultValue="10" aria-label="Font size" onChange={e => x('fontSize', String(Math.max(1, Math.min(7, Math.round(Number(e.target.value) / 4)))))}>{['8', '9', '10', '11', '12', '14', '16', '18', '24'].map(f => <option key={f}>{f}</option>)}</select>
+      <span className="pd-rte-s" />
+      {b('remove_formatting.png', 'removeFormat', 'Clear formatting')}
+      <span className="pd-rte-s" />
+      {b('ordered_list.png', 'insertOrderedList', 'Numbered list')}{b('unordered_list.png', 'insertUnorderedList', 'Bulleted list')}
+      {!small && <>{b('outdent.png', 'outdent', 'Decrease indent')}{b('indent.png', 'indent', 'Increase indent')}<span className="pd-rte-s" />{b('align_left.png', 'justifyLeft', 'Align left')}{b('align_center.png', 'justifyCenter', 'Align center')}{b('align_right.png', 'justifyRight', 'Align right')}<span className="pd-rte-s" />{b('image.png', 'insertImage', 'Insert image', 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="60"><rect width="120" height="60" fill="%23e9eef3" stroke="%238aa"/></svg>')}{b('table.png', 'insertHTML', 'Insert table', '<table border="1" style="border-collapse:collapse"><tr><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>&nbsp;</td><td>&nbsp;</td></tr></table>')}</>}
+    </div>
+    <div ref={ref} className="pd-rte-ed" contentEditable suppressContentEditableWarning style={{ minHeight }} onInput={e => onChange((e.target as HTMLDivElement).innerHTML)} />
+  </div>
+}

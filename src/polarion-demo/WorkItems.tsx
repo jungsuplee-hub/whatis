@@ -7,7 +7,7 @@ import {
 import * as ops from './ops'
 import { Btn, Dialog, Field, I, Menu, PTool, PSep, Severity, Status, TypeIcon, UserTag, download, relTime, type MenuItem } from './ui'
 import { ACT, enumIcon, img, typeIcon } from './assets'
-import { CreateItemDialog, WorkItemForm } from './WorkItemForm'
+import { NewWorkItemForm, WorkItemForm } from './WorkItemForm'
 
 type Col = { id: string; label: string; w?: number; render: (w: WorkItem, x: Ctx2) => ReactNode; sort?: (w: WorkItem, x: Ctx2) => string | number; edit?: 'title' | 'severity' | 'assignee' | 'status' }
 interface Ctx2 { links: ReturnType<typeof useStore>['links']; docOf: (id: string) => string | undefined; docs: ReturnType<typeof useStore>['db']['docs']; plans: ReturnType<typeof useStore>['db']['plans']; userName: (id: string) => string }
@@ -107,7 +107,8 @@ export function WorkItemsView() {
     document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up)
   }
   const quickType = ((bubbles.find(b => b.field === 'type')?.values[0]) || 'systemrequirement') as WorkItem['type']
-  const create = (t: string) => st.openDialog(close => <CreateItemDialog onClose={close} type={t as WorkItem['type']} onCreated={id => setSelected(id)} />)
+  const [newType, setNewType] = useState<WorkItem['type'] | null>(null)
+  const create = (t: string) => { if (!canEdit) { st.toast('You have no permission to create Work Items', 'warn'); return } setNewType(t as WorkItem['type']) }
   const exportItems: MenuItem[] = [
     { label: 'Export to Excel (round-trip)', icon: 'download', onClick: () => { download('workitems.csv', toCsv(sorted, visibleCols, x), 'text/csv'); st.toast(`${sorted.length} Work Items exported to workitems.csv`) } },
     { label: 'Export to Word (table)', icon: 'download', onClick: () => { download('workitems.doc', '<html><meta charset="utf-8"><body><table border="1" cellpadding="4"><tr>' + visibleCols.map(c => `<th>${c.label}</th>`).join('') + '</tr>' + sorted.map(w => '<tr>' + visibleCols.map(c => `<td>${cellText(c, w, x)}</td>`).join('') + '</tr>').join('') + '</table></body></html>', 'application/msword'); st.toast('workitems.doc downloaded') } },
@@ -160,11 +161,11 @@ export function WorkItemsView() {
     </div>
     {mode === 'matrix' ? <MatrixView /> :
       <div className="pd-split">
-        <div className="pd-split-a" style={{ height: sel ? split + '%' : '100%' }} ref={tableRef}>
+        <div className="pd-split-a" style={{ height: sel || newType ? split + '%' : '100%' }} ref={tableRef}>
           {mode === 'table' ? <table className="pd-table pd-wit pd-ptable">
             <thead><tr><th className="pd-lnk" /><th className="pd-chk"><input type="checkbox" aria-label="Select all" checked={checked.length > 0 && checked.length === sorted.length} onChange={e => setChecked(e.target.checked ? sorted.map(w => w.id) : [])} /></th>
               {visibleCols.map(c => <th key={c.id} style={c.w ? { width: c.w } : undefined} onClick={() => setSort(s => ({ col: c.id, dir: s.col === c.id ? (s.dir === 1 ? -1 : 1) : 1 }))} className="pd-sortable"><span className="pd-th-l">{c.label}</span>{sort.col === c.id && <img className="pd-th-sort" src={img(sort.dir === 1 ? 'ria/images/treetable/ascending.gif' : 'ria/images/treetable/descending.gif')} alt="" />}</th>)}<th className="pd-fill" /></tr></thead>
-            <tbody>{sorted.map(w => <tr key={w.id} className={(sel === w.id ? 'sel ' : '') + (checked.includes(w.id) ? 'chk' : '')} onClick={() => setSelected(w.id)} onDoubleClick={() => st.nav({ view: 'workitem', id: w.id })}>
+            <tbody>{sorted.map(w => <tr key={w.id} className={(sel === w.id ? 'sel ' : '') + (checked.includes(w.id) ? 'chk' : '')} onClick={() => { setNewType(null); setSelected(w.id) }} onDoubleClick={() => st.nav({ view: 'workitem', id: w.id })}>
               <td className="pd-lnk" onClick={e => { e.stopPropagation(); try { navigator.clipboard.writeText(location.href.replace(/workitems.*$/, 'workitem/' + w.id)) } catch { /* clipboard blocked */ } st.toast('Link to ' + w.id + ' copied', 'info') }} title="Copy link"><img src={img('ria/images/linking/link.png')} alt="" /></td>
               <td className="pd-chk" onClick={e => e.stopPropagation()}><input type="checkbox" aria-label={'Select ' + w.id} checked={checked.includes(w.id)} onChange={e => setChecked(c => e.target.checked ? [...c, w.id] : c.filter(y => y !== w.id))} /></td>
               {visibleCols.map(c => <td key={c.id} onDoubleClick={e => { if (c.edit && canEdit) { e.stopPropagation(); setEditCell({ id: w.id, col: c.id }) } }} className={c.edit && canEdit ? 'pd-editable' : ''}>
@@ -174,7 +175,7 @@ export function WorkItemsView() {
           </table> : <TreeTable items={sorted} sel={sel} onSel={setSelected} />}
           {sorted.length === 0 && <div className="pd-empty"><I n="search" s={28} /><b>No Work Items match the query</b><code className="pd-code">{query}</code></div>}
         </div>
-        {sel && <><div className="pd-splitter" onMouseDown={startDrag} title="Drag to resize" /><div className="pd-split-b"><WorkItemForm id={sel} onOpenFull={() => st.nav({ view: 'workitem', id: sel })} onNavigate={setSelected} /></div></>}
+        {newType ? <><div className="pd-splitter" onMouseDown={startDrag} title="Drag to resize" /><div className="pd-split-b"><NewWorkItemForm key={newType} type={newType} onDone={id => { setNewType(null); if (id) setSelected(id) }} /></div></> : sel && <><div className="pd-splitter" onMouseDown={startDrag} title="Drag to resize" /><div className="pd-split-b"><WorkItemForm id={sel} onOpenFull={() => st.nav({ view: 'workitem', id: sel })} onNavigate={setSelected} /></div></>}
       </div>}
   </div>
 }
