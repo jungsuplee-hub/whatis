@@ -1587,3 +1587,4 @@ button.pd-nav-tw.open { background-image: url('./img/ria/images/tree/T-_lite.svg
 .pd-pagehead h1 > svg { display: none; }
 .pd-page h3 { height: 34px; line-height: 34px; padding: 0 10px; background: #f3f4ef; font: 700 16px/34px var(--pd-font); }
 .pd-admin .pd-pagehead, .pd-admin-h { font: 700 30px/50px var(--pd-font); border-bottom: 3px solid #ececec; }
+.pd-pf-row > label { direction: ltr; display: flex; justify-content: flex-end; gap: 0; }
