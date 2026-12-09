@@ -34,3 +34,6 @@ Implemented folder navigation, single selection/open, selection mode, card/table
 
 ## Canonical WHATIS route
 The public entry is now `#siemens/teamcenter-demo/`. The old standalone entry redirects to it. The runtime is bundled into the lazy-loaded WHATIS route, with isolated full-viewport rendering and local storage preserved. The legacy training component remains in source. See `TEAMCENTER_DEMO_PROGRESS.md` for evidence coverage and remaining parity gaps. Polarion is used only as a quality benchmark, not as a Teamcenter screen reference.
+
+## Expanded workspace sublocations
+The canonical WHATIS route now includes local Dispatcher, Indexer, Table Configurator, Preferences, organization, advanced/saved search, scoped Inbox/Changes/Allocation Lists, reports, classification definitions, property groups, and process history. See the repository-level `TEAMCENTER_DEMO_PROGRESS.md` for behavior, reference coverage and test evidence. This supersedes the earlier note that these local administration tools were unavailable or placeholder-only. Actual licensed backend services and complete live UI parity remain outside the verified scope.
