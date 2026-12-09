@@ -1282,3 +1282,32 @@ button.pd-nav-tw.open { background-image: url('./img/ria/images/tree/T-_lite.svg
 .pd-admin-generic { max-width: 900px; font-size: 13px; line-height: 1.6; color: #333; }
 .pd-pf-row > label { width: 145px; white-space: nowrap; direction: rtl; overflow: visible; }
 .pd-pf-chk { accent-color: #1a73e8; width: 13px; height: 13px; margin: 0; }
+
+/* Generic 2612 list views (Test Runs, Plans, Baselines, Collections) */
+.pd-lview { display: flex; flex-direction: column; height: 100%; background: #fff; }
+.pd-list-tbar .pd-lq { flex: 1; max-width: 920px; position: relative; }
+.pd-lq-arr { position: absolute; right: 8px; top: 50%; margin-top: -2px; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid #8b8b8b; pointer-events: none; }
+.pd-lt th.cb, .pd-lt td.cb { width: 22px; padding: 0 0 0 6px; }
+.pd-lt th.cb input, .pd-lt td.cb input { margin: 0; width: 13px; height: 13px; }
+.pd-lt th.sortable { cursor: pointer; }
+.pd-sorti { margin-left: 6px; vertical-align: middle; }
+.pd-lt tbody tr { cursor: default; }
+.pd-lt tbody tr.sel td { background: #d1fff2; }
+.pd-lt-link { display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0; background: none; cursor: pointer; font: 13px var(--pd-font); color: #007993; text-align: left; }
+.pd-lt-link:hover { text-decoration: underline; }
+.pd-lt-link img { width: 16px; height: 16px; }
+.pd-lt-tree { display: inline-flex; align-items: center; gap: 2px; }
+.pd-lt-exp { width: 16px; height: 18px; padding: 0; border: 0; background: none; cursor: pointer; display: inline-grid; place-items: center; }
+.pd-lt-prog { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: #444; }
+.pd-lt-prog > span { width: 140px; height: 10px; background: #e6e6e3; display: inline-block; }
+.pd-lt-prog i { display: block; height: 100%; background: #6bb04b; }
+.pd-split-b > .pd-page { min-height: 100%; }
+.pd-lt-link img.w { filter: brightness(0); opacity: .62; }
+.pd-lv-body { flex: 1; min-height: 0; overflow: auto; }
+.pd-lv-foot { height: 24px; line-height: 24px; padding: 0 4px; border-top: 1px solid #e0e0e0; font-size: 12px; color: #555; background: #fff; }
+.pd-lt-link.nolink { cursor: default; color: #000; }
+.pd-lt-link.nolink:hover { text-decoration: none; }
+.pd-bl-report { padding: 0 0 24px; }
+.pd-bl-report-in { padding: 0 14px; }
+.pd-col-lowbar { height: 44px; background: #f3f4ef; border-bottom: 1px solid #e3e3e3; }
+.pd-col-none { padding: 12px 6px; font-size: 13px; }

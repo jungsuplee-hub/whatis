@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useStore } from './store'
 import { RESULTS, TESTRUN_STATUS, fmtDate, fmtDateTime, isTest, resultOpt, runQuery, type StepResult, type TestRecord, type TestRun } from './model'
 import * as ops from './ops'
-import { Btn, Dialog, Donut, EnumLabel, Field, I, Legend, Menu, Progress, Status, Tabs, TypeIcon, UserTag, download, relTime } from './ui'
+import { Btn, Dialog, Donut, EnumLabel, Field, I, Legend, ListBar, Menu, PTool, Status, Tabs, TypeIcon, UserTag, download } from './ui'
+import { img } from './assets'
 import { ItemRef } from './WorkItemForm'
 
 const runStatus = (s: string) => TESTRUN_STATUS.find(x => x.id === s) || TESTRUN_STATUS[0]
@@ -12,18 +13,27 @@ export const runParts = (r: TestRun) => { const c = runCounts(r); return RESULTS
 export function TestRunsView() {
   const st = useStore()
   const { db, project, nav, canEdit } = st
-  const [filter, setFilter] = useState<'all' | 'open' | 'done'>('all')
-  const runs = Object.values(db.runs).filter(r => r.project === project.id && (filter === 'all' || (filter === 'open' ? ['open', 'inProgress', 'reopened'].includes(r.status) : !['open', 'inProgress', 'reopened'].includes(r.status)))).sort((a, b) => b.created.localeCompare(a.created))
-  return <div className="pd-page">
-    <div className="pd-pagehead"><h1><I n="test" s={22} />Test Runs</h1><div className="pd-pagehead-actions">{canEdit && <Btn kind="primary" icon="plus" onClick={() => st.openDialog(close => <CreateRunDialog onClose={close} />)}>Create Test Run</Btn>}<Btn icon="upload" disabled={!canEdit} onClick={() => st.openDialog(close => <ImportResultsDialog onClose={close} />)}>Import Results</Btn></div></div>
-    <Tabs tabs={[{ id: 'all', label: 'All' }, { id: 'open', label: 'Open & In Progress' }, { id: 'done', label: 'Finished' }]} value={filter} onChange={setFilter} />
-    <table className="pd-table">
-      <thead><tr><th style={{ width: 150 }}>ID</th><th>Title</th><th style={{ width: 90 }}>Type</th><th style={{ width: 130 }}>Status</th><th style={{ width: 240 }}>Results</th><th style={{ width: 140 }}>Template</th><th style={{ width: 110 }}>Created</th></tr></thead>
-      <tbody>{runs.map(r => { const c = runCounts(r); return <tr key={r.id} className="pd-clickrow" onClick={() => nav({ view: 'testrun', id: r.id })}>
-        <td><span className="pd-cell-id"><I n="test" />{r.id}</span></td><td>{r.title}{Object.keys(r.params).length > 0 && <div className="pd-muted pd-small">{Object.entries(r.params).map(([k, v]) => `${k}: ${v}`).join(' · ')}</div>}</td>
-        <td>{r.type === 'manual' ? 'Manual' : 'Automated'}</td><td><EnumLabel o={runStatus(r.status)} /></td>
-        <td><div className="pd-runbar"><Progress parts={runParts(r)} height={10} /><span className="pd-small">{c.passed}✓ {c.failed}✗ {c.blocked}⊘ {c.notrun}○</span></div></td><td>{r.template}</td><td>{relTime(r.created)}</td></tr> })}</tbody>
-    </table>
+  const [q, setQ] = useState('')
+  const [sel, setSel] = useState('')
+  const [asc, setAsc] = useState(false)
+  const runs = Object.values(db.runs).filter(r => r.project === project.id && (!q || (r.id + ' ' + r.title + ' ' + r.status + ' ' + r.template).toLowerCase().includes(q.toLowerCase()))).sort((a, b) => (asc ? 1 : -1) * a.created.localeCompare(b.created))
+  const finished = (r: TestRun) => !['open', 'inProgress', 'reopened'].includes(r.status)
+  const fin = (r: TestRun) => { const ds = r.records.map(x => x.date || '').filter(Boolean).sort(); return finished(r) && ds.length ? ds[ds.length - 1].slice(0, 16).replace('T', ' ') : '' }
+  return <div className="pd-lview">
+    <ListBar newIcon={img('ria/images/topicIconsSmall/testruns.png')} canNew={canEdit} onNew={() => st.openDialog(close => <CreateRunDialog onClose={close} />)} q={q} setQ={setQ} count={runs.length}
+      right={<PTool label="Manage Templates" onClick={() => st.toast('Test Run templates: ' + Array.from(new Set(Object.values(db.runs).map(r => r.template))).join(', '), 'info')} />} />
+    <div className="pd-split">
+      <div className="pd-split-a" style={{ height: sel ? '46%' : '100%' }}>
+        <table className="pd-ptable pd-lt"><thead><tr><th className="cb"><input type="checkbox" aria-label="Select all" /></th><th style={{ width: 120 }}>Status</th><th style={{ width: 200 }}>ID</th><th>Title</th><th style={{ width: 90 }}>Type</th><th style={{ width: 150 }}>Group ID</th><th style={{ width: 120 }}>Author</th><th style={{ width: 120 }} className="sortable" onClick={() => setAsc(!asc)}>Created<img className="pd-sorti" src={img('ria/images/treetable/' + (asc ? 'ascending.gif' : 'descending.gif'))} alt="" /></th><th style={{ width: 130 }}>Finished On</th></tr></thead>
+          <tbody>{runs.map(r => <tr key={r.id} className={sel === r.id ? 'sel' : ''} onClick={() => setSel(r.id)} onDoubleClick={() => nav({ view: 'testrun', id: r.id })}>
+            <td className="cb"><input type="checkbox" aria-label={'Select ' + r.id} onClick={e => e.stopPropagation()} /></td>
+            <td><EnumLabel o={runStatus(r.status)} /></td>
+            <td><button type="button" className="pd-lt-link" onClick={e => { e.stopPropagation(); nav({ view: 'testrun', id: r.id }) }}><img className="w" src={img('ria/images/topicIconsSmall/testruns.png')} alt="" />{r.id}</button></td>
+            <td>{r.title}</td><td>{r.type === 'manual' ? 'Manual' : 'Automated'}</td><td>{r.plan || r.template}</td><td>{st.user(r.author).name}</td><td>{r.created.slice(0, 16).replace('T', ' ')}</td><td>{fin(r)}</td>
+          </tr>)}</tbody></table>
+      </div>
+      {sel && db.runs[sel] && <><div className="pd-splitter" /><div className="pd-split-b"><TestRunView id={sel} /></div></>}
+    </div>
   </div>
 }
 

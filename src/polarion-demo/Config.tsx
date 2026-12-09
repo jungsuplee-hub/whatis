@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import { useStore } from './store'
 import { DOC_STATUS, fmtDate, fmtDateTime, statusOpt, stripHtml, typeDef, wordDiff, type Baseline, type WorkItem } from './model'
 import * as ops from './ops'
-import { Btn, Dialog, EnumLabel, Field, I, Status, Tabs, TypeIcon, UserTag, relTime } from './ui'
+import { Btn, Dialog, EnumLabel, Field, I, ListBar, PTool, Status, Tabs, TypeIcon, UserTag, relTime } from './ui'
+import { ACT, img } from './assets'
 import { ItemRef } from './WorkItemForm'
 
 // ------------------------------------------------------------------ Baselines
@@ -21,21 +22,36 @@ export function CreateBaselineDialog({ onClose, defaultName }: { onClose: () => 
 export function BaselinesView() {
   const st = useStore()
   const { db, project, canEdit, baseline } = st
-  const bls = db.baselines.filter(b => b.project === project.id)
+  const bls = db.baselines.filter(b => b.project === project.id).slice().sort((x, y) => y.rev - x.rev)
   const [a, setA] = useState(bls[0]?.id || '')
   const [b, setB] = useState('head')
   const [report, setReport] = useState(false)
-  return <div className="pd-page">
-    <div className="pd-pagehead"><h1><I n="baseline" s={22} />Baselines</h1><div className="pd-pagehead-actions">{canEdit && <Btn kind="primary" icon="plus" onClick={() => st.openDialog(close => <CreateBaselineDialog onClose={close} />)}>Create Baseline</Btn>}</div></div>
-    <table className="pd-table">
-      <thead><tr><th>Name</th><th style={{ width: 90 }}>Revision</th><th style={{ width: 150 }}>Created</th><th style={{ width: 150 }}>Author</th><th>Description</th><th style={{ width: 220 }} /></tr></thead>
-      <tbody>{bls.map(x => <tr key={x.id} className={baseline?.id === x.id ? 'sel' : ''}><td><b>{x.name}</b></td><td><code className="pd-code">{x.rev}</code></td><td>{fmtDate(x.date)}</td><td><UserTag id={x.author} /></td><td className="pd-small">{x.description}</td>
-        <td className="pd-row-actions">{baseline?.id === x.id ? <Btn small onClick={() => st.setBaseline(null)}>Return to HEAD</Btn> : <Btn small icon="history" onClick={() => { st.setBaseline(x); st.nav({ view: 'home' }) }}>Browse project</Btn>}<Btn small icon="compare" onClick={() => { setA(x.id); setB('head'); setReport(true) }}>Compare</Btn></td></tr>)}</tbody>
-    </table>
-    <div className="pd-card pd-pad-t"><div className="pd-card-h">Baseline Comparison Report</div>
-      <div className="pd-row"><Field label="From"><select value={a} onChange={e => setA(e.target.value)}>{bls.map(x => <option key={x.id} value={x.id}>{x.name} (rev. {x.rev})</option>)}</select></Field><Field label="To"><select value={b} onChange={e => setB(e.target.value)}><option value="head">HEAD (rev. {db.rev})</option>{bls.map(x => <option key={x.id} value={x.id}>{x.name} (rev. {x.rev})</option>)}</select></Field><Btn kind="primary" icon="compare" onClick={() => setReport(true)}>Create Report</Btn></div>
-      {report && <BaselineReport from={bls.find(x => x.id === a)} to={b === 'head' ? null : bls.find(x => x.id === b) || null} />}
+  const [checked, setChecked] = useState<string[]>([])
+  const toggle = (id: string) => setChecked(c => c.includes(id) ? c.filter(x => x !== id) : [...c, id].slice(-2))
+  const compare = () => { const [x, y] = checked; const pick = x === 'head' ? y : x; const other = x === 'head' ? 'head' : y || 'head'; if (pick) { setA(pick); setB(other) } setReport(true) }
+  return <div className="pd-lview">
+    <div className="pd-tbar pd-list-tbar">
+      <PTool icon={ACT('baseline.png')} plus label="New" className="pd-tb-inv" disabled={!canEdit} onClick={() => st.openDialog(close => <CreateBaselineDialog onClose={close} />)} />
+      <PTool label="Compare" disabled={checked.filter(c => c !== 'head').length === 0} onClick={compare} />
+      <PTool label="Show Comparison Reports" on={report} onClick={() => setReport(!report)} />
+      <span className="pd-flex" />
+      <PTool icon={ACT('refreshBtn.png')} title="Refresh" onClick={() => st.toast('Refreshed', 'info')} />
     </div>
+    <div className="pd-lv-body">
+      <table className="pd-ptable pd-lt"><thead><tr><th className="cb"><input type="checkbox" aria-label="Select all" /></th><th style={{ width: 300 }}>Name</th><th style={{ width: 100 }}>Revision</th><th style={{ width: 250 }}>Author</th><th>Description</th><th style={{ width: 200 }}>Actions</th></tr></thead>
+        <tbody>
+          <tr className={!baseline ? 'cur' : ''}><td className="cb"><input type="checkbox" checked={checked.includes('head')} onChange={() => toggle('head')} aria-label="Select Head" /></td><td>Head / Current</td><td>Current</td><td /><td /><td>{baseline && <button type="button" className="pd-lt-link" onClick={() => st.setBaseline(null)}>Return to Head</button>}</td></tr>
+          {bls.map(x => <tr key={x.id} className={baseline?.id === x.id ? 'sel' : ''}>
+            <td className="cb"><input type="checkbox" checked={checked.includes(x.id)} onChange={() => toggle(x.id)} aria-label={'Select ' + x.name} /></td>
+            <td><span className="pd-lt-link nolink"><img className="w" src={ACT('baseline.png')} alt="" />{x.name}</span></td><td>{x.rev}</td><td>{st.user(x.author).name}</td><td>{x.description}</td>
+            <td>{baseline?.id === x.id ? <button type="button" className="pd-lt-link" onClick={() => st.setBaseline(null)}>Return to Head</button> : <button type="button" className="pd-lt-link" onClick={() => { st.setBaseline(x); st.nav({ view: 'home' }) }}>Open Baseline</button>}</td>
+          </tr>)}
+        </tbody></table>
+      {report && <div className="pd-bl-report"><div className="pd-pf-sec"><b>Baseline Comparison Report</b></div>
+        <div className="pd-bl-report-in"><div className="pd-row"><Field label="From"><select value={a} onChange={e => setA(e.target.value)}>{bls.map(x => <option key={x.id} value={x.id}>{x.name} (rev. {x.rev})</option>)}</select></Field><Field label="To"><select value={b} onChange={e => setB(e.target.value)}><option value="head">HEAD (rev. {db.rev})</option>{bls.map(x => <option key={x.id} value={x.id}>{x.name} (rev. {x.rev})</option>)}</select></Field></div>
+          <BaselineReport from={bls.find(x => x.id === a)} to={b === 'head' ? null : bls.find(x => x.id === b) || null} /></div></div>}
+    </div>
+    <div className="pd-lv-foot">{bls.length} Baseline(s)</div>
   </div>
 }
 
@@ -63,13 +79,24 @@ function BaselineReport({ from, to }: { from?: Baseline; to: Baseline | null }) 
 // ------------------------------------------------------------------ Collections
 export function CollectionsView() {
   const st = useStore()
-  const { db, project, nav, canEdit } = st
-  const cols = Object.values(db.collections).filter(c => c.project === project.id)
-  return <div className="pd-page">
-    <div className="pd-pagehead"><h1><I n="collection" s={22} />Collections</h1><div className="pd-pagehead-actions">{canEdit && <Btn kind="primary" icon="plus" onClick={() => { const n = window.prompt('Collection name', 'R1.1 Concept Freeze'); if (n) { const id = 'col-' + Date.now(); st.act(d => { d.collections[id] = { id, project: project.id, name: n, status: 'open', description: '', docs: [], upstream: [], created: ops.nowIso(), author: d.me } }, 'Collection created'); nav({ view: 'collection', id }) } }}>Create Collection</Btn>}</div></div>
-    <p className="pd-muted">Collections bundle specific revisions of Documents that belong together – for example a release package – and can be reused across projects as upstream collections.</p>
-    <table className="pd-table"><thead><tr><th>Name</th><th style={{ width: 100 }}>Status</th><th style={{ width: 110 }}>Documents</th><th>Upstream</th><th style={{ width: 150 }}>Author</th><th style={{ width: 120 }}>Created</th></tr></thead>
-      <tbody>{cols.map(c => <tr key={c.id} className="pd-clickrow" onClick={() => nav({ view: 'collection', id: c.id })}><td><span className="pd-doc-name"><I n="collection" />{c.name}</span></td><td><span className={'pd-colst ' + c.status}>{c.status === 'open' ? 'Open' : 'Closed'}</span></td><td>{c.docs.length}</td><td>{c.upstream.map(u => db.collections[u]?.name).join(', ')}</td><td><UserTag id={c.author} /></td><td>{fmtDate(c.created)}</td></tr>)}</tbody></table>
+  const { db, project, canEdit, nav } = st
+  const [q, setQ] = useState('')
+  const [sel, setSel] = useState('')
+  const cols = Object.values(db.collections).filter(c => c.project === project.id && (!q || (c.name + ' ' + c.description).toLowerCase().includes(q.toLowerCase()))).sort((x, y) => y.created.localeCompare(x.created))
+  const dt = (iso: string) => iso.slice(0, 16).replace('T', ' ')
+  return <div className="pd-lview">
+    <ListBar newIcon={ACT('collection.png')} canNew={canEdit} onNew={() => { const n = window.prompt('Collection name', 'R1.1 Concept Freeze'); if (n) { const id = 'col-' + Date.now(); st.act(d => { d.collections[id] = { id, project: project.id, name: n, status: 'open', description: '', docs: [], upstream: [], created: ops.nowIso(), author: d.me } }, 'Collection created'); nav({ view: 'collection', id }) } }} q={q} setQ={setQ} count={cols.length} />
+    <div className="pd-split">
+      <div className="pd-split-a" style={{ height: '46%' }}>
+        <table className="pd-ptable pd-lt"><thead><tr><th style={{ width: 250 }}>Name</th><th style={{ width: 150 }}>Author</th><th style={{ width: 150 }}>Created<img className="pd-sorti" src={img('ria/images/treetable/descending.gif')} alt="" /></th><th style={{ width: 150 }}>Updated</th><th style={{ width: 150 }}>Closed On</th><th /></tr></thead>
+          <tbody>{cols.map(c => <tr key={c.id} className={sel === c.id ? 'sel' : ''} onClick={() => setSel(c.id)} onDoubleClick={() => st.nav({ view: 'collection', id: c.id })}>
+            <td><button type="button" className="pd-lt-link" onClick={e => { e.stopPropagation(); st.nav({ view: 'collection', id: c.id }) }}><img className="w" src={ACT('collection.png')} alt="" />{c.name}</button></td>
+            <td>{st.user(c.author).name}</td><td>{dt(c.created)}</td><td>{dt(c.created)}</td><td>{c.status === 'closed' ? dt(c.created) : ''}</td><td />
+          </tr>)}</tbody></table>
+      </div>
+      <div className="pd-splitter" />
+      <div className="pd-split-b"><div className="pd-col-lowbar" />{sel && db.collections[sel] ? <CollectionView id={sel} /> : <div className="pd-col-none">No Collection selected.</div>}</div>
+    </div>
   </div>
 }
 export function CollectionView({ id }: { id: string }) {

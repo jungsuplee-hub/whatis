@@ -230,3 +230,22 @@ export function PTool({ icon, label, onClick, disabled, title, arrow, on, plus, 
   </button>
 }
 export const PSep = () => <span className="pd-tb-sep" />
+
+// Toolbar used by the Polarion 2612 list views (Test Runs, Plans, Baselines, Collections …):
+// [New] [query box ▾] [🔍] N found ………… [extra] [⟳▾]
+export function ListBar({ newIcon, newLabel = 'New', onNew, canNew = true, q, setQ, count, right, onRefresh }: { newIcon: string; newLabel?: string; onNew?: () => void; canNew?: boolean; q: string; setQ: (s: string) => void; count: number; right?: ReactNode; onRefresh?: () => void }) {
+  const st = useStore()
+  return <div className="pd-tbar pd-list-tbar">
+    {onNew && <PTool icon={newIcon} plus label={newLabel} disabled={!canNew} onClick={onNew} className="pd-tb-inv" />}
+    <div className="pd-qbox pd-lq">
+      <button type="button" className="pd-qbox-add" title="Add criterion" onClick={() => (document.getElementById('pd-lq-in') as HTMLInputElement | null)?.focus()}><img src={img('ria/images/bubble_panel/addBubble.png')} alt="Add criterion" /></button>
+      <input id="pd-lq-in" className="pd-qbox-text" value={q} onChange={e => setQ(e.target.value)} aria-label="Query" />
+      <span className="pd-lq-arr" />
+    </div>
+    <button type="button" className="pd-qbox-go" title="Search"><img src={img('ria/images/searchButtonIcon.png')} alt="Search" /></button>
+    <div className="pd-found"><span>{count} found</span></div>
+    <span className="pd-flex" />
+    {right}
+    <PTool icon={img('ria/images/actions/refreshBtn.png')} arrow title="Refresh" onClick={onRefresh || (() => st.toast('Refreshed', 'info'))} />
+  </div>
+}

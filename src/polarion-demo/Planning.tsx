@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import { useStore } from './store'
 import { GEN_STATUS, actionsFor, fmtDate, isReq, statusOpt, type Plan, type WorkItem } from './model'
 import * as ops from './ops'
-import { Avatar, Btn, Dialog, Field, I, Progress, Severity, Status, Tabs, TypeIcon, UserTag } from './ui'
+import { Avatar, Btn, Dialog, Field, I, ListBar, Progress, Severity, Status, Tabs, TypeIcon, UserTag } from './ui'
+import { img } from './assets'
 import { ItemRef, WorkItemForm } from './WorkItemForm'
 import { CreateRunDialog } from './Testing'
 
@@ -15,27 +16,32 @@ export function planStats(p: Plan, items: Record<string, WorkItem>) {
   return { total: ws.length, done, pct: ws.length ? Math.round((done / ws.length) * 100) : 0, est, rem, ws }
 }
 
+const PLAN_STATUS: Record<Plan['status'], string> = { notstarted: 'Not Started', inprogress: 'In Progress', done: 'Done' }
 export function PlansView() {
   const st = useStore()
-  const { db, project, items, nav, canEdit } = st
+  const { db, project, items, canEdit } = st
+  const [q, setQ] = useState('')
+  const [sel, setSel] = useState('')
+  const [open, setOpen] = useState<Record<string, boolean>>({})
   const plans = Object.values(db.plans).filter(p => p.project === project.id)
-  const min = new Date('2026-09-01').getTime(), max = new Date('2027-10-01').getTime()
-  const pos = (d: string) => ((new Date(d).getTime() - min) / (max - min)) * 100
-  const months = Array.from({ length: 13 }, (_, i) => { const d = new Date(2026, 8 + i, 1); return { label: d.toLocaleDateString('en-US', { month: 'short', year: i === 0 || d.getMonth() === 0 ? '2-digit' : undefined }), left: pos(d.toISOString()) } })
-  const ordered = plans.filter(p => !p.parent).flatMap(p => [p, ...plans.filter(c => c.parent === p.id)])
-  return <div className="pd-page">
-    <div className="pd-pagehead"><h1><I n="plan" s={22} />Plans</h1><div className="pd-pagehead-actions">{canEdit && <Btn kind="primary" icon="plus" onClick={() => st.openDialog(close => <CreatePlanDialog onClose={close} />)}>Create Plan</Btn>}</div></div>
-    <div className="pd-gantt">
-      <div className="pd-gantt-head"><div className="pd-gantt-l">Plan</div><div className="pd-gantt-r">{months.map(m => <span key={m.label + m.left} style={{ left: m.left + '%' }}>{m.label}</span>)}<span className="pd-gantt-today" style={{ left: pos(TODAY) + '%' }} title="Today" /></div></div>
-      {ordered.map(p => { const s = planStats(p, items); return <div key={p.id} className={'pd-gantt-row' + (p.parent ? ' child' : '')} onClick={() => nav({ view: 'plan', id: p.id })}>
-        <div className="pd-gantt-l"><I n={p.template === 'release' ? 'flag' : 'calendar'} />{p.name}<span className="pd-muted pd-small">{s.pct}%</span></div>
-        <div className="pd-gantt-r"><span className="pd-gantt-bar" style={{ left: pos(p.start) + '%', width: Math.max(0.8, pos(p.due) - pos(p.start)) + '%', background: p.color }}><span style={{ width: s.pct + '%' }} /></span><span className="pd-gantt-today" style={{ left: pos(TODAY) + '%' }} /></div>
-      </div> })}
+  const match = (p: Plan) => !q || (p.name + ' ' + p.id + ' ' + p.status).toLowerCase().includes(q.toLowerCase())
+  const roots = plans.filter(p => !p.parent).sort((a, b) => a.due.localeCompare(b.due))
+  const rows = roots.flatMap(p => [{ p, d: 0 }, ...((open[p.id] ?? true) ? plans.filter(c => c.parent === p.id).sort((a, b) => a.due.localeCompare(b.due)).map(c => ({ p: c, d: 1 })) : [])]).filter(r => match(r.p))
+  return <div className="pd-lview">
+    <ListBar newIcon={img('ria/images/topicIconsSmall/plans.svg')} canNew={canEdit} onNew={() => st.openDialog(close => <CreatePlanDialog onClose={close} />)} q={q} setQ={setQ} count={rows.length} />
+    <div className="pd-split">
+      <div className="pd-split-a" style={{ height: sel ? '46%' : '100%' }}>
+        <table className="pd-ptable pd-lt"><thead><tr><th className="cb"><input type="checkbox" aria-label="Select all" /></th><th style={{ width: 300 }}>Name</th><th style={{ width: 80 }}>Status</th><th style={{ width: 210 }}>Progress</th><th style={{ width: 120 }}>Due Date<img className="pd-sorti" src={img('ria/images/treetable/ascending.gif')} alt="" /></th><th /></tr></thead>
+          <tbody>{rows.map(({ p, d }) => { const s = planStats(p, items); const kids = plans.some(c => c.parent === p.id); return <tr key={p.id} className={sel === p.id ? 'sel' : ''} onClick={() => setSel(p.id)} onDoubleClick={() => st.nav({ view: 'plan', id: p.id })}>
+            <td className="cb"><input type="checkbox" aria-label={'Select ' + p.name} onClick={e => e.stopPropagation()} /></td>
+            <td><span className="pd-lt-tree" style={{ paddingLeft: d * 18 }}>{kids ? <button type="button" className="pd-lt-exp" onClick={e => { e.stopPropagation(); setOpen(o => ({ ...o, [p.id]: !(o[p.id] ?? true) })) }}><img src={img('ria/images/tree/' + ((open[p.id] ?? true) ? 'T-.gif' : 'T+.gif'))} alt="" /></button> : <span className="pd-lt-exp" />}<button type="button" className="pd-lt-link" onClick={e => { e.stopPropagation(); st.nav({ view: 'plan', id: p.id }) }}><img className="w" src={img('ria/images/topicIconsSmall/plans.svg')} alt="" />{p.name}</button></span></td>
+            <td>{PLAN_STATUS[p.status]}</td>
+            <td><span className="pd-lt-prog"><span><i style={{ width: s.pct + '%' }} /></span>{s.pct}%</span></td>
+            <td>{p.due.slice(0, 10)}</td><td />
+          </tr> })}</tbody></table>
+      </div>
+      {sel && db.plans[sel] && <><div className="pd-splitter" /><div className="pd-split-b"><PlanView id={sel} /></div></>}
     </div>
-    <table className="pd-table pd-pad-t">
-      <thead><tr><th>Plan</th><th style={{ width: 110 }}>Template</th><th style={{ width: 120 }}>Start</th><th style={{ width: 120 }}>Due</th><th style={{ width: 110 }}>Status</th><th style={{ width: 220 }}>Progress</th></tr></thead>
-      <tbody>{ordered.map(p => { const s = planStats(p, items); return <tr key={p.id} className="pd-clickrow" onClick={() => nav({ view: 'plan', id: p.id })}><td style={{ paddingLeft: p.parent ? 28 : 8 }}><b>{p.name}</b></td><td>{p.template === 'release' ? 'Release' : 'Iteration'}</td><td>{fmtDate(p.start)}</td><td>{fmtDate(p.due)}</td><td>{p.status === 'done' ? 'Finished' : p.status === 'inprogress' ? 'In Progress' : 'Not Started'}</td><td><div className="pd-runbar"><Progress parts={[{ v: s.done, c: '#2ECC71', label: 'Done' }, { v: s.total - s.done, c: '#D5D6DA', label: 'Open' }]} /><span className="pd-small">{s.done}/{s.total}</span></div></td></tr> })}</tbody>
-    </table>
   </div>
 }
 
