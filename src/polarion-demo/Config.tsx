@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useStore } from './store'
-import { DOC_STATUS, fmtDate, fmtDateTime, statusOpt, stripHtml, wordDiff, type Baseline, type WorkItem } from './model'
+import { fmtDateTime, statusOpt, stripHtml, wordDiff, type Baseline, type WorkItem } from './model'
 import * as ops from './ops'
-import { Btn, Dialog, EnumLabel, Field, I, ListBar, PTool, Tabs, TypeIcon, UserTag, relTime } from './ui'
+import { Btn, Dialog, Field, I, ListBar, Menu, PSep, PTool, PolarionRte, Tabs, TypeIcon, UserTag, relTime } from './ui'
 import { ACT, SMALL, docIcon, img } from './assets'
 import { ItemRef } from './WorkItemForm'
 
@@ -43,8 +43,8 @@ export function BaselinesView() {
           <tr className={!baseline ? 'cur' : ''}><td className="cb"><input type="checkbox" checked={checked.includes('head')} onChange={() => toggle('head')} aria-label="Select Head" /></td><td>Head / Current</td><td>Current</td><td /><td /><td>{baseline && <button type="button" className="pd-lt-link" onClick={() => st.setBaseline(null)}>Return to Head</button>}</td></tr>
           {bls.map(x => <tr key={x.id} className={baseline?.id === x.id ? 'sel' : ''}>
             <td className="cb"><input type="checkbox" checked={checked.includes(x.id)} onChange={() => toggle(x.id)} aria-label={'Select ' + x.name} /></td>
-            <td><span className="pd-lt-link nolink"><img className="w" src={ACT('baseline.png')} alt="" />{x.name}</span></td><td>{x.rev}</td><td>{st.user(x.author).name}</td><td>{x.description}</td>
-            <td>{baseline?.id === x.id ? <button type="button" className="pd-lt-link" onClick={() => st.setBaseline(null)}>Return to Head</button> : <button type="button" className="pd-lt-link" onClick={() => { st.setBaseline(x); st.nav({ view: 'home' }) }}>Open Baseline</button>}</td>
+            <td><button type="button" className="pd-lt-link" title="Open the project in this Baseline" onClick={() => { st.setBaseline(x); st.nav({ view: 'home' }) }}>{x.name}</button></td><td>{x.rev}</td><td>{st.user(x.author).name}</td><td>{x.description}</td>
+            <td>{baseline?.id === x.id ? <button type="button" className="pd-lt-link" onClick={() => st.setBaseline(null)}>Return to Head</button> : <span className="pd-bl-acts"><button type="button" title="Delete Baseline" disabled={!canEdit} onClick={() => st.act(d => { d.baselines = d.baselines.filter(y => y.id !== x.id) }, 'Baseline "' + x.name + '" deleted')}><img src={img('ria/images/control/tableMinus.png')} alt="Delete" /></button><button type="button" title="Edit Baseline" disabled={!canEdit} onClick={() => { const n = window.prompt('Baseline name', x.name); if (n) st.act(d => { const y = d.baselines.find(z => z.id === x.id); if (y) y.name = n }, 'Baseline renamed') }}><img src={ACT('edit.gif')} alt="Edit" /></button></span>}</td>
           </tr>)}
         </tbody></table>
       {report && <div className="pd-bl-report"><div className="pd-pf-sec"><b>Baseline Comparison Report</b></div>
@@ -76,49 +76,165 @@ function BaselineReport({ from, to }: { from?: Baseline; to: Baseline | null }) 
   </div>
 }
 
-// ------------------------------------------------------------------ Collections
+// ------------------------------------------------------------------ Collections (1:1 with 2612: list, lower-pane detail, New/Edit form, Enter Collection)
+const COLI = (f: string) => img('ria/images/' + f)
+const colDate = (iso?: string) => (iso ? iso.slice(0, 16).replace('T', ' ') : '')
 export function CollectionsView() {
   const st = useStore()
-  const { db, project, canEdit, nav } = st
+  const { db, project, canEdit } = st
   const [q, setQ] = useState('')
   const [sel, setSel] = useState('')
+  const [creating, setCreating] = useState(false)
   const cols = Object.values(db.collections).filter(c => c.project === project.id && (!q || (c.name + ' ' + c.description).toLowerCase().includes(q.toLowerCase()))).sort((x, y) => y.created.localeCompare(x.created))
-  const dt = (iso: string) => iso.slice(0, 16).replace('T', ' ')
   return <div className="pd-lview">
-    <ListBar newIcon={ACT('collection.png')} canNew={canEdit} onNew={() => { const n = window.prompt('Collection name', 'R1.1 Concept Freeze'); if (n) { const id = 'col-' + Date.now(); st.act(d => { d.collections[id] = { id, project: project.id, name: n, status: 'open', description: '', docs: [], upstream: [], created: ops.nowIso(), author: d.me } }, 'Collection created'); nav({ view: 'collection', id }) } }} q={q} setQ={setQ} count={cols.length} />
+    <ListBar newIcon={ACT('collection.png')} canNew={canEdit} onNew={() => { setSel(''); setCreating(true) }} q={q} setQ={setQ} count={cols.length} />
     <div className="pd-split">
       <div className="pd-split-a" style={{ height: '46%' }}>
         <table className="pd-ptable pd-lt"><thead><tr><th style={{ width: 250 }}>Name</th><th style={{ width: 150 }}>Author</th><th style={{ width: 150 }}>Created<img className="pd-sorti" src={img('ria/images/treetable/descending.gif')} alt="" /></th><th style={{ width: 150 }}>Updated</th><th style={{ width: 150 }}>Closed On</th><th /></tr></thead>
-          <tbody>{cols.map(c => <tr key={c.id} className={sel === c.id ? 'sel' : ''} onClick={() => setSel(c.id)} onDoubleClick={() => st.nav({ view: 'collection', id: c.id })}>
-            <td><button type="button" className="pd-lt-link" onClick={e => { e.stopPropagation(); st.nav({ view: 'collection', id: c.id }) }}><img className="w" src={ACT('collection.png')} alt="" />{c.name}</button></td>
-            <td>{st.user(c.author).name}</td><td>{dt(c.created)}</td><td>{dt(c.created)}</td><td>{c.status === 'closed' ? dt(c.created) : ''}</td><td />
+          <tbody>{cols.map(c => <tr key={c.id} className={sel === c.id ? 'sel' : ''} onClick={() => { setCreating(false); setSel(c.id) }} onDoubleClick={() => st.nav({ view: 'collection', id: c.id })}>
+            <td><span className="pd-col-n"><img src={img('ria/images/details/collection.png')} alt="" />{c.name}</span></td>
+            <td>{st.user(c.author).name}</td><td>{colDate(c.created)}</td><td>{colDate(c.updated || c.created)}</td><td>{c.status === 'closed' ? colDate(c.closed || c.created) : ''}</td><td />
           </tr>)}</tbody></table>
       </div>
       <div className="pd-splitter" />
-      <div className="pd-split-b"><div className="pd-col-lowbar" />{sel && db.collections[sel] ? <CollectionView id={sel} /> : <div className="pd-col-none">No Collection selected.</div>}</div>
+      <div className="pd-split-b pd-tr-pane">{creating ? <CollectionForm onDone={id => { setCreating(false); if (id) setSel(id) }} /> : sel && db.collections[sel] ? <CollectionPane key={sel} id={sel} /> : <><div className="pd-col-lowbar" /><div className="pd-col-none">No Collection selected.</div></>}</div>
     </div>
   </div>
 }
 export function CollectionView({ id }: { id: string }) {
+  const { db } = useStore()
+  if (!db.collections[id]) return <div className="pd-page"><div className="pd-empty"><b>Collection not found</b></div></div>
+  return <div className="pd-tr-pane pd-tr-full"><CollectionPane key={id} id={id} /></div>
+}
+
+function ColToolbar({ left }: { left: ReactNode }) {
+  const st = useStore()
+  return <div className="pd-tbar">{left}<span className="pd-flex" />
+    <PTool icon={img('ria/images/control/history.png')} title="Show History" onClick={() => st.toast('History of the Collection', 'info')} />
+    <PTool icon={img('ria/images/control/prev_wi.gif')} title="Previous" disabled />
+    <PTool icon={img('ria/images/control/next_wi.gif')} title="Next" disabled />
+    <PTool icon={ACT('refreshBtn.png')} title="Refresh" onClick={() => st.toast('Refreshed', 'info')} />
+  </div>
+}
+
+function CollectionPane({ id }: { id: string }) {
   const st = useStore()
   const { db, nav, canEdit } = st
   const c = db.collections[id]
-  if (!c) return <div className="pd-page"><div className="pd-empty"><b>Collection not found</b></div></div>
-  const docs = Object.values(db.docs).filter(d => d.project === c.project && !c.docs.some(x => x.doc === d.id))
-  return <div className="pd-page">
-    <div className="pd-run-head"><div><div className="pd-muted pd-small">Collection · created {fmtDate(c.created)} by {st.user(c.author).name}</div><h1><I n="collection" s={22} />{c.name}</h1><div className="pd-muted">{c.description}</div></div><span className="pd-flex" />
-      <span className={'pd-colst ' + c.status}>{c.status === 'open' ? 'Open' : 'Closed'}</span>
-      {canEdit && c.status === 'open' && <Btn icon="lock" onClick={() => st.act(d => { d.collections[id].status = 'closed' }, 'Collection closed – document revisions are now fixed')}>Close Collection</Btn>}
-      {canEdit && c.status === 'closed' && <Btn icon="refresh" onClick={() => st.act(d => { d.collections[id].status = 'open' }, 'Collection reopened')}>Reopen</Btn>}
+  const [edit, setEdit] = useState(false)
+  if (!c) return null
+  if (edit) return <CollectionForm id={id} onDone={() => setEdit(false)} />
+  const entered = st.inCollection === id
+  const closed = c.status === 'closed'
+  const pen = () => !closed && canEdit && !entered ? <button type="button" className="pd-col-pen" title="Edit" onClick={() => setEdit(true)}><img src={ACT('edit.gif')} alt="Edit" /></button> : null
+  const downstream = Object.values(db.collections).filter(x => x.upstream.includes(id))
+  const runs = (c.runs || []).map(r => db.runs[r]).filter(Boolean)
+  return <>
+    <ColToolbar left={<>
+      <PTool icon={ACT('edit.gif')} label="Edit" disabled={!canEdit || closed || entered} onClick={() => setEdit(true)} />
+      <Menu items={[
+        { label: closed ? 'Reopen Collection' : 'Close Collection', icon: <img src={ACT(closed ? 'collection_check.png' : 'collection_close.png')} alt="" />, disabled: !canEdit, onClick: () => st.act(d => { const x = d.collections[id]; x.status = closed ? 'open' : 'closed'; x.closed = closed ? undefined : ops.nowIso(); x.updated = ops.nowIso() }, closed ? 'Collection reopened' : 'Collection closed – the document revisions are now fixed') },
+        { label: 'Create Baseline Collection', icon: <img src={ACT('create_baseline.png')} alt="" />, disabled: !canEdit, onClick: () => st.toast('A baseline collection freezes every document of "' + c.name + '" at its current revision', 'info') },
+      ]} trigger={(_o, t) => <PTool icon={ACT('cog.png')} arrow title="Actions" onClick={t} />} />
+      <PSep />
+      <PTool icon={ACT('save.gif')} label="Save" disabled />
+      <PTool icon={ACT('cancel.gif')} label="Cancel" disabled />
+      <PSep />
+      {!entered && <PTool icon={img('ria/images/details/collection.png')} label="Enter Collection" onClick={() => { st.setInCollection(id); nav({ view: 'collection', id }) }} />}
+    </>} />
+    <div className="pd-tr-page pd-col-page">
+      <h1 className="pd-col-h1"><img src={img('ria/images/details/typeCollection32.png')} alt="" />{c.name}</h1>
+      <div className="pd-col-kv">
+        <label>Author:</label><div><button type="button" className="pd-tr-a b" onClick={() => nav({ view: 'mypolarion' })}>{st.user(c.author).name}</button></div>
+        <label>Created:</label><div><b>{colDate(c.created)}</b></div>
+        <label>Updated:</label><div><b>{colDate(c.updated || c.created)}</b></div>
+        <label>Closed On:</label><div><b>{closed ? colDate(c.closed || c.created) : ''}</b></div>
+      </div>
+      <div className="pd-col-sec"><b>Description</b>{pen()}</div>
+      {c.description && <div className="pd-col-desc" dangerouslySetInnerHTML={{ __html: c.description }} />}
+      <div className="pd-col-sec"><b>Documents</b>{pen()}</div>
+      {c.docs.length > 0 && <table className="pd-col-t"><thead><tr><th>Project</th><th>Space</th><th>Title</th><th style={{ width: 190 }}>Revision</th></tr></thead>
+        <tbody>{c.docs.map(x => { const d = db.docs[x.doc]; return <tr key={x.doc}><td>{d ? (db.projects.find(p => p.id === d.project)?.name || d.project) : ''}</td><td>{d?.space}</td><td>{d ? <button type="button" className="pd-tr-a" onClick={() => nav({ view: 'doc', id: x.doc }, d.project)}><img src={img('icons/default/enums/document_specification.png')} alt="" />{d.title}</button> : x.doc}</td><td>{x.rev ? x.rev : 'HEAD'}</td></tr> })}</tbody></table>}
+      <div className="pd-col-sec"><b>Pages</b>{pen()}</div>
+      {(c.pages || []).length > 0 && <table className="pd-col-t"><thead><tr><th>Project</th><th>Space</th><th>Title</th></tr></thead><tbody>{(c.pages || []).map(pid => { const pg = db.pages[pid]; return <tr key={pid}><td>{st.project.name}</td><td>{pg?.space}</td><td>{pg ? <button type="button" className="pd-tr-a" onClick={() => nav({ view: 'page', id: pid })}>{pg.title}</button> : pid}</td></tr> })}</tbody></table>}
+      <div className="pd-col-sec"><b>Test runs</b>{pen()}</div>
+      {runs.length > 0 && <table className="pd-col-t"><thead><tr><th>Project</th><th>Title</th><th>Status</th><th>Document</th><th>Document Revision</th></tr></thead><tbody>{runs.map(r => <tr key={r.id}><td>{st.project.name}</td><td><button type="button" className="pd-tr-a" onClick={() => nav({ view: 'testrun', id: r.id })}>{r.id} - {r.title}</button></td><td>{r.status}</td><td>{r.doc ? db.docs[r.doc]?.title : ''}</td><td>HEAD</td></tr>)}</tbody></table>}
+      <div className="pd-col-sec"><b>Upstream Collections</b>{pen()}</div>
+      {c.upstream.length > 0 && <table className="pd-col-t"><thead><tr><th>Project</th><th>Name</th><th style={{ width: 190 }}>Revision</th></tr></thead><tbody>{c.upstream.map(u => { const uc = db.collections[u]; return uc && <tr key={u}><td>{db.projects.find(p => p.id === uc.project)?.name}</td><td><button type="button" className="pd-tr-a" onClick={() => nav({ view: 'collection', id: u }, uc.project)}><img src={img('ria/images/details/collection.png')} alt="" />{uc.name}</button></td><td>HEAD</td></tr> })}</tbody></table>}
+      <div className="pd-col-sec"><b>{entered ? 'Downstream Collections in the current hierarchy' : 'Downstream Collections'}</b></div>
+      {downstream.length > 0 && <table className="pd-col-t"><thead><tr><th>Project</th><th>Name</th></tr></thead><tbody>{downstream.map(dc => <tr key={dc.id}><td>{db.projects.find(p => p.id === dc.project)?.name}</td><td><button type="button" className="pd-tr-a" onClick={() => nav({ view: 'collection', id: dc.id }, dc.project)}><img src={img('ria/images/details/collection.png')} alt="" />{dc.name}</button></td></tr>)}</tbody></table>}
+      <div className="pd-col-sec"><b>Remote Links</b>{pen()}</div>
     </div>
-    <h3>Documents</h3>
-    <table className="pd-table"><thead><tr><th>Document</th><th style={{ width: 120 }}>Revision</th><th style={{ width: 130 }}>Status (HEAD)</th><th style={{ width: 160 }}>Changed since</th><th style={{ width: 140 }} /></tr></thead>
-      <tbody>{c.docs.map(x => { const d = db.docs[x.doc]; const newer = db.history.filter(h => h.target === x.doc && h.rev > x.rev).length; return <tr key={x.doc}><td><span className="pd-doc-name"><I n="doc" />{d ? <button type="button" className="pd-link" onClick={() => nav({ view: 'doc', id: x.doc }, d.project)}>{d.title}</button> : x.doc}</span></td><td><code className="pd-code">{x.rev}</code></td><td>{d && <EnumLabel o={DOC_STATUS.find(s => s.id === d.status) || DOC_STATUS[0]} />}</td><td>{newer ? <span className="pd-tag warn">{newer} newer revision(s)</span> : <span className="pd-muted">up to date</span>}</td>
-        <td>{canEdit && c.status === 'open' && <Btn small onClick={() => st.act(dd => { const cc = dd.collections[id]; cc.docs = cc.docs.map(y => y.doc === x.doc ? { ...y, rev: dd.rev } : y) }, 'Document revision updated to HEAD')}>Update to HEAD</Btn>}</td></tr> })}</tbody></table>
-    {canEdit && c.status === 'open' && docs.length > 0 && <div className="pd-row pd-pad-y"><select id="pd-addcoldoc" defaultValue={docs[0].id}>{docs.map(d => <option key={d.id} value={d.id}>{d.title}</option>)}</select><Btn icon="plus" onClick={() => { const v = (document.getElementById('pd-addcoldoc') as HTMLSelectElement).value; st.act(d => { d.collections[id].docs.push({ doc: v, rev: d.rev }) }, 'Document added to the collection') }}>Add Document</Btn></div>}
-    <h3>Upstream Collections</h3>
-    {c.upstream.length === 0 ? <div className="pd-muted">None.</div> : c.upstream.map(u => { const uc = db.collections[u]; return uc && <div key={u} className="pd-card pd-upcol" onClick={() => nav({ view: 'collection', id: u }, uc.project)}><I n="collection" /><b>{uc.name}</b><span className="pd-muted">{db.projects.find(p => p.id === uc.project)?.name} · {uc.status} · {uc.docs.length} document(s)</span></div> })}
-  </div>
+  </>
+}
+
+/** New / Edit form of a Collection (lower pane), as in Polarion 2612. */
+function CollectionForm({ id, onDone }: { id?: string; onDone: (id?: string) => void }) {
+  const st = useStore()
+  const { db, project } = st
+  const c = id ? db.collections[id] : undefined
+  const [name, setName] = useState(c?.name || '')
+  const [desc, setDesc] = useState(c?.description || '')
+  const [docs, setDocs] = useState(c?.docs || [])
+  const [pages, setPages] = useState(c?.pages || [])
+  const [runs, setRuns] = useState(c?.runs || [])
+  const [ups, setUps] = useState(c?.upstream || [])
+  const [nd, setNd] = useState(''), [np, setNp] = useState(''), [nr, setNr] = useState(''), [nu, setNu] = useState('')
+  const pdocs = Object.values(db.docs).filter(d => d.project === project.id && !docs.some(x => x.doc === d.id)).sort((a, b) => (a.space + a.title).localeCompare(b.space + b.title))
+  const ppages = Object.values(db.pages).filter(pg => !pages.includes(pg.id))
+  const pruns = Object.values(db.runs).filter(r => r.project === project.id && !runs.includes(r.id))
+  const pcols = Object.values(db.collections).filter(x => x.id !== id && !ups.includes(x.id))
+  const save = () => {
+    if (!name.trim()) { st.toast('Name is required', 'warn'); return }
+    let nid = id || ''
+    st.act(d => {
+      const now = ops.nowIso()
+      if (!nid) { nid = 'col-' + Date.now(); d.collections[nid] = { id: nid, project: project.id, name, status: 'open', description: desc, docs, upstream: ups, pages, runs, created: now, updated: now, author: d.me } }
+      else Object.assign(d.collections[nid], { name, description: desc, docs, upstream: ups, pages, runs, updated: now })
+    }, id ? 'Collection saved' : 'Collection "' + name + '" created')
+    onDone(nid)
+  }
+  const plus = (onClick: () => void, dis: boolean) => <button type="button" className="pd-col-plus" title="Add" disabled={dis} onClick={onClick}><img src={img('ria/images/control/tablePlus.png')} alt="Add" /></button>
+  const minus = (onClick: () => void) => <button type="button" className="pd-col-plus" title="Remove" onClick={onClick}><img src={img('ria/images/control/tableMinus.png')} alt="Remove" /></button>
+  const projSel = <select className="pd-col-sel" aria-label="Project" defaultValue={project.id}><option value={project.id}>{project.name}</option></select>
+  return <>
+    <ColToolbar left={<><PTool icon={ACT('save.gif')} label="Save" onClick={save} /><PTool icon={ACT('cancel.gif')} label="Cancel" onClick={() => onDone(id)} /></>} />
+    <div className="pd-tr-page pd-col-page">
+      <div className="pd-col-name"><span>*</span><label>Name:</label><input autoFocus value={name} onChange={e => setName(e.target.value)} aria-label="Name" />{!name.trim() && <img src={img('ria/images/icon-indicatorValidationWarning16.png')} alt="" title="Name is required" />}</div>
+      <div className="pd-col-kv">
+        <label>Author:</label><div><span className="pd-tr-a b">{st.user(c?.author || db.me).name}</span></div>
+        <label>Created:</label><div><b>{colDate(c?.created)}</b></div>
+        <label>Updated:</label><div><b>{colDate(c?.updated)}</b></div>
+        <label>Closed On:</label><div />
+      </div>
+      <div className="pd-col-sec"><b>Description</b></div>
+      <div className="pd-col-rte"><PolarionRte html={desc} onChange={setDesc} minHeight={70} /></div>
+      <div className="pd-col-sec"><b>Documents</b></div>
+      <table className="pd-col-t ed"><thead><tr><th>Project</th><th>Space</th><th>Title</th><th style={{ width: 190 }}>Revision</th><th style={{ width: 52 }}>Actions</th></tr></thead><tbody>
+        {docs.map(x => { const d = db.docs[x.doc]; return <tr key={x.doc}><td>{project.name}</td><td>{d?.space}</td><td>{d?.title}</td><td>{x.rev ? x.rev : 'HEAD'}</td><td>{minus(() => setDocs(docs.filter(y => y.doc !== x.doc)))}</td></tr> })}
+        <tr><td>{projSel}</td><td /><td><select className="pd-col-sel" value={nd} onChange={e => setNd(e.target.value)} aria-label="Document"><option value="">--</option>{pdocs.map(d => <option key={d.id} value={d.id}>{d.space} / {d.title}</option>)}</select></td><td /><td><button type="button" className="pd-col-plus" title="Select Revision" onClick={() => st.toast('HEAD revision is used until the Collection is closed', 'info')}><img src={ACT('select_revision.gif')} alt="" /></button>{plus(() => { setDocs([...docs, { doc: nd, rev: 0 }]); setNd('') }, !nd)}</td></tr>
+      </tbody></table>
+      <div className="pd-col-from"><button type="button" className="pd-tr-a" onClick={() => { const src = pcols[0]; if (src) { setDocs([...docs, ...src.docs.filter(x => !docs.some(y => y.doc === x.doc))]); st.toast('Documents added from "' + src.name + '"', 'info') } }}>Add from Collection</button></div>
+      <div className="pd-col-sec"><b>Pages</b></div>
+      <table className="pd-col-t ed"><thead><tr><th>Project</th><th>Space</th><th>Title</th><th style={{ width: 52 }}>Actions</th></tr></thead><tbody>
+        {pages.map(pid => <tr key={pid}><td>{project.name}</td><td>{db.pages[pid]?.space}</td><td>{db.pages[pid]?.title}</td><td>{minus(() => setPages(pages.filter(y => y !== pid)))}</td></tr>)}
+        <tr><td>{projSel}</td><td /><td><select className="pd-col-sel" value={np} onChange={e => setNp(e.target.value)} aria-label="Page"><option value="">--</option>{ppages.map(pg => <option key={pg.id} value={pg.id}>{pg.space} / {pg.title}</option>)}</select></td><td>{plus(() => { setPages([...pages, np]); setNp('') }, !np)}</td></tr>
+      </tbody></table>
+      <div className="pd-col-sec"><b>Test runs</b></div>
+      <table className="pd-col-t ed"><thead><tr><th>Project</th><th>Title</th><th>Status</th><th>Document</th><th>Document Revision</th><th style={{ width: 52 }}>Actions</th></tr></thead><tbody>
+        {runs.map(rid => <tr key={rid}><td>{project.name}</td><td>{rid} - {db.runs[rid]?.title}</td><td>{db.runs[rid]?.status}</td><td /><td>HEAD</td><td>{minus(() => setRuns(runs.filter(y => y !== rid)))}</td></tr>)}
+        <tr><td><select className="pd-col-sel" aria-label="Project" defaultValue=""><option value="">--</option><option>{project.name}</option></select></td><td><select className="pd-col-sel" value={nr} onChange={e => setNr(e.target.value)} aria-label="Test Run"><option value="">--</option>{pruns.map(r => <option key={r.id} value={r.id}>{r.id} - {r.title}</option>)}</select></td><td /><td /><td /><td>{plus(() => { setRuns([...runs, nr]); setNr('') }, !nr)}</td></tr>
+      </tbody></table>
+      <div className="pd-col-sec"><b>Upstream Collections</b></div>
+      <table className="pd-col-t ed"><thead><tr><th>Project</th><th>Name</th><th style={{ width: 190 }}>Revision</th><th style={{ width: 52 }}>Actions</th></tr></thead><tbody>
+        {ups.map(u => <tr key={u}><td>{db.projects.find(p => p.id === db.collections[u]?.project)?.name}</td><td>{db.collections[u]?.name}</td><td>HEAD</td><td>{minus(() => setUps(ups.filter(y => y !== u)))}</td></tr>)}
+        <tr><td>{projSel}</td><td><select className="pd-col-sel" value={nu} onChange={e => setNu(e.target.value)} aria-label="Collection"><option value="">--</option>{pcols.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></td><td /><td><button type="button" className="pd-col-plus" title="Select Revision"><img src={ACT('select_revision.gif')} alt="" /></button>{plus(() => { setUps([...ups, nu]); setNu('') }, !nu)}</td></tr>
+      </tbody></table>
+      <div className="pd-col-sec"><b>Downstream Collections</b></div>
+      <div className="pd-col-sec"><b>Remote Links</b></div>
+      <div className="pd-col-oslc"><button type="button" className="pd-tr-a" onClick={() => st.toast('OSLC linking to external Linked Data items is available with an OSLC friend server', 'info')}><img src={COLI('pick_oslc_link.png')} alt="" />Link External Item (Linked Data)</button></div>
+    </div>
+  </>
 }
 
 // ------------------------------------------------------------------ Builds & repository

@@ -38,6 +38,7 @@ interface Ctx {
   act: (fn: (d: DB, me: string) => void, toast?: string) => boolean
   toast: (text: string, kind?: Toast['kind']) => void; toasts: Toast[]
   dialog: ReactNode | null; openDialog: (render: (close: () => void) => ReactNode) => void; closeDialog: () => void
+  inCollection: string | null; setInCollection: (id: string | null) => void
   copilotOpen: boolean; setCopilotOpen: (b: boolean) => void; copilotReq: CopilotReq | null; askCopilot: (prompt: string, intent?: string, target?: string) => void
   user: (id?: string) => User; reset: () => void; switchUser: (id: string) => void
   pushRecent: (kind: string, id: string, title: string) => void
@@ -56,6 +57,7 @@ export function StoreProvider({ children, onExit }: { children: ReactNode; onExi
   const [toasts, setToasts] = useState<Toast[]>([])
   const [dialog, setDialog] = useState<ReactNode | null>(null)
   const [copilotOpen, setCopilotOpen] = useState(false)
+  const [inCollection, setInCollection] = useState<string | null>(null)
   const [copilotReq, setCopilotReq] = useState<CopilotReq | null>(null)
   const [authed, setAuthed] = useState<boolean>(() => { try { return sessionStorage.getItem(AUTH_KEY) === '1' } catch { return false } })
   const dbRef = useRef(db)
@@ -107,7 +109,7 @@ export function StoreProvider({ children, onExit }: { children: ReactNode; onExi
     baseline, setBaseline: (b) => { setBaselineState(b); if (b) toast(`Browsing the project at baseline "${b.name}" (rev. ${b.rev})`, 'info') },
     canEdit, readOnlyReason, nav, act, toast, toasts,
     dialog, openDialog: (render) => { const close = () => setDialog(null); setDialog(render(close)) }, closeDialog: () => setDialog(null),
-    copilotOpen, setCopilotOpen,
+    copilotOpen, setCopilotOpen, inCollection, setInCollection,
     copilotReq, askCopilot: (prompt, intent, target) => { setCopilotOpen(true); setCopilotReq({ id: Date.now(), prompt, intent, target }) },
     user: (id?: string) => db.users.find(u => u.id === id) || { id: id || '?', name: id || 'Unknown', role: '', email: '', color: '#999', license: 'ALM' },
     reset: () => { const s = createSeed(); dbRef.current = s; setDb(s); setBaselineState(null); toast('Demo data has been reset to the initial state.', 'info') },

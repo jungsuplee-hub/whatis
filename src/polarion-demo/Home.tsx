@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useStore } from './store'
 import type { Route } from './store'
 import { ACT, PORTAL, docIcon, enumIcon, img } from './assets'
-import type { WorkItem } from './model'
+import type { HistEntry, WorkItem } from './model'
 import { Severity, TypeIcon } from './ui'
 
 // Project Home, 1:1 with the V-Model template "Home" page of Polarion 2612
@@ -66,16 +66,16 @@ export function ProjectHome() {
   </div>
 }
 
-export function ActivityStream() {
+export function ActivityStream({ match, size = 12 }: { match?: (h: HistEntry) => boolean; size?: number } = {}) {
   const st = useStore()
   const { db, project, items, nav } = st
   const [q, setQ] = useState('')
-  const [n, setN] = useState(12)
+  const [n, setN] = useState(size)
   const [open, setOpen] = useState<Record<number, boolean>>({})
-  const acts = useMemo(() => db.history.filter(h => h.project === project.id).slice().reverse(), [db.history, project.id])
+  const acts = useMemo(() => db.history.filter(h => h.project === project.id && (!match || match(h))).slice().reverse(), [db.history, project.id, match])
   const shown = acts.filter(h => !q || (h.text + ' ' + h.target + ' ' + st.user(h.user).name).toLowerCase().includes(q.toLowerCase())).slice(0, n)
-  const go = (t: string) => { if (items[t]) nav({ view: 'workitem', id: t }); else if (db.docs[t]) nav({ view: 'doc', id: t }); else if (db.pages[t]) nav({ view: 'page', id: t }) }
-  const label = (t: string) => items[t] ? t + ' - ' + items[t].title : db.docs[t] ? db.docs[t].title : db.pages[t] ? db.pages[t].title : t
+  const go = (t: string) => { if (items[t]) nav({ view: 'workitem', id: t }); else if (db.docs[t]) nav({ view: 'doc', id: t }); else if (db.pages[t]) nav({ view: 'page', id: t }); else if (db.runs[t]) nav({ view: 'testrun', id: t }); else if (db.plans[t]) nav({ view: 'plan', id: t }) }
+  const label = (t: string) => items[t] ? t + ' - ' + items[t].title : db.docs[t] ? db.docs[t].title : db.pages[t] ? db.pages[t].title : db.runs[t] ? t + ' - ' + db.runs[t].title : db.plans[t] ? db.plans[t].name : t
   return <>
         <div className="pd-home-search"><span><img src={img('ria/images/control/search_box.png')} alt="" /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search" aria-label="Search activities" /></span><button type="button" title="Refresh" onClick={() => { setQ(''); setN(12) }}><img src={ACT('refreshActivity.png')} alt="" /></button></div>
         {shown.map(h => <div key={h.rev} className="pd-home-act">
@@ -88,7 +88,7 @@ export function ActivityStream() {
           </div>
         </div>)}
         {shown.length === 0 && <div className="pd-home-none">No activities found.</div>}
-        {acts.length > n && !q && <button type="button" className="pd-home-more pd-home-older" onClick={() => setN(n + 12)}>Show older activities</button>}
+        {acts.length > n && !q && <button type="button" className="pd-home-more pd-home-older" onClick={() => setN(n + size)}>Show older activities</button>}
   </>
 }
 

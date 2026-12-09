@@ -123,7 +123,21 @@
 12. [완료] 템플릿 LiveReport 페이지(ReportPages.tsx, seed DB_VERSION=9): Requirements = System Requirement System Test Case Coverage / System Requirement Specification Approval Status / System Requirement Statistics, Design = Software Requirement Software Test Case Coverage / Software Requirement Specification Approval Status / Software Requirement Statistics / System Requirement Software Requirement Coverage. 실측 /tmp/pol/capture7.mjs (50~53). 다이얼로그 크롬(54px 캡션 ?·×, 버튼 왼쪽 정렬·주 버튼 먼저). 실제 Work Items 표는 우클릭 메뉴가 없음(우클릭=셀 편집) → 구현 안 함
 13. [완료] 저장소 홈(route repohome: 프로젝트 선택기 ▸ Repository, "Default Repository" 헤더, 내비 Home/Documents & Pages/Work Items, 실제 이미지 img/repohome/*.png)
 14. [완료] Work Items 보기 전환 = 실제(Table·Tree + ▾ 메뉴에 Matrix), 나머지 데모 전용 페이지(Traceability/Builds/Variants/Timesheet/Repository/Reports/Classic Wiki/관리 하위)의 제목·섹션 바를 2612 위키 스타일로 통일
-15. [남은 과제] 실서버에 데이터가 없어 1:1 비교 못한 화면: Test Run 상세/실행, Plan 상세, Collection 상세 (실서버에 샘플 테스트런·플랜을 만들어도 된다는 허락이 있으면 캡처 후 맞출 수 있음)
+15. [완료] 사용자 허락("없는건 니가 직접 만들어서") → 실서버 HSLEE_TEST에 샘플 생성 완료(2026-12-10):
+   · SOAP 도우미 /tmp/pol/soap.py (Session/Tracker/TestManagement/Planning WebService), 생성 기록 /tmp/pol/created.json
+   · Software Test Case HSA01-512~515(스텝 3/3/3/2, verifies HSA01-509/510/511, 상태 Active), Issue HSA01-516, Task HSA01-517~519
+   · 테스트런 SVT-2026-12-01(Sprint 12: 512 Passed, 513 Failed→자동 결함 HSA01-520, 514 Passed, 515 대기), SVT-2026-11-01(Sprint 11: 4개 Passed), SVT-2026-12-02(Regression, 미실행)
+     (실행은 포털에서만 가능: "Sign with Electronic Signature" 대화상자 Username→Next→Password→Sign. 자동화 /tmp/pol/tr5.mjs)
+   · 플랜 Release_2027_1(진행 중) ▸ Iteration_2027_1_1(진행 중), Iteration_2027_1_2 / 컬렉션 "Release 2027.1 Specifications"(Design/Software Requirement Specification) / 베이스라인 "Sprint 12 Test Freeze"
+   · 실측 캡처 /tmp/pol/shots5, /tmp/pol/shots6 (t01 테스트런 페이지, t10~t12·t20~t26 실행 화면, t52b 테스트런 Properties, t53/t61/t62 실행표·기록, t54 테스트케이스 WI, t55~t57 플랜, t58/t59 컬렉션·Enter Collection, t60 베이스라인, meas.json 스타일 실측)
+   · [완료] 데모 1:1 재구성:
+     - Testing.tsx: 목록(상태 셀 #c9def0+아이콘, Type 아이콘), 리포트 페이지(Properties·⚙ 툴바, h1 "ID - 제목 (템플릿)", Test Run Status 파이+96px 타일 5개, Test Run Signatures, Introduction/Goals/Test Environment, Problems Reported, 상태 버튼, 파란 패널 Execute Test·Export/Import Excel, Test Run Activities, Plan Scope),
+       실행 화면(route sub "execution:필터": 헤더 Waiting/Executed/Passed/Failed/Blocked 필터, 쿼리줄, 문서 트리 표 Outline Number/ID/Title/Iteration/Test Result/Executed by/Executed/Duration/Defects, 하단 ☰·Next·Start → Save as Paused/Passed(타이머)·Cancel, 스텝 원형 번호+Actual Result 편집기+Step Verdict 3분할 버튼, 최종 Verdict 테두리 패널, Sign with Electronic Signature(Username→Next→Password→Sign, 아무 비밀번호 허용·전송 없음), 실패 시 "Failed: 제목" 결함 자동 생성, 다음 대기 케이스 자동 시작, 실행된 기록 = Test Case Verdict 바·Executed by·Correct▾),
+       Properties(sub "properties": << Back/Edit/Save/Cancel, 2열 필드, Custom Fields 접기, Test Parameters, Comments, Attachments)
+     - Planning.tsx: 목록(PlanIcon=fa-chart-column 주황/청록, Status 셀), 플랜 페이지(부모 링크, 큰 아이콘 제목+(마감일), 하위 이터레이션 링크, 용량 경고, 큰 회색 상태 문구, Working hours 차트·# of Items 누적 영역 차트, Open/In Progress/Done 상태 버튼(확인 대화상자), Open in Table/Set Capacity/Add Work Items/Prioritize, Release=Statistics·Issues for Release·Unplanned Issues·Definition of Done, Iteration=Plan 보드(열 머리 4개+전체폭 카드)·Issues Backlog, Activities)
+     - Config.tsx: 컬렉션 목록·하단 상세(Edit/⚙(Close/Reopen)/Save/Cancel/Enter Collection, typeCollection32 제목, 섹션+연필), New/Edit 폼(*Name, Description 편집기, Documents/Pages/Test runs/Upstream 편집 행·tablePlus, Add from Collection, Link External Item), Enter Collection(store.inCollection → 내비 녹색 칩 ✕·Documents & Pages/Test Runs만), 베이스라인 이름=링크·Actions 빼기/연필
+     - WorkItemForm: Test Steps 읽기 표(Step/Step Description/Expected Result), Test Records(Show: Last N, Test Result/Test Run/Defects/Duration/Executed by(seal)/Executed)
+     - 데모 캡처: demoshots d70~d79(테스트런), d80~d83(플랜), d90~d94(컬렉션·베이스라인·테스트케이스)
 주의: 다른 세션(Teamcenter 작업)이 같은 저장소에 push함 → 커밋은 /tmp/pol/commit.sh "메시지" 사용(소스만 커밋→pull --rebase→빌드→amend→push)
 - 비교 방법: 원격 `/tmp/pol/demoshots.mjs <outdir> [shot,...]`로 데모 캡처 → tgz → download_file → 로컬 `/tmp/join.py`로 풀기 → Read로 실제 캡처와 비교
 1. (스크린샷 수령 전) 좌측 내비 트리 + 헤더 툴바 정합부터 보강.

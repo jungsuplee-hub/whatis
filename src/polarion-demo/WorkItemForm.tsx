@@ -217,7 +217,7 @@ function RiskSection({ draft, setC, ro }: { draft: Draft; setC: (k: string, v: s
 export function StepsEditor({ steps, onChange, ro }: { steps: Step[]; onChange: (s: Step[]) => void; ro: boolean }) {
   const upd = (i: number, k: keyof Step, v: string) => onChange(steps.map((s, j) => (j === i ? { ...s, [k]: v } : s)))
   return <div className="pd-steps">
-    <table className="pd-steps-t"><thead><tr><th style={{ width: 36 }}>#</th><th>Step</th><th>Expected Result</th>{!ro && <th style={{ width: 70 }} />}</tr></thead>
+    <table className={"pd-steps-t" + (ro ? " ro" : "")}><thead><tr><th style={{ width: ro ? "30%" : 36 }}>{ro ? "Step" : "#"}</th><th>{ro ? "Step Description" : "Step"}</th><th style={ro ? { width: "35%" } : undefined}>Expected Result</th>{!ro && <th style={{ width: 70 }} />}</tr></thead>
       <tbody>{steps.map((s, i) => <tr key={i}><td className="pd-muted">{i + 1}</td>
         <td>{ro ? s.step : <textarea rows={2} value={s.step} placeholder="Describe the action" onChange={e => upd(i, 'step', e.target.value)} />}</td>
         <td>{ro ? s.expected : <textarea rows={2} value={s.expected} placeholder="Expected result" onChange={e => upd(i, 'expected', e.target.value)} />}</td>
@@ -268,10 +268,24 @@ function TeamcenterSection({ w, ro }: { w: WorkItem; ro: boolean }) {
 }
 
 function TestRecordsSection({ id }: { id: string }) {
-  const { db, nav } = useStore()
-  const recs = Object.values(db.runs).flatMap(r => r.records.filter(x => x.tc === id).map(x => ({ r, x }))).sort((a, b) => (b.x.date || '').localeCompare(a.x.date || ''))
-  return <Section title="Test Records" count={recs.length}>
-    {recs.length === 0 ? <div className="pd-muted">Not executed in any Test Run yet.</div> : <table className="pd-mini"><tbody>{recs.map(({ r, x }) => <tr key={r.id}><td><button type="button" className="pd-link" onClick={() => nav({ view: 'testrun', id: r.id })}>{r.id}</button></td><td>{r.title}</td><td><span className={'pd-result ' + x.result}>{x.result === 'notrun' ? 'Not Tested' : x.result}</span></td><td className="pd-muted">{x.date ? fmtDate(x.date) : ''}</td><td>{x.defect && <ItemRef id={x.defect} showTitle={false} />}</td></tr>)}</tbody></table>}
+  const { db, nav, user } = useStore()
+  const [n, setN] = useState(1)
+  const all = Object.values(db.runs).flatMap(r => r.records.filter(x => x.tc === id && x.result !== 'notrun').map(x => ({ r, x }))).sort((a, b) => (b.x.date || '').localeCompare(a.x.date || ''))
+  const recs = n ? all.slice(0, n) : all
+  const E = (f: string) => img('icons/default/enums/' + f)
+  const RI: Record<string, string> = { passed: 'testrun_status_passed.png', failed: 'testrun_status_failed.png', blocked: 'testrun_status_blocked.png' }
+  return <Section title="Test Records" count={all.length}>
+    <div className="pd-trec-show">Show: <select value={n} onChange={e => setN(Number(e.target.value))} aria-label="Show">{[1, 5, 10, 0].map(v => <option key={v} value={v}>{v ? 'Last ' + v : 'All'}</option>)}</select></div>
+    <table className="pd-trec"><thead><tr><th style={{ width: 110 }}>Test Result</th><th>Test Run</th><th style={{ width: 120 }}>Defects</th><th style={{ width: 90 }}>Duration</th><th style={{ width: 170 }}>Executed by</th><th style={{ width: 130 }}>Executed</th></tr></thead>
+      <tbody>{recs.map(({ r, x }) => <tr key={r.id}>
+        <td><span className={'pd-trec-r ' + x.result}><i />{RI[x.result] && <img src={E(RI[x.result])} alt="" />}{x.result[0].toUpperCase() + x.result.slice(1)}</span></td>
+        <td><button type="button" className="pd-link" onClick={() => nav({ view: 'testrun', id: r.id })}><img className="pd-trec-ic" src={E('testrun_status_open2.png')} alt="" />{r.id} - {r.title}</button></td>
+        <td>{x.defect && <ItemRef id={x.defect} showTitle={false} />}</td>
+        <td>{x.duration ? x.duration.toFixed(3) + ' s' : ''}</td>
+        <td><span className="pd-trec-by">{x.signed && <img src={img('ria/images/control/seal.png')} alt="" />}{user(x.by).name}</span></td>
+        <td>{(x.date || '').slice(0, 16).replace('T', ' ')}</td>
+      </tr>)}</tbody></table>
+    {all.length === 0 && <div className="pd-muted pd-trec-none">No Test Records.</div>}
   </Section>
 }
 

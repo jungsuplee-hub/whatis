@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
 import { useStore } from './store'
-import { GEN_STATUS, actionsFor, fmtDate, isReq, statusOpt, type Plan, type WorkItem } from './model'
+import { GEN_STATUS, actionsFor, isReq, statusOpt, type HistEntry, type Plan, type WorkItem } from './model'
 import * as ops from './ops'
-import { Avatar, Btn, Dialog, Field, I, ListBar, Progress, Severity, Status, Tabs, TypeIcon, UserTag } from './ui'
-import { img } from './assets'
-import { ItemRef, WorkItemForm } from './WorkItemForm'
-import { CreateRunDialog } from './Testing'
+import { Avatar, Btn, Dialog, Field, I, ListBar, PTool, Severity, Status, Tabs, TypeIcon } from './ui'
+import { ACT, PORTAL, enumIcon, img, typeIcon } from './assets'
+import { ItemRef } from './WorkItemForm'
+import { CreateRunDialog, PlanIcon } from './Testing'
+import { ActivityStream } from './Home'
 
 const TODAY = '2026-12-09'
 const doneLike = (w: WorkItem) => ['done', 'verified', 'approved', 'rejected'].includes(w.status)
@@ -16,7 +17,19 @@ export function planStats(p: Plan, items: Record<string, WorkItem>) {
   return { total: ws.length, done, pct: ws.length ? Math.round((done / ws.length) * 100) : 0, est, rem, ws }
 }
 
-const PLAN_STATUS: Record<Plan['status'], string> = { notstarted: 'Not Started', inprogress: 'In Progress', done: 'Done' }
+const PLAN_STATUS: Record<Plan['status'], string> = { notstarted: 'Open', inprogress: 'In Progress', done: 'Done' }
+const PLAN_ICON: Record<Plan['status'], string> = { notstarted: 'req_status_draft.gif', inprogress: 'build_WAITING.png', done: 'req_status_approved.gif' }
+const E = (f: string) => img('icons/default/enums/' + f)
+const ITEM_STATES = [
+  { id: 'rejected', name: 'Rejected', c: '#7F8C8D' }, { id: 'verified', name: 'Verified', c: '#BDC3C7' },
+  { id: 'implemented', name: 'Implemented', c: '#2ECC71' }, { id: 'changesneeded', name: 'Change Implementation', c: '#F1C40F' },
+  { id: 'inprogress', name: 'In Progress', c: '#3498DB' }, { id: 'accepted', name: 'Accepted', c: '#8E44AD' },
+  { id: 'reviewed', name: 'Reviewed', c: '#9B59B6' }, { id: 'draft', name: 'Draft', c: '#2980B9' },
+]
+const stateOf = (w: WorkItem) => ({ open: 'draft', draft: 'draft', active: 'reviewed', inprogress: 'inprogress', reopened: 'inprogress', done: 'implemented', approved: 'accepted', verified: 'verified', rejected: 'rejected', reviewed: 'reviewed', accepted: 'accepted', implemented: 'implemented', changesneeded: 'changesneeded' } as Record<string, string>)[w.status] || 'draft'
+const dayMs = 86400000
+const tickLabel = (t: number, long: boolean) => { const d = new Date(t); return long ? d.toLocaleDateString('en-US', { month: 'short' }) + " '" + String(d.getFullYear()).slice(2) : d.getDate() + '. ' + d.toLocaleDateString('en-US', { month: 'short' }) }
+
 export function PlansView() {
   const st = useStore()
   const { db, project, items, canEdit } = st
@@ -33,77 +46,238 @@ export function PlansView() {
       <div className="pd-split-a" style={{ height: sel ? '46%' : '100%' }}>
         <table className="pd-ptable pd-lt"><thead><tr><th className="cb"><input type="checkbox" aria-label="Select all" /></th><th style={{ width: 300 }}>Name</th><th style={{ width: 80 }}>Status</th><th style={{ width: 210 }}>Progress</th><th style={{ width: 120 }}>Due Date<img className="pd-sorti" src={img('ria/images/treetable/ascending.gif')} alt="" /></th><th /></tr></thead>
           <tbody>{rows.map(({ p, d }) => { const s = planStats(p, items); const kids = plans.some(c => c.parent === p.id); return <tr key={p.id} className={sel === p.id ? 'sel' : ''} onClick={() => setSel(p.id)} onDoubleClick={() => st.nav({ view: 'plan', id: p.id })}>
-            <td className="cb"><input type="checkbox" aria-label={'Select ' + p.name} onClick={e => e.stopPropagation()} /></td>
-            <td><span className="pd-lt-tree" style={{ paddingLeft: d * 18 }}>{kids ? <button type="button" className="pd-lt-exp" onClick={e => { e.stopPropagation(); setOpen(o => ({ ...o, [p.id]: !(o[p.id] ?? true) })) }}><img src={img('ria/images/tree/' + ((open[p.id] ?? true) ? 'T-.gif' : 'T+.gif'))} alt="" /></button> : <span className="pd-lt-exp" />}<button type="button" className="pd-lt-link" onClick={e => { e.stopPropagation(); st.nav({ view: 'plan', id: p.id }) }}><img className="w" src={img('ria/images/topicIconsSmall/plans.svg')} alt="" />{p.name}</button></span></td>
-            <td>{PLAN_STATUS[p.status]}</td>
-            <td><span className="pd-lt-prog"><span><i style={{ width: s.pct + '%' }} /></span>{s.pct}%</span></td>
+            <td className="cb"><input type="checkbox" aria-label={'Select ' + p.name} checked={sel === p.id} onChange={() => setSel(sel === p.id ? '' : p.id)} onClick={e => e.stopPropagation()} /></td>
+            <td><span className="pd-lt-tree" style={{ paddingLeft: d * 18 }}>{kids ? <button type="button" className="pd-lt-exp" onClick={e => { e.stopPropagation(); setOpen(o => ({ ...o, [p.id]: !(o[p.id] ?? true) })) }}><img src={img('ria/images/tree/' + ((open[p.id] ?? true) ? 'T-.gif' : 'T+.gif'))} alt="" /></button> : <span className="pd-lt-exp" />}<span className="pd-pl-name"><PlanIcon release={p.template === 'release'} />{p.name} ({p.due.slice(0, 10)})</span></span></td>
+            <td className="pd-tr-stcell"><span className="pd-tr-st"><img src={E(PLAN_ICON[p.status])} alt="" />{PLAN_STATUS[p.status]}</span></td>
+            <td>{s.est > 0 && <span className="pd-lt-prog"><span><i style={{ width: s.pct + '%' }} /></span>{s.pct}%</span>}</td>
             <td>{p.due.slice(0, 10)}</td><td />
           </tr> })}</tbody></table>
       </div>
-      {sel && db.plans[sel] && <><div className="pd-splitter" /><div className="pd-split-b"><PlanView id={sel} /></div></>}
+      {sel && db.plans[sel] && <><div className="pd-splitter" /><div className="pd-split-b pd-tr-pane"><PlanReport id={sel} /></div></>}
     </div>
   </div>
 }
 
 export function PlanView({ id }: { id: string }) {
+  const { db } = useStore()
+  if (!db.plans[id]) return <div className="pd-page"><div className="pd-empty"><b>Plan not found</b></div></div>
+  return <div className="pd-tr-pane pd-tr-full"><PlanReport id={id} /></div>
+}
+
+function PlanReport({ id }: { id: string }) {
   const st = useStore()
-  const { db, items, canEdit } = st
+  const { db, items, nav, canEdit } = st
   const p = db.plans[id]
-  const [tab, setTab] = useState<'overview' | 'board' | 'items'>('overview')
-  const [sel, setSel] = useState<string | null>(null)
-  if (!p) return <div className="pd-page"><div className="pd-empty"><b>Plan not found</b></div></div>
+  const match = useMemo(() => (h: HistEntry) => h.target === id || (p ? p.items.includes(h.target) : false), [id, p])
+  if (!p) return null
   const s = planStats(p, items)
-  const children = Object.values(db.plans).filter(c => c.parent === p.id)
-  return <div className="pd-page pd-plan">
-    <div className="pd-run-head"><div><div className="pd-muted pd-small">{p.template === 'release' ? 'Release' : 'Iteration'}{p.parent ? ' · part of ' + db.plans[p.parent]?.name : ''}</div><h1><span className="pd-plan-dot" style={{ background: p.color }} />{p.name}</h1><div className="pd-muted">{fmtDate(p.start)} – {fmtDate(p.due)} · {p.description}</div></div>
+  const rel = p.template === 'release'
+  const parent = p.parent ? db.plans[p.parent] : undefined
+  const kids = Object.values(db.plans).filter(c => c.parent === p.id).sort((a, b) => a.due.localeCompare(b.due))
+  const setStatus = (to: Plan['status']) => {
+    if (to === p.status) return
+    if (!canEdit) { st.toast(st.readOnlyReason, 'warn'); return }
+    st.openDialog(close => <Dialog title="Change Plan status." onClose={close} width={440} footer={<><Btn kind="primary" onClick={() => { st.act(d => { d.plans[id].status = to; ops.hist(d, { user: d.me, target: id, kind: 'plan', text: `changed status of plan ${p.name} to ${PLAN_STATUS[to]}`, project: p.project }) }, 'Plan status: ' + PLAN_STATUS[to]); close() }}>Save</Btn><Btn onClick={close}>Cancel</Btn></>}><p>Do you want to change the status of the Plan?</p></Dialog>)
+  }
+  const issues = Object.values(items).filter(w => w.project === p.project && w.type === 'issue' && !doneLike(w))
+  const unplanned = issues.filter(w => !w.plannedIn.length)
+  const big = p.status === 'notstarted' ? 'Plan not started' : p.status === 'done' ? 'Plan finished' : s.est ? `${s.rem}h of ${s.est}h remaining` : 'Planned Work Items not estimated'
+  return <>
+    <div className="pd-tbar pd-tr-tbar">
+      <PTool icon={img('wiki/skins/sidecar/testRunProperties.png')} label="Properties" onClick={() => st.openDialog(close => <PlanPropsDialog p={p} onClose={close} />)} />
+      <PTool icon={ACT('cog.png')} arrow title="Actions" onClick={() => st.openDialog(close => <CreateRunDialog onClose={close} plan={p.id} />)} />
       <span className="pd-flex" />
-      {canEdit && <Btn icon="plus" onClick={() => st.openDialog(close => <AddToPlanDialog plan={p} onClose={close} />)}>Add Work Items</Btn>}
-      {canEdit && <Btn icon="test" onClick={() => st.openDialog(close => <CreateRunDialog onClose={close} plan={p.id} />)}>Create Test Run</Btn>}
+      <PTool icon={img('ria/images/control/history.png')} title="Show History" onClick={() => st.toast(db.history.filter(h => h.target === id).length + ' revisions of ' + p.name, 'info')} />
+      <PTool icon={ACT('refreshBtn.png')} arrow title="Refresh" onClick={() => st.toast('Refreshed', 'info')} />
     </div>
-    <Tabs tabs={[{ id: 'overview', label: 'Overview', icon: 'chart' }, { id: 'board', label: 'Board', icon: 'board' }, { id: 'items', label: 'Planned Work Items', icon: 'items', count: s.total }]} value={tab} onChange={setTab} />
-    {tab === 'overview' && <div className="pd-plan-grid">
-      <div className="pd-card"><div className="pd-card-h">Progress</div><div className="pd-bigpct">{s.pct}%</div><Progress parts={[{ v: s.done, c: '#2ECC71', label: 'Done' }, { v: s.total - s.done, c: '#D5D6DA', label: 'Open' }]} height={12} /><div className="pd-muted pd-small pd-pad-t">{s.done} of {s.total} Work Items resolved · {s.rem} h remaining of {s.est} h estimated{p.capacity ? ` · capacity ${p.capacity} h` : ''}</div></div>
-      <div className="pd-card pd-span2"><div className="pd-card-h">{p.template === 'iteration' ? 'Burn-down (remaining hours)' : 'Burn-up (resolved Work Items)'}</div><BurnChart plan={p} /></div>
-      <div className="pd-card"><div className="pd-card-h">By Assignee</div>{Object.entries(s.ws.reduce<Record<string, { t: number; d: number }>>((a, w) => { const u = w.assignee[0] || '—'; a[u] = a[u] || { t: 0, d: 0 }; a[u].t++; if (doneLike(w)) a[u].d++; return a }, {})).map(([u, v]) => <div key={u} className="pd-assrow"><Avatar u={st.user(u)} s={22} /><span>{st.user(u).name}</span><Progress parts={[{ v: v.d, c: '#2ECC71', label: 'Done' }, { v: v.t - v.d, c: '#D5D6DA', label: 'Open' }]} /><b>{v.d}/{v.t}</b></div>)}</div>
-      <div className="pd-card pd-span2"><div className="pd-card-h">By Status</div><div className="pd-statchips">{Object.entries(s.ws.reduce<Record<string, { n: number; c: string }>>((a, w) => { const o = statusOpt(w.type, w.status); a[o.name] = { n: (a[o.name]?.n || 0) + 1, c: o.color }; return a }, {})).map(([k, v]) => <span key={k} className="pd-statchip"><span style={{ background: v.c }} />{k}<b>{v.n}</b></span>)}</div>
-        {children.length > 0 && <><div className="pd-card-h pd-pad-t">Iterations</div>{children.map(c => { const cs = planStats(c, items); return <div key={c.id} className="pd-assrow pd-clickrow" onClick={() => st.nav({ view: 'plan', id: c.id })}><I n="calendar" /><span>{c.name}</span><Progress parts={[{ v: cs.done, c: '#2ECC71', label: 'Done' }, { v: cs.total - cs.done, c: '#D5D6DA', label: 'Open' }]} /><b>{cs.pct}%</b></div> })}</>}
+    <div className="pd-tr-page">
+      {parent && <button type="button" className="pd-pl-parent" onClick={() => nav({ view: 'plan', id: parent.id })}><PlanIcon release={parent.template === 'release'} size={13} />{parent.name} ({parent.due.slice(0, 10)})</button>}
+      <div className="pd-pl-title">
+        {parent && <img className="pd-pl-up" src={img('ria/images/arrow_up.gif')} alt="" />}
+        <PlanIcon release={rel} size={32} /><b>{p.name}</b><span>&nbsp;({p.due.slice(0, 10)})</span>
       </div>
-    </div>}
-    {tab === 'board' && <Board plan={p} onOpen={setSel} />}
-    {tab === 'items' && <table className="pd-table"><thead><tr><th style={{ width: 110 }}>ID</th><th>Title</th><th style={{ width: 120 }}>Status</th><th style={{ width: 110 }}>Severity</th><th style={{ width: 150 }}>Assignee</th><th style={{ width: 90 }}>Remaining</th><th style={{ width: 40 }} /></tr></thead>
-      <tbody>{s.ws.map(w => <tr key={w.id} className="pd-clickrow" onClick={() => setSel(w.id)}><td><span className="pd-cell-id"><TypeIcon t={w.type} s={14} />{w.id}</span></td><td>{w.title}</td><td><Status type={w.type} s={w.status} /></td><td><Severity type={w.type} s={w.severity} /></td><td><UserTag id={w.assignee[0]} /></td><td>{w.remaining !== undefined ? w.remaining + ' h' : ''}</td>
-        <td>{canEdit && <button type="button" className="pd-x" title="Remove from plan" onClick={e => { e.stopPropagation(); st.act(d => ops.updateItem(d, d.me, w.id, { plannedIn: d.items[w.id].plannedIn.filter(x => x !== p.id) }), `${w.id} removed from ${p.name}`) }}><I n="close" s={12} /></button>}</td></tr>)}</tbody></table>}
-    {sel && <Dialog title={sel} onClose={() => setSel(null)} width={900}><WorkItemForm id={sel} compact onOpenFull={() => { setSel(null); st.nav({ view: 'workitem', id: sel }) }} /></Dialog>}
+      {kids.length > 0 && <div className="pd-pl-kids"><img className="pd-pl-up" src={img('ria/images/arrow_up.gif')} alt="" />{kids.map(k => <button type="button" key={k.id} onClick={() => nav({ view: 'plan', id: k.id })}><PlanIcon size={13} />{k.name} ({k.due.slice(0, 10)})</button>)}{canEdit && <button type="button" className="add" title="Create a new child Plan" onClick={() => st.openDialog(close => <CreatePlanDialog onClose={close} />)}>✚</button>}</div>}
+      <div className="pd-pl-rule" />
+      {p.status === 'inprogress' && !p.capacity && <div className="pd-pl-warn"><img src={img('ria/images/icon-indicatorValidationWarning16.png')} alt="" />Plan is <img src={E('build_WAITING.png')} alt="" />In Progress but Capacity is not filled in yet.</div>}
+      <div className="pd-pl-big">{big}</div>
+      {p.status === 'notstarted' && rel && s.total === 0 && <div className="pd-pl-warn small"><img src={img('ria/images/icon-indicatorValidationWarning16.png')} alt="" />Please add some Work Items to the Plan.</div>}
+      <div className="pd-pl-top">
+        <div className="pd-pl-chart"><WorkChart p={p} /></div>
+        <div className="pd-pl-chart"><ItemsChart p={p} /></div>
+        <div className="pd-pl-blue">
+          <div className="pd-pl-sbtns">{(['notstarted', 'inprogress', 'done'] as const).map((k, i) => <button type="button" key={k} className={(p.status === k ? 'on' : '') + (i === 0 ? ' first' : i === 2 ? ' last' : '')} onClick={() => setStatus(k)}><span className={k === 'inprogress' && p.status !== k ? 'sm' : ''}>{PLAN_STATUS[k]}</span><small>{p.status === k && k === 'inprogress' ? '' : ''}</small></button>)}</div>
+          <div className="pd-pl-links">
+            <button type="button" onClick={() => nav({ view: 'workitems', q: 'plannedIn:' + p.id })}><img src={img('icons/default/actions/openInTable.png')} alt="" />Open in Table</button>
+            <button type="button" onClick={() => st.openDialog(close => <CapacityDialog p={p} onClose={close} />)}><img src={img('ria/images/control/history.png')} alt="" />Set Capacity</button>
+            {rel && <button type="button" onClick={() => st.toast('Create a Work Item of type "Release" and link it to ' + p.name, 'info')}><img src={E('type_work_package.png')} alt="" />Create Release Work Item for this Release Plan</button>}
+            <button type="button" disabled={!canEdit} onClick={() => st.openDialog(close => <AddToPlanDialog plan={p} onClose={close} />)}><span className="plus">✚</span>Add Work Items to the Plan</button>
+            <button type="button" onClick={() => st.openDialog(close => <PrioritizeDialog p={p} onClose={close} />)}><img src={img('icons/default/actions/prioritizePlan.png')} alt="" />Prioritize Planned Items</button>
+          </div>
+        </div>
+      </div>
+      <div className="pd-tr-cols pd-pl-cols">
+        <div className="pd-tr-main">
+          {rel && <><h2 className="pd-tr-h2">Statistics</h2>
+            <div className="pd-pl-stats">
+              <div className="pie">{s.total ? <StatPie ws={s.ws} /> : <span>No data to display</span>}</div>
+              <div className="cnt"><div><b>{s.total}</b> Planned Work Items</div>{ITEM_STATES.slice().reverse().map(o => <div key={o.id}><b>{s.ws.filter(w => stateOf(w) === o.id).length}</b><i style={{ background: o.c }} />{o.name}</div>)}</div>
+              <div className="dates"><div><span>Start Date:</span><b>{p.start}</b></div><div><span>End Date:</span><b>{p.due}</b></div><div><span>Remaining Work:</span><b>{s.rem}h</b></div><div><span>Work Done:</span><b>{s.est - s.rem}h ({s.est ? Math.round(((s.est - s.rem) / s.est) * 100) : 0} %)</b></div><div><span>Ideal Progress:</span><b>{idealPct(p)}%</b></div><div><span>Total Work:</span><b>{s.est}h</b></div></div>
+            </div></>}
+          <h2 className="pd-tr-h2">Plan</h2>
+          <PlanBoard p={p} ws={s.ws} />
+          {rel ? <>
+            <h2 className="pd-tr-h2">Issues</h2>
+            <h3 className="pd-pl-h3">Issues for Release</h3>
+            <div className="pd-pl-info"><img src={img('ria/images/portlet/info.png')} alt="" />Info: Issues that should be fixed in Release. Issues are not calculated in the Release Plan estimate. To plan the Issue, just set a Target Version field.</div>
+            <IssueTable ws={issues.filter(w => w.plannedIn.includes(p.id))} />
+            <h3 className="pd-pl-h3">Unplanned Issues</h3>
+            <IssueTable ws={unplanned} version />
+            <h2 className="pd-tr-h2">Definition of Done</h2>
+            <div className="pd-pl-warn small"><img src={img('ria/images/icon-indicatorValidationWarning16.png')} alt="" />Create a Release Work Item for this Release Plan in order to enable the Definition of Done.</div>
+          </> : <><h2 className="pd-tr-h2">Issues Backlog</h2><IssueTable ws={unplanned} /></>}
+        </div>
+        <aside className="pd-tr-side pd-pl-side">
+          <h2 className="pd-tr-h2">Activities</h2>
+          <ActivityStream match={match} size={8} />
+        </aside>
+      </div>
+    </div>
+  </>
+}
+
+const idealPct = (p: Plan) => { const a = new Date(p.start).getTime(), b = new Date(p.due).getTime(), t = new Date(TODAY).getTime(); return Math.max(0, Math.min(100, Math.round(((t - a) / Math.max(1, b - a)) * 100))) }
+
+function IssueTable({ ws, version }: { ws: WorkItem[]; version?: boolean }) {
+  const { nav } = useStore()
+  return <><table className="pd-pl-it"><thead><tr><th style={{ width: 90 }}>ID</th><th>Title</th><th style={{ width: 95 }}>Status</th><th style={{ width: 75 }}>Severity</th><th style={{ width: 60 }}>Priority</th>{version && <th style={{ width: 120 }}>Occurred in Version</th>}</tr></thead>
+    <tbody>{ws.map(w => <tr key={w.id}><td><button type="button" className="pd-tr-a" onClick={() => nav({ view: 'workitem', id: w.id })}><img src={typeIcon(w.type)} alt="" />{w.id}</button></td><td>{w.title}</td><td className="st"><Status type={w.type} s={w.status} /></td><td className="sev"><Severity type={w.type} s={w.severity} /></td><td><img src={E('priority_medium.gif')} alt="" /> 50.0</td>{version && <td>- - enter build id - -</td>}</tr>)}</tbody></table>
+    <div className="pd-pl-found">{ws.length} items found <img src={ACT('openInNewTable.png')} alt="" /><img src={img('ria/images/portlet/info.png')} alt="" /></div></>
+}
+
+function PlanBoard({ p, ws }: { p: Plan; ws: WorkItem[] }) {
+  const { nav, items, links } = useStore()
+  const rel = p.template === 'release'
+  const cols = rel ? ['Planned', 'Accepted', 'In Process', 'Implemented', 'Resolved'] : ['Open', 'In Progress', 'Done', 'Resolved']
+  const top = rel ? [] : ws.filter(w => !isReq(w.type))
+  const kids = (w: WorkItem) => links.filter(l => l.to === w.id && (l.role === 'parent' || l.role === 'implements')).map(l => items[l.from]).filter(Boolean)
+  const colOf = (k: WorkItem) => rel ? (k.status === 'done' ? 3 : k.status === 'inprogress' ? 2 : k.status === 'approved' || k.status === 'accepted' ? 1 : 0) : (k.status === 'inprogress' || k.status === 'reopened' ? 1 : k.status === 'done' ? 2 : k.status === 'verified' ? 3 : 0)
+  const all = top.flatMap(kids)
+  return <div className="pd-pl-board">
+    <div className="pd-pl-bcols">{cols.map((c, i) => <div key={c}><button type="button">{all.filter(k => colOf(k) === i).length} {c}</button></div>)}</div>
+    <div className="pd-pl-bbody">
+      <div className="pd-pl-bgrid">{cols.map(c => <div key={c} />)}</div>
+      {top.length === 0 && <div className="pd-pl-none">No Work Items found that matched the board's configuration</div>}
+      {top.map(w => { const done = doneLike(w); return <div key={w.id} className="pd-pl-card">
+        <img className="st" src={enumIcon(w.status, 'status') || E('status_open.gif')} alt="" title={statusOpt(w.type, w.status).name} />
+        <button type="button" className={done ? 'done' : ''} onClick={() => nav({ view: 'workitem', id: w.id })}><img src={typeIcon(w.type)} alt="" /><b>{w.id}</b> - {w.title}</button>
+        {w.assignee[0] && <img className="av" src={PORTAL.avatar} alt="" title={w.assignee.join(', ')} />}
+      </div> })}
+    </div>
   </div>
 }
 
-function BurnChart({ plan }: { plan: Plan }) {
+function axisTicks(a: number, b: number, long: boolean) {
+  const out: number[] = []
+  if (long) { const d = new Date(a); d.setDate(1); d.setMonth(d.getMonth() + 1); while (d.getTime() <= b) { out.push(d.getTime()); d.setMonth(d.getMonth() + 1) } }
+  else { const d = new Date(a); while (d.getDay() !== 1) d.setDate(d.getDate() + 1); while (d.getTime() <= b) { out.push(d.getTime()); d.setDate(d.getDate() + 7) } }
+  return out
+}
+
+/** Left chart: working hours burn-down (Iteration) / work done burn-up (Release), Highcharts look. */
+function WorkChart({ p }: { p: Plan }) {
   const { items } = useStore()
-  const s = planStats(plan, items)
-  const start = new Date(plan.start).getTime(), end = new Date(plan.due).getTime(), today = new Date(TODAY).getTime()
-  const days = Math.max(1, Math.round((end - start) / 86400000))
-  const W = 560, H = 190, pad = 32
-  const x = (t: number) => pad + ((t - start) / (end - start)) * (W - pad * 2)
-  const isIter = plan.template === 'iteration'
-  const total = isIter ? Math.max(s.est, 1) : Math.max(s.total, 1)
-  const y = (v: number) => H - pad - (v / total) * (H - pad * 2)
-  const actualEnd = Math.min(today, end)
+  const s = planStats(p, items)
+  const rel = p.template === 'release'
+  const W = 430, H = 290, L = 46, R = 10, T = 20, B = 80
+  const a = new Date(p.start).getTime(), b = new Date(p.due).getTime(), now = Math.min(new Date(TODAY).getTime(), b)
+  const long = b - a > 60 * dayMs
+  const x = (t: number) => L + ((t - a) / Math.max(1, b - a)) * (W - L - R)
+  const max = Math.max(s.est, 1)
+  const y = (v: number) => s.est ? T + (1 - v / max) * (H - T - B) : T + (H - T - B) / 2
+  const ticks = axisTicks(a, b, long)
   const pts: [number, number][] = []
-  const n = Math.max(2, Math.round((actualEnd - start) / 86400000))
-  for (let i = 0; i <= n; i++) {
-    const t = start + (i / n) * (actualEnd - start)
-    const frac = i / n
-    const v = isIter ? total - (total - s.rem) * Math.pow(frac, 1.15) + (i % 3 === 1 ? 2 : 0) : s.done * Math.pow(frac, 0.9)
-    pts.push([x(t), y(Math.max(0, v))])
-  }
-  return <svg className="pd-burn" viewBox={`0 0 ${W} ${H}`} width="100%">
-    {[0, 0.25, 0.5, 0.75, 1].map(f => <g key={f}><line x1={pad} x2={W - pad} y1={y(total * f)} y2={y(total * f)} stroke="#eee" /><text x={4} y={y(total * f) + 4} className="pd-axis">{Math.round(total * f)}</text></g>)}
-    <line x1={x(start)} y1={y(isIter ? total : 0)} x2={x(end)} y2={y(isIter ? 0 : total)} stroke="#A0A4AE" strokeDasharray="5 4" />
-    <polyline points={pts.map(p => p.join(',')).join(' ')} fill="none" stroke="#007993" strokeWidth="2.4" />
-    {today >= start && today <= end && <line x1={x(today)} x2={x(today)} y1={pad / 2} y2={H - pad} stroke="#C75300" strokeDasharray="3 3" />}
-    <text x={pad} y={H - 8} className="pd-axis">{fmtDate(plan.start)}</text><text x={W - pad} y={H - 8} textAnchor="end" className="pd-axis">{fmtDate(plan.due)} ({days} days)</text>
-    <text x={W - pad} y={16} textAnchor="end" className="pd-axis"><tspan fill="#007993">━ actual</tspan>  <tspan fill="#A0A4AE">┅ ideal</tspan>  <tspan fill="#C75300">┆ today</tspan></text>
+  const n = Math.max(1, Math.round((now - a) / dayMs))
+  for (let i = 0; i <= n && now >= a; i++) { const t = a + (i / n) * (now - a); const f = i / n; const v = rel ? (s.est - s.rem) * Math.pow(f, 1.1) : s.est - (s.est - s.rem) * Math.pow(f, 1.2); pts.push([x(t), y(Math.max(0, v))]) }
+  const legend = rel ? [['Ideal Work Done', '#2F9BD7'], ['Work Done', '#4FC1B1'], ['Relative Progress', '#A6D785'], ['Total Work', '#9AA0A6']] : [['Ideal Work To Do', '#2F9BD7'], ['Work To Do', '#4FC1B1'], ['Relative Progress', '#A6D785']]
+  return <svg className="pd-pl-svg" viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label="Working hours chart">
+    <text x={14} y={T + (H - T - B) / 2} transform={`rotate(-90 14 ${T + (H - T - B) / 2})`} className="ax" textAnchor="middle">Working hours</text>
+    {(s.est ? [0, 0.25, 0.5, 0.75, 1] : [0.5]).map(f => <g key={f}><text x={L - 8} y={(s.est ? y(max * f) : y(0)) + 4} className="tk" textAnchor="end">{s.est ? Math.round(max * f) : 0}</text></g>)}
+    <line x1={L} x2={W - R} y1={H - B} y2={H - B} stroke="#ccd6eb" />
+    {ticks.map(t => <g key={t}><line x1={x(t)} x2={x(t)} y1={H - B} y2={H - B + 6} stroke="#ccd6eb" /><text x={x(t)} y={H - B + 18} className="tk" textAnchor="middle">{tickLabel(t, long)}</text></g>)}
+    <line x1={x(a)} y1={y(rel ? 0 : s.est)} x2={x(b)} y2={y(rel ? s.est : 0)} stroke="#2F9BD7" strokeWidth={2} strokeDasharray="2 3" />
+    {rel && <line x1={x(a)} y1={y(s.est)} x2={x(b)} y2={y(s.est)} stroke="#9AA0A6" strokeWidth={1.5} />}
+    {pts.length > 1 && <polyline points={pts.map(q => q.join(',')).join(' ')} fill="none" stroke="#4FC1B1" strokeWidth={2} />}
+    {pts.filter((_, i) => i % Math.max(1, Math.round(pts.length / 10)) === 0).map((q, i) => <circle key={i} cx={q[0]} cy={q[1]} r={3} fill="#4FC1B1" />)}
+    <g transform={`translate(${L - 10},${H - 26})`}>{legend.map(([l, c], i) => <g key={l} transform={`translate(${(i % 3) * 124},${Math.floor(i / 3) * 14})`}><circle cx={5} cy={-4} r={5} fill={c} /><text x={14} y={0} className="lg">{l}</text></g>)}</g>
   </svg>
+}
+
+/** Middle chart: number of planned Work Items by status over time (stacked area). */
+function ItemsChart({ p }: { p: Plan }) {
+  const { items } = useStore()
+  const s = planStats(p, items)
+  const W = 430, H = 300, L = 40, R = 10, T = 20, B = 92
+  const a = new Date(p.start).getTime(), b = new Date(p.due).getTime(), now = Math.min(new Date(TODAY).getTime(), b)
+  const long = b - a > 60 * dayMs
+  const x = (t: number) => L + ((t - a) / Math.max(1, b - a)) * (W - L - R)
+  const max = Math.max(1, Math.ceil(s.total * 1.3))
+  const y = (v: number) => T + (1 - v / max) * (H - T - B)
+  const ticks = axisTicks(a, b, long)
+  const N = 24
+  const times = Array.from({ length: N + 1 }, (_, i) => a + (i / N) * (now - a)).filter(t => t <= now)
+  const order = ITEM_STATES.map(o => o.id)
+  const counts = times.map(t => { const alive = s.ws.filter(w => new Date(w.created).getTime() <= t || t >= now - dayMs); const c: Record<string, number> = {}; alive.forEach(w => { const k = stateOf(w); c[k] = (c[k] || 0) + 1 }); return c })
+  let base = times.map(() => 0)
+  const areas = now >= a ? order.map(k => { const lo = base; const hi = base.map((v, i) => v + (counts[i][k] || 0)); base = hi; return { k, d: hi.some((v, i) => v !== lo[i]) ? 'M' + times.map((t, i) => x(t) + ',' + y(hi[i])).join(' L') + ' L' + times.slice().reverse().map((t, i) => x(t) + ',' + y(lo[lo.length - 1 - i])).join(' L') + ' Z' : '' } }) : []
+  const yt = Array.from(new Set([0, Math.round(max / 3), Math.round((2 * max) / 3), max]))
+  return <svg className="pd-pl-svg" viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label="Number of items chart">
+    <text x={12} y={T + (H - T - B) / 2} transform={`rotate(-90 12 ${T + (H - T - B) / 2})`} className="ax" textAnchor="middle"># of Items</text>
+    {yt.map(v => <text key={v} x={L - 8} y={y(v) + 4} className="tk" textAnchor="end">{v}</text>)}
+    {areas.map(ar => ar.d && <path key={ar.k} d={ar.d} fill={ITEM_STATES.find(o => o.id === ar.k)!.c} fillOpacity={0.75} stroke={ITEM_STATES.find(o => o.id === ar.k)!.c} strokeWidth={2} />)}
+    {s.total === 0 && <line x1={L} x2={W - R} y1={y(0)} y2={y(0)} stroke="#2980B9" strokeWidth={2} />}
+    <line x1={L} x2={W - R} y1={H - B} y2={H - B} stroke="#ccd6eb" />
+    {ticks.map(t => <g key={t}><line x1={x(t)} x2={x(t)} y1={H - B} y2={H - B + 6} stroke="#ccd6eb" /><text x={x(t)} y={H - B + 18} className="tk" textAnchor="middle">{tickLabel(t, long)}</text></g>)}
+    <g transform={`translate(${L - 8},${H - 48})`}>{ITEM_STATES.map((o, i) => <g key={o.id} transform={`translate(${(i % 2) * 176},${Math.floor(i / 2) * 13})`}><circle cx={5} cy={-4} r={5} fill={o.c} /><text x={14} y={0} className="lg b">{o.name}</text></g>)}</g>
+  </svg>
+}
+
+function StatPie({ ws }: { ws: WorkItem[] }) {
+  const parts = ITEM_STATES.map(o => ({ c: o.c, v: ws.filter(w => stateOf(w) === o.id).length })).filter(x => x.v)
+  const tot = parts.reduce((q, x) => q + x.v, 0)
+  const cx = 90, cy = 90, r = 80
+  if (parts.length === 1) return <svg width={180} height={180} aria-hidden="true"><circle cx={cx} cy={cy} r={r} fill={parts[0].c} /></svg>
+  let a0 = -Math.PI / 2
+  return <svg width={180} height={180} aria-hidden="true">{parts.map((x, i) => { const a1 = a0 + (x.v / tot) * 2 * Math.PI; const d = `M${cx},${cy} L${cx + r * Math.cos(a0)},${cy + r * Math.sin(a0)} A${r},${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${cx + r * Math.cos(a1)},${cy + r * Math.sin(a1)} Z`; a0 = a1; return <path key={i} d={d} fill={x.c} stroke="#fff" /> })}</svg>
+}
+
+function PlanPropsDialog({ p, onClose }: { p: Plan; onClose: () => void }) {
+  const st = useStore()
+  const [d, setD] = useState({ name: p.name, start: p.start.slice(0, 10), due: p.due.slice(0, 10), description: p.description })
+  return <Dialog title={'Properties: ' + p.name} onClose={onClose} width={520} footer={<><Btn kind="primary" disabled={!st.canEdit} onClick={() => { st.act(x => { Object.assign(x.plans[p.id], d) }, 'Plan saved'); onClose() }}>Save</Btn><Btn onClick={onClose}>Cancel</Btn></>}>
+    <Field label="Name"><input value={d.name} onChange={e => setD({ ...d, name: e.target.value })} /></Field>
+    <Field label="Template"><span>{p.template === 'release' ? 'Release' : 'Iteration'}</span></Field>
+    <Field label="Start Date"><input type="date" value={d.start} onChange={e => setD({ ...d, start: e.target.value })} /></Field>
+    <Field label="Due Date"><input type="date" value={d.due} onChange={e => setD({ ...d, due: e.target.value })} /></Field>
+    <Field label="Capacity"><span>{p.capacity ? p.capacity + ' h' : '—'}</span></Field>
+    <Field label="Description" wide><textarea rows={3} value={d.description} onChange={e => setD({ ...d, description: e.target.value })} /></Field>
+  </Dialog>
+}
+
+function CapacityDialog({ p, onClose }: { p: Plan; onClose: () => void }) {
+  const st = useStore()
+  const [v, setV] = useState(String(p.capacity || 80))
+  return <Dialog title="Set Capacity" onClose={onClose} width={380} footer={<><Btn kind="primary" disabled={!st.canEdit || !(Number(v) > 0)} onClick={() => { st.act(x => { x.plans[p.id].capacity = Number(v) }, 'Capacity of ' + p.name + ': ' + v + ' h'); onClose() }}>Save</Btn><Btn onClick={onClose}>Cancel</Btn></>}>
+    <Field label="Capacity (hours)"><input type="number" min={1} value={v} onChange={e => setV(e.target.value)} /></Field>
+  </Dialog>
+}
+
+function PrioritizeDialog({ p, onClose }: { p: Plan; onClose: () => void }) {
+  const st = useStore()
+  const [order, setOrder] = useState(p.items.filter(i => st.items[i]))
+  const mv = (i: number, d: number) => setOrder(o => { const n = o.slice(); const j = i + d; if (j < 0 || j >= n.length) return o; [n[i], n[j]] = [n[j], n[i]]; return n })
+  return <Dialog title="Prioritize Planned Items" onClose={onClose} width={620} footer={<><Btn kind="primary" disabled={!st.canEdit} onClick={() => { st.act(x => { const rest = x.plans[p.id].items.filter(i => !order.includes(i)); x.plans[p.id].items = [...order, ...rest] }, 'Priorities saved'); onClose() }}>Save</Btn><Btn onClick={onClose}>Cancel</Btn></>}>
+    <div className="pd-pl-prio">{order.map((i, k) => { const w = st.items[i]; return <div key={i}><b>{k + 1}</b><img src={typeIcon(w.type)} alt="" /><span>{w.id} - {w.title}</span><button type="button" onClick={() => mv(k, -1)} aria-label="Move up">▲</button><button type="button" onClick={() => mv(k, 1)} aria-label="Move down">▼</button></div> })}</div>
+  </Dialog>
 }
 
 export function Board({ plan, onOpen }: { plan: Plan; onOpen: (id: string) => void }) {

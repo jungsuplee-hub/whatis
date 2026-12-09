@@ -117,7 +117,8 @@ export function Shell() {
 
   const toggle = (id: string) => setExpanded(e => ({ ...e, [id]: !e[id] }))
   const fq = navQ.trim().toLowerCase()
-  const T = route.view === 'repohome' ? { topics: [{ id: 'repohome', label: 'Home', icon: NAV.home, route: { view: 'repohome' } as Route }], lower: [{ id: 'r-docs', label: 'Documents & Pages', icon: NAV.documents, route: { view: 'documents' } as Route }, { id: 'r-wi', label: 'Work Items', icon: NAV.workitems, route: { view: 'workitems' } as Route }], extras: [] as NavNode[] } : tree
+  const colNow = st.inCollection ? db.collections[st.inCollection] : undefined
+  const T = colNow ? { topics: [] as NavNode[], lower: [{ id: 'c-docs', label: 'Documents & Pages', icon: NAV.documents, route: { view: 'collection', id: colNow.id } as Route }, { id: 'c-runs', label: 'Test Runs', icon: NAV.testruns, route: { view: 'testruns' } as Route }], extras: [] as NavNode[] } : route.view === 'repohome' ? { topics: [{ id: 'repohome', label: 'Home', icon: NAV.home, route: { view: 'repohome' } as Route }], lower: [{ id: 'r-docs', label: 'Documents & Pages', icon: NAV.documents, route: { view: 'documents' } as Route }, { id: 'r-wi', label: 'Work Items', icon: NAV.workitems, route: { view: 'workitems' } as Route }], extras: [] as NavNode[] } : tree
   const filt = (ns: NavNode[]): NavNode[] => !fq ? ns : ns.flatMap(n => {
     const hit = n.label.toLowerCase().includes(fq)
     const kids = n.children ? filt(n.children) : []
@@ -174,16 +175,17 @@ export function Shell() {
               {db.settings.copilot && <button type="button" className={'pd-nav-ai' + (copilotOpen ? ' sel' : '')} title="Polarion Copilot" onClick={() => st.setCopilotOpen(!copilotOpen)}><img src={PORTAL.copilot} alt="Polarion Copilot" /></button>}
               <button type="button" className="pd-nav-hide" title="Hide Navigation" aria-label="Hide Navigation" onClick={() => setNavOpen(false)}><img src={PORTAL.minimize} alt="" /></button>
             </div>
+            {colNow && <div className="pd-nav-col"><img src={img('ria/images/details/collection.png')} alt="" /><span>{colNow.name}</span><button type="button" title="Exit Collection" aria-label="Exit Collection" onClick={() => { st.setInCollection(null); nav({ view: 'collections' }) }}>✕</button></div>}
             <NavSearch q={navQ} setQ={setNavQ} onOpen={() => setSearchOpen(true)} />
             {!navQ && <button type="button" className="pd-nav-user" onClick={() => { setSelId('mypolarion'); nav({ view: 'mypolarion' }) }}>
               <span className="pd-nav-avatar"><img src={PORTAL.avatar} alt="" /></span>
               <span className="pd-nav-uname"><small>{me.name}</small><b>My Polarion</b></span>
             </button>}
             <div className="pd-nav-scroll">
-              <ul className="pd-nav-tree">{filt(T.topics).map(n => renderNode(n, 0))}</ul>
-              <div className="pd-nav-sep" />
+              {T.topics.length > 0 && <><ul className="pd-nav-tree">{filt(T.topics).map(n => renderNode(n, 0))}</ul>
+              <div className="pd-nav-sep" /></>}
               <ul className="pd-nav-tree">{filt(T.lower).map(n => renderNode(n, 0))}{(more || fq) && filt(T.extras).map(n => renderNode(n, 0))}</ul>
-              {!fq && <button type="button" className="pd-nav-more" onClick={() => setMore(!more)}><img src={more ? PORTAL.collapseMore : PORTAL.expandMore} alt="" />{more ? 'Collapse' : 'Expand'}</button>}
+              {!fq && !colNow && <button type="button" className="pd-nav-more" onClick={() => setMore(!more)}><img src={more ? PORTAL.collapseMore : PORTAL.expandMore} alt="" />{more ? 'Collapse' : 'Expand'}</button>}
             </div>
           </>}
         </nav> : <nav className="pd-nav pd-nav-mini" aria-label="Navigation"><button type="button" className="pd-nav-show" title="Show Navigation" aria-label="Show Navigation" onClick={() => setNavOpen(true)} /></nav>}
@@ -310,7 +312,7 @@ function Content() {
     case 'plans': return <PlansView />
     case 'plan': return <PlanView id={route.id || ''} />
     case 'testruns': return <TestRunsView />
-    case 'testrun': return <TestRunView id={route.id || ''} />
+    case 'testrun': return <TestRunView id={route.id || ''} sub={route.sub} />
     case 'collections': return <CollectionsView />
     case 'collection': return <CollectionView id={route.id || ''} />
     case 'baselines': return <BaselinesView />
