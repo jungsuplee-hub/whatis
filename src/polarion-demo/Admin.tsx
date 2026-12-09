@@ -5,46 +5,79 @@ import {
   VERIFICATION, actionsFor, runQuery, statusOpt, typeDef, workflowFor, type WfAction,
 } from './model'
 import * as ops from './ops'
-import { Avatar, Btn, Dot, Field, I, Progress, Toggle, TypeIcon } from './ui'
+import { Avatar, Btn, Dot, Field, I, PSep, PTool, Progress, Toggle, TypeIcon } from './ui'
+import { ACT, PORTAL, img } from './assets'
 
-interface ANode { id: string; label: string; icon?: string; children?: ANode[] }
+interface ANode { id: string; label: string; icon?: string; small?: string; children?: ANode[] }
+// Tree, labels and icons measured on the real Polarion 2612 project administration navigator.
+const TI = (f: string) => img('ria/images/topicIcons/' + f)
+const TS = (f: string) => img('ria/images/topicIconsSmall/' + f)
+const g = (id: string, label: string, icon: string, small: string, kids: [string, string][]): ANode => ({ id, label, icon, small, children: kids.map(([cid, cl]) => ({ id: cid, label: cl })) })
 const TREE: ANode[] = [
-  { id: 'overview', label: 'Project', icon: 'home' },
-  { id: 'users-group', label: 'User Management', icon: 'users', children: [{ id: 'users', label: 'Users' }, { id: 'roles', label: 'Roles' }, { id: 'permissions', label: 'Permissions Management' }] },
-  { id: 'wi-group', label: 'Work Items', icon: 'items', children: [{ id: 'types', label: 'Types' }, { id: 'enumerations', label: 'Enumerations' }, { id: 'custom-fields', label: 'Custom Fields' }, { id: 'calculated-fields', label: 'Calculated Fields' }, { id: 'workflow', label: 'Workflow' }, { id: 'link-roles', label: 'Link Roles' }, { id: 'form-configuration', label: 'Form Configuration' }] },
-  { id: 'doc-group', label: 'Documents & Pages', icon: 'doc', children: [{ id: 'document-types', label: 'Document Types & Workflow' }, { id: 'round-trip', label: 'Word / Excel Round-trip' }] },
-  { id: 'test-group', label: 'Testing', icon: 'test', children: [{ id: 'test-runs-admin', label: 'Test Run Templates & Types' }] },
-  { id: 'notifications', label: 'Notifications', icon: 'bell' },
-  { id: 'ai-group', label: 'AI & APIs', icon: 'ai', children: [{ id: 'copilot', label: 'Polarion Copilot' }, { id: 'mcp', label: 'MCP Server & REST API' }] },
-  { id: 'integrations', label: 'Integrations', icon: 'plug' },
-  { id: 'scripting', label: 'Scripting', icon: 'zap' },
-  { id: 'sys-group', label: 'Server', icon: 'cpu', children: [{ id: 'licenses', label: 'License Management' }, { id: 'properties', label: 'Configuration Properties' }, { id: 'templates', label: 'Project Templates' }] },
+  { id: 'overview', label: 'Project', icon: TI('project.svg') },
+  g('users-group', 'User Management', TI('users.svg'), TS('users.svg'), [['users', 'Users'], ['roles', 'Roles'], ['access', 'Access Management'], ['permissions', 'Permissions Management']]),
+  g('wi-group', 'Work Items', TI('workItems.svg'), TS('workItems.svg'), [['auto-assignment', 'Auto-assignment'], ['calculated-fields', 'Calculated Fields'], ['categories', 'Categories'], ['custom-fields', 'Custom Fields'], ['enumerations', 'Enumerations'], ['wi-export', 'Export Templates'], ['field-filtering', 'Field Filtering'], ['form-configuration', 'Form Configuration'], ['form-menus', 'Form Menus'], ['link-roles', 'Linking'], ['wi-planning', 'Planning'], ['queries', 'Queries'], ['read-only', 'Read-only Fields'], ['round-trip', 'Round-trip Template'], ['table-config', 'Table Configuration'], ['time-points', 'Time Points'], ['types', 'Types'], ['voting', 'Voting'], ['work-records', 'Work Records'], ['workflow', 'Workflow']]),
+  g('doc-group', 'Documents & Pages', TI('documentsAndWiki.svg'), TS('documentsAndWiki.svg'), [['pdf-export', 'Configure PDF Export Template'], ['doc-custom-fields', 'Document Custom Fields'], ['document-types', 'Document Types'], ['doc-workflow', 'Document Workflow'], ['doc-sidebar', 'Document Properties Sidebar'], ['wi-sidebar', 'Work Item Properties Sidebar'], ['manual-merge', 'Manual Merge Actions'], ['auto-merge', 'Automatic Merge Actions'], ['velocity-widgets', 'Velocity Widgets']]),
+  g('col-group', 'Collections', TI('collectionsTopic.svg'), TS('collectionsTopic.png'), [['col-custom-fields', 'Collection Custom Fields']]),
+  g('test-group', 'Testing', TI('testruns.svg'), TS('tests.svg'), [['test-runs-admin', 'Configuration'], ['test-exec-form', 'Test Execution Form'], ['test-export', 'Test Export Templates'], ['test-results', 'Test Results'], ['tr-custom-fields', 'Test Run Custom Fields'], ['trec-custom-fields', 'Test Record Custom Fields'], ['test-run-types', 'Test Run Types'], ['test-run-workflow', 'Test Run Workflow'], ['test-steps', 'Test Steps'], ['test-params', 'Test Parameters Library']]),
+  g('plans-group', 'Plans', TI('plans.svg'), TS('plans.svg'), [['plan-custom-fields', 'Plan Custom Fields'], ['plan-statuses', 'Plan Statuses'], ['plan-templates', 'Plan Templates']]),
+  { id: 'variants-admin', label: 'Variants', icon: TI('variants.svg') },
+  g('portal-group', 'Portal', TI('portal.svg'), TS('portal.svg'), [['shortcuts', 'Shortcuts'], ['fav-shortcuts', 'Default Favorite Shortcuts'], ['views', 'Views'], ['topics', 'Topics'], ['languages', 'Languages']]),
+  g('reports-group', 'Reports', TI('reports.svg'), TS('reports.svg'), [['report-descriptors', 'Report Descriptors'], ['wi-metrics', 'Work Item Metrics'], ['wi-quality', 'Work Item Quality Report'], ['process-quality', 'Process Quality Report'], ['source-reports', 'Source Code Reports']]),
+  g('build-group', 'Building', TI('builds.svg'), TS('builds.svg'), [['artifacts', 'Artifacts'], ['descriptors', 'Descriptors'], ['wi-reports', 'Work Item Reports'], ['cicd', 'CI/CD Integration']]),
+  g('notif-group', 'Notifications', TI('notification.svg'), TS('notification.svg'), [['notifications', 'Events and Targets'], ['notif-layouts', 'Layouts']]),
+  { id: 'maintenance', label: 'Maintenance', icon: TI('indexAndCache.svg') },
+  g('script-group', 'Scripting', TI('integrations.svg'), TS('integrations.svg'), [['scripting', 'Scripts'], ['save-hooks', 'Save Hooks'], ['script-monitor', 'Script Monitor']]),
+  g('repo-group', 'Repositories', TI('repository.svg'), TS('repository.svg'), [['repo-config', 'Configuration'], ['resource-trace', 'Resource Traceability']]),
+  g('conn-group', 'Connectors', img('icons/default/topicIcons/Arrows_02-redo.svg'), img('icons/default/topicIconsSmall/Arrows_02-redo.svg'), [['integrations', 'Settings'], ['doors-import', 'Doors Import']]),
+  g('ld-group', 'Linked Data', img('icons/default/topicIcons/globe.svg'), img('icons/default/topicIconsSmall/globe.svg'), [['ld-assoc', 'Linked Data Associations'], ['ld-mapping', 'Linked Data Mapping'], ['ld-appearance', 'Linked Data Appearance']]),
+  { id: 'properties', label: 'Configuration Properties', icon: TI('configurationProperties.svg') },
+]
+// Repository-level (Global Administration) tree: server-wide settings incl. the AI features of 2612.
+const GLOBAL_TREE: ANode[] = [
+  { id: 'licenses', label: 'License', icon: TI('license.svg') },
+  { id: 'templates', label: 'Project Templates', icon: TI('projectTemplate.svg') },
+  g('ai-group', 'AI Services', PORTAL.copilot, PORTAL.copilot, [['copilot', 'Polarion Copilot'], ['mcp', 'MCP Server & REST API']]),
+  { id: 'properties', label: 'Configuration Properties', icon: TI('configurationProperties.svg') },
 ]
 
-export const ADMIN_LABELS: Record<string, string> = Object.fromEntries(TREE.flatMap(n => [[n.id, n.label], ...(n.children || []).map(c => [c.id, c.label])]))
-ADMIN_LABELS.overview = 'Project Properties'
+const allNodes = [...TREE, ...GLOBAL_TREE]
+export const ADMIN_LABELS: Record<string, string> = Object.fromEntries(allNodes.flatMap(n => [[n.id, n.label], ...(n.children || []).map(c => [c.id, c.label])]))
+const GLOBAL_IDS = new Set(GLOBAL_TREE.flatMap(n => [n.id, ...(n.children || []).map(c => c.id)]).filter(x => x !== 'properties'))
 
 export function AdminView({ navOpen, setNavOpen }: { navOpen: boolean; setNavOpen: (b: boolean) => void }) {
   const st = useStore()
   const sel = st.route.id || 'overview'
-  const [open, setOpen] = useState<Record<string, boolean>>({ 'wi-group': true, 'ai-group': true, 'users-group': false })
-  const row = (n: ANode, depth: number): ReactNode => <li key={n.id}>
-    <div className={'pd-nav-row' + (sel === n.id ? ' sel' : '')} style={{ paddingLeft: 10 + depth * 16 }}>
-      {n.children ? <button type="button" className="pd-nav-tw" onClick={() => setOpen(o => ({ ...o, [n.id]: !o[n.id] }))}><I n={open[n.id] ? 'down' : 'right'} s={12} /></button> : <span className="pd-nav-tw" />}
-      <button type="button" className="pd-nav-btn" onClick={() => n.children ? (setOpen(o => ({ ...o, [n.id]: true })), st.nav({ view: 'admin', id: n.children[0].id })) : st.nav({ view: 'admin', id: n.id })}>{n.icon && <I n={n.icon} s={16} />}<span className="pd-nav-label">{n.label}</span></button>
-    </div>
-    {n.children && open[n.id] && <ul>{n.children.map(c => row(c, depth + 1))}</ul>}
-  </li>
+  const [scope, setScope] = useState<'project' | 'global'>(GLOBAL_IDS.has(sel) ? 'global' : 'project')
+  const [open, setOpen] = useState<Record<string, boolean>>(() => { const o: Record<string, boolean> = {}; for (const n of allNodes) if (n.children?.some(c => c.id === sel)) o[n.id] = true; return o })
+  const [filter, setFilter] = useState('')
+  const f = filter.trim().toLowerCase()
+  const tree = (scope === 'global' ? GLOBAL_TREE : TREE).map(n => !f ? n : n.label.toLowerCase().includes(f) ? n : n.children ? { ...n, children: n.children.filter(c => c.label.toLowerCase().includes(f)) } : null).filter((n): n is ANode => !!n && (!f || n.label.toLowerCase().includes(f) || !!n.children?.length))
+  const go = (id: string) => st.nav({ view: 'admin', id })
   return <>
-    <nav className="pd-nav pd-nav-admin" aria-label="Administration">
+    <nav className={'pd-nav pd-nav-admin pd-an' + (navOpen ? '' : ' pd-an-mini')} aria-label="Administration" onDoubleClick={e => { if (e.target === e.currentTarget) setNavOpen(!navOpen) }}>
       <div className="pd-nav-scroll">
-        <div className="pd-admin-title"><I n="admin" s={16} />Administration<span>{st.project.name}</span></div>
-        <ul className="pd-nav-tree">{TREE.map(n => row(n, 0))}</ul>
+        <button type="button" className="pd-an-top" onClick={() => scope === 'global' ? (setScope('project'), go('overview')) : st.nav({ view: 'home' })}><img src={TI('backArrow.svg')} alt="" /><span>{scope === 'global' ? 'Return to Project Administration' : 'Return to Project'}</span></button>
+        {scope === 'project' && <button type="button" className="pd-an-top" onClick={() => { setScope('global'); go('licenses') }}><img src={TI('administrationGlobal.svg')} alt="" /><span>Global Administration</span></button>}
+        <button type="button" className="pd-an-top" onClick={() => st.toast('Polarion Help: docs.sw.siemens.com › Polarion › Administrator’s Guide', 'info')}><img src={TI('help.svg')} alt="" /><span>Help</span></button>
+        <div className="pd-an-sep" />
+        <div className="pd-an-filter"><input value={filter} onChange={e => setFilter(e.target.value)} aria-label="Filter administration topics" /></div>
+        <ul className="pd-an-tree">{tree.map(n => {
+          const isOpen = !!f || !!open[n.id]
+          return <li key={n.id}>
+            <div className={'pd-an-row' + (sel === n.id ? ' sel' : '')}>
+              {n.children ? <button type="button" className="pd-an-exp" aria-label={isOpen ? 'Collapse' : 'Expand'} onClick={() => setOpen(o => ({ ...o, [n.id]: !o[n.id] }))}><img src={img('ria/images/tree/' + (isOpen ? 'T-_lite.svg' : 'T+_lite.svg'))} alt="" /></button> : <span className="pd-an-exp" />}
+              <button type="button" className="pd-an-btn" onClick={() => n.children ? (setOpen(o => ({ ...o, [n.id]: true })), go(n.children[0].id)) : go(n.id)}><img src={n.icon} alt="" /><span>{n.label}</span></button>
+            </div>
+            {n.children && isOpen && <ul>{n.children.map((c, i) => <li key={c.id}><div className={'pd-an-row sub' + (sel === c.id ? ' sel' : '')}>
+              <img className="pd-an-line" src={img('ria/images/tree/' + (i === n.children!.length - 1 ? 'L.gif' : 'T.gif'))} alt="" />
+              <button type="button" className="pd-an-btn" onClick={() => go(c.id)}><img src={n.small} alt="" /><span>{c.label}</span></button>
+            </div></li>)}</ul>}
+          </li>
+        })}</ul>
       </div>
-      <div className="pd-nav-foot"><div className="pd-nav-sep" /><div className="pd-nav-row"><span className="pd-nav-tw" /><button type="button" className="pd-nav-btn" onClick={() => st.nav({ view: 'home' })}><I n="left" s={16} /><span className="pd-nav-label">Back to Project</span></button></div>
-        <button type="button" className="pd-nav-collapse" onClick={() => setNavOpen(!navOpen)}><I n={navOpen ? 'collapse' : 'expand'} s={14} /><span>{navOpen ? 'COLLAPSE' : ''}</span></button></div>
     </nav>
-    <main className="pd-main pd-admin-main"><div className="pd-page pd-admin">
+    <main className="pd-main pd-admin-main"><div className={'pd-page pd-admin' + (sel === 'overview' ? ' pd-admin-form' : '')}>
       {!st.me.admin && <div className="pd-warnbar"><I n="lock" />{st.me.name} has no administration permissions – changes are disabled.</div>}
       <AdminPage id={sel} />
     </div></main>
@@ -56,6 +89,7 @@ function H({ children, sub }: { children: ReactNode; sub?: ReactNode }) { return
 function AdminPage({ id }: { id: string }) {
   switch (id) {
     case 'overview': return <ProjectAdmin />
+    case 'access': return <PermissionsAdmin />
     case 'users': return <UsersAdmin />
     case 'roles': return <RolesAdmin />
     case 'permissions': return <PermissionsAdmin />
@@ -66,9 +100,9 @@ function AdminPage({ id }: { id: string }) {
     case 'workflow': return <WorkflowAdmin />
     case 'link-roles': return <LinkRolesAdmin />
     case 'form-configuration': return <FormConfigAdmin />
-    case 'document-types': return <DocTypesAdmin />
+    case 'document-types': case 'doc-workflow': return <DocTypesAdmin />
     case 'round-trip': return <RoundTripAdmin />
-    case 'test-runs-admin': return <TestAdmin />
+    case 'test-runs-admin': case 'test-run-types': return <TestAdmin />
     case 'notifications': return <NotificationsAdmin />
     case 'copilot': return <CopilotAdmin />
     case 'mcp': return <McpAdmin />
@@ -77,20 +111,58 @@ function AdminPage({ id }: { id: string }) {
     case 'licenses': return <LicensesAdmin />
     case 'properties': return <PropertiesAdmin />
     case 'templates': return <TemplatesAdmin />
-    default: return <ProjectAdmin />
+    default: return <GenericAdmin id={id} />
   }
+}
+function GenericAdmin({ id }: { id: string }) {
+  return <><H sub="Project-level configuration stored in the project's .polarion folder of the repository.">{ADMIN_LABELS[id] || 'Administration'}</H>
+    <div className="pd-admin-generic"><p>This configuration page exists in Polarion 2612 administration. In this demonstration its settings are shown read-only; the topics with live demo content are <b>Project</b>, <b>Users</b>, <b>Roles</b>, <b>Permissions Management</b>, <b>Types</b>, <b>Enumerations</b>, <b>Custom Fields</b>, <b>Calculated Fields</b>, <b>Workflow</b>, <b>Linking</b>, <b>Form Configuration</b>, <b>Document Types</b>, <b>Testing › Configuration</b>, <b>Notifications</b>, <b>Scripting</b>, <b>Connectors › Settings</b> and, under Global Administration, <b>License</b>, <b>Project Templates</b> and <b>AI Services</b>.</p></div></>
 }
 
 function ProjectAdmin() {
-  const { project, db, user } = useStore()
-  return <><H sub="General project properties and tracker settings.">Project: {project.name}</H>
-    <table className="pd-kv pd-admin-kv"><tbody>
-      <tr><th>Project ID</th><td><code className="pd-code">{project.id}</code></td></tr><tr><th>Name</th><td>{project.name}</td></tr><tr><th>Location</th><td>/{project.group.join('/')}/{project.id}</td></tr>
-      <tr><th>Tracker prefix</th><td><code className="pd-code">{project.prefix}</code> (next ID {project.prefix}-{(db.counters[project.prefix] || 900) + 1})</td></tr>
-      <tr><th>Project lead</th><td>{user(project.lead).name}</td></tr><tr><th>Created from template</th><td>{project.template}</td></tr><tr><th>Description</th><td>{project.description}</td></tr>
-      <tr><th>Start / Finish</th><td>Aug 1, 2026 – Sep 30, 2027</td></tr><tr><th>Time zone / working calendar</th><td>Europe/Berlin · 8 h/day · Mon–Fri</td></tr><tr><th>Repository revision</th><td>{db.rev}</td></tr>
-    </tbody></table></>
+  const st = useStore()
+  const { project, db, user, act } = st
+  const [edit, setEdit] = useState(false)
+  const [d, setD] = useState({ name: project.name, lead: project.lead, description: project.description })
+  const canEdit = !!st.me.admin
+  const save = () => { act(x => { const pr = x.projects.find(q => q.id === project.id); if (pr) { pr.name = d.name; pr.lead = d.lead; pr.description = d.description } }, 'Project saved'); setEdit(false) }
+  const cancel = () => { setD({ name: project.name, lead: project.lead, description: project.description }); setEdit(false) }
+  const R = (label: ReactNode, v: ReactNode, req = false) => <div className="pd-pf-row"><label>{req && <i>*</i>}{label}:</label><div className="pd-pf-v">{v}</div></div>
+  return <>
+    <div className="pd-tbar pd-pf-tbar">
+      <PTool icon={ACT('edit.gif')} label="Edit" title="Edit (ALT + E)" disabled={edit || !canEdit} onClick={() => setEdit(true)} />
+      <PTool icon={ACT('save.gif')} label="Save" title="Save (CTRL + S)" disabled={!edit} onClick={save} />
+      <PTool icon={ACT('cancel.gif')} label="Cancel" title="Cancel" disabled={!edit} onClick={cancel} />
+      <PTool icon={ACT('delete.gif')} label="Delete" disabled={!canEdit} onClick={() => st.toast('Deleting a project is disabled in this demo', 'warn')} />
+      <PTool icon={ACT('unmark.gif')} label="Unmark" disabled={!canEdit} onClick={() => st.toast('Unmark removes the project marker from its repository folder – disabled in this demo', 'info')} />
+      <PTool icon={ACT('move.gif')} label="Move" disabled={!canEdit} onClick={() => st.toast('Moving a project to another group is disabled in this demo', 'info')} />
+      <span className="pd-flex" />
+      <PTool icon={img('ria/images/control/history.png')} title="History" onClick={() => st.toast('Project configuration history: revision ' + db.rev, 'info')} />
+      <PSep />
+      <PTool icon={img('ria/images/control/prev_wi.gif')} title="Previous Item" disabled />
+      <PTool icon={img('ria/images/control/next_wi.gif')} title="Next Item" disabled />
+      <PSep />
+      <PTool icon={ACT('refreshBtn.png')} title="Refresh" onClick={() => st.toast('Refreshed', 'info')} />
+    </div>
+    <div className="pd-pf">
+      {R('Name', edit ? <input value={d.name} onChange={e => setD({ ...d, name: e.target.value })} /> : <b>{project.name}</b>, true)}
+      {R('ID', <b>{project.id}</b>, true)}
+      {R('Lead', edit ? <select value={d.lead} onChange={e => setD({ ...d, lead: e.target.value })}>{db.users.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}</select> : <b>{user(project.lead).name}</b>)}
+      {R('Active', <input type="checkbox" className="pd-pf-chk" checked readOnly tabIndex={edit ? 0 : -1} onChange={() => st.toast('Deactivating the project is disabled in this demo', 'info')} />)}
+      {R('Start', <b>2026-05-04</b>)}
+      {R('Finish', <b>2027-09-30</b>)}
+      {R('Tracker Prefix', <b>{project.prefix}</b>)}
+      {R('Location', <span className="pd-pf-link">/{project.group.join('/')}/{project.id}</span>)}
+      {R('Lock Work Records Date', <span />)}
+      {R('Icon', <span className="pd-pf-pick"><span className="pd-pf-icon"><img src={img('icons/default/topicIcons/App_981-v-model.svg')} alt="" /></span><button type="button" disabled={!edit}>Select</button><button type="button" className="pd-pf-def" disabled={!edit}>Default</button></span>)}
+      {R('Color', <span className="pd-pf-pick"><span className="pd-pf-color" style={{ background: project.color }} /><button type="button" disabled={!edit}>Select</button><button type="button" className="pd-pf-def" disabled={!edit}>Default</button></span>)}
+    </div>
+    <div className="pd-pf-sec"><b>Description</b><button type="button" title="Edit" disabled={!canEdit} onClick={() => setEdit(true)}><img src={ACT('edit.gif')} alt="" /></button></div>
+    <div className="pd-pf-desc">{edit ? <textarea rows={4} value={d.description} onChange={e => setD({ ...d, description: e.target.value })} /> : <b>{project.description}</b>}</div>
+    <div className="pd-pf-meta">Created from template <b>{project.template}</b> · repository revision {db.rev}</div>
+  </>
 }
+
 function UsersAdmin() {
   const { db } = useStore()
   return <><H sub="Users with access to this project and their licenses.">Users</H>
