@@ -120,9 +120,9 @@ export function Dialog({ title, children, onClose, footer, width = 560, icon }: 
   </div>
 }
 
-export function SidePanel({ title, icon, children, actions, onClose, className }: { title: ReactNode; icon?: string; children: ReactNode; actions?: ReactNode; onClose?: () => void; className?: string }) {
+export function SidePanel({ title, icon, iconImg, children, actions, onClose, className }: { title: ReactNode; icon?: string; iconImg?: string; children: ReactNode; actions?: ReactNode; onClose?: () => void; className?: string }) {
   return <aside className={'pd-sidepanel ' + (className || '')}>
-    <div className="pd-sidepanel-head">{icon && <I n={icon} s={18} />}<div className="pd-sidepanel-title">{title}</div><div className="pd-sidepanel-actions">{actions}{onClose && <button type="button" className="pd-sp-btn" onClick={onClose} aria-label="Close panel"><I n="close" /></button>}</div></div>
+    <div className="pd-sidepanel-head">{iconImg ? <img className="pd-sp-big" src={iconImg} alt="" /> : icon && <I n={icon} s={18} />}<div className="pd-sidepanel-title">{title}</div><div className="pd-sidepanel-actions">{actions}{onClose && <button type="button" className="pd-sp-btn" onClick={onClose} aria-label="Close panel"><I n="close" /></button>}</div></div>
     <div className="pd-sidepanel-body">{children}</div>
   </aside>
 }

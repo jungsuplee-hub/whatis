@@ -264,7 +264,7 @@ export function DocView({ id }: { id: string }) {
           {editable && <div className="pd-doc-end"><Menu items={insertMenu} width={260} trigger={(_o, t) => <button type="button" className="pd-doc-add" onClick={t}><I n="plus" s={13} />Add content at the end</button>} /></div>}
         </div>}
       </div>
-      {side && <SidePanel className="pd-doc-side" title={<select className="pd-sp-select" value={panel} onChange={e => setPanel(e.target.value as Panel)} aria-label="Sidebar panel"><option value="wi">Work Item Properties</option><option value="comments">Comments ({openComments})</option><option value="props">Document Properties</option><option value="sign">Approvals &amp; Signatures</option><option value="history">History &amp; Baselines</option><option value="variants">Variants</option></select>} onClose={() => setSide(false)}>
+      {side && <SidePanel className="pd-doc-side" iconImg={img(panel === 'wi' ? 'ria/images/sidebars/workitemsIcon.png' : panel === 'comments' ? 'ria/images/sidebars/comments.png' : panel === 'sign' ? 'ria/images/sidebars/signatures/signatures.png' : panel === 'history' ? 'ria/images/control/history.png' : 'ria/images/sidebars/documents.png')} actions={<><img className="pd-sp-ic" src={img('ria/images/control/pinned.png')} alt="" title="Pinned" /><img className="pd-sp-ic" src={img('ria/images/control/options.png')} alt="" title="Options" /><img className="pd-sp-ic x" src={img('ria/images/details/close.png')} alt="" title="Close" onClick={() => setSide(false)} /></>} title={<select className="pd-sp-select" value={panel} onChange={e => setPanel(e.target.value as Panel)} aria-label="Sidebar panel"><option value="wi">Work Item Properties</option><option value="comments">Comments ({openComments})</option><option value="props">Document Properties</option><option value="sign">Approvals &amp; Signatures</option><option value="history">History &amp; Baselines</option><option value="variants">Variants</option></select>}>
         {panel === 'wi' && (selWi ? <WorkItemForm key={selWi} id={selWi} compact onOpenFull={() => st.nav({ view: 'workitem', id: selWi })} /> : <div className="pd-pad pd-muted">Select a Work Item in the document to see and edit its properties, links, approvals and comments here.</div>)}
         {panel === 'comments' && <DocComments doc={doc} sel={sel} onSelect={b => { setSel(b); document.getElementById('blk-' + b)?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }} />}
         {panel === 'props' && <DocProps doc={doc} blocks={blocks} />}
@@ -292,6 +292,8 @@ function DocBlock({ b, num, selected, dim, comments, editable, frozen, onSelect,
     ...(b.kind === 'p' && editable ? [{ label: 'Convert to Work Item', icon: 'items', onClick: () => { const txt = stripHtml((b as { html: string }).html); act(d => { const nid = ops.createItem(d, d.me, d.docs[docId].project, { type: types[0], title: txt.slice(0, 60) || 'New item', description: (b as { html: string }).html }); const bs = d.docs[docId].blocks.map(x => (x.id === b.id ? ({ id: 'b-' + nid, kind: 'wi', wi: nid } as Block) : x)); ops.setBlocks(d, d.me, docId, bs, 'converted paragraph to Work Item in') }, 'Paragraph converted to a Work Item') } }] : []),
     { label: b.kind === 'wi' ? 'Remove from Document' : 'Delete', icon: 'trash', danger: true, disabled: !editable, onClick: remove },
   ]
+  const gutIcon = b.kind === 'h' ? img('ria/images/enums/type_heading.png') : b.kind === 'wi' ? (items[b.wi] ? typeIcon(items[b.wi].type) : '') : b.kind === 'toc' ? img('ria/images/control/toc.png') : b.kind === 'diagram' || b.kind === 'formula' ? img('ria/images/RTF/UI_html-block.png') : ''
+  const gutTitle = b.kind === 'h' ? 'Heading' : b.kind === 'wi' ? (items[b.wi] ? typeDef(items[b.wi].type).name : '') : b.kind === 'toc' ? 'Table of Contents' : 'Wiki Content'
   let body: ReactNode = null
   if (b.kind === 'h') {
     const Tag = (['h1', 'h2', 'h3', 'h4'][b.level - 1] || 'h4') as 'h1'
@@ -334,6 +336,10 @@ function DocBlock({ b, num, selected, dim, comments, editable, frozen, onSelect,
     body = <div className="pd-dtoc"><div className="pd-dtoc-h">Table of Contents</div>{blocks.filter(x => x.kind === 'h').map(x => x.kind === 'h' && <div key={x.id} className={'l' + x.level}><span>{nums2[x.id]}</span>{x.text}</div>)}</div>
   }
   return <div id={'blk-' + b.id} className={'pd-blk' + (selected ? ' sel' : '') + (dim ? ' dim' : '')} onClick={onSelect}>
+    <span className="pd-blk-gut" onClick={e => e.stopPropagation()}>
+      {(b.kind === 'h' || b.kind === 'wi') && <img src={img('ria/images/linking/link.png')} alt="" title="Create Link" onClick={() => { void navigator.clipboard?.writeText(location.href.split('#')[0] + '#' + (b.kind === 'wi' ? 'workitem/' + b.wi : 'doc/' + docId)); st.toast('Link copied to clipboard', 'info') }} />}
+      {gutIcon && <img className="k" src={gutIcon} alt="" title={gutTitle} />}
+    </span>
     <div className="pd-blk-gutter"><Menu items={gutter} width={250} trigger={(_o, t) => <button type="button" className="pd-blk-menu" onClick={e => { e.stopPropagation(); t() }} aria-label="Block actions"><I n="drag" s={14} /></button>} /></div>
     <div className="pd-blk-content">{body}</div>
     <div className="pd-blk-side">{comments > 0 && <button type="button" className="pd-blk-com" onClick={e => { e.stopPropagation(); onComment() }} title={comments + ' open comment(s)'}><I n="comment" s={13} />{comments}</button>}</div>

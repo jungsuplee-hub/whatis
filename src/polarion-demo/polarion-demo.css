@@ -1171,3 +1171,18 @@ button.pd-nav-tw.open { background-image: url('./img/ria/images/tree/T-_lite.svg
 .pd-sheet-title { font: 700 32px/1.25 var(--pd-font); color: #000028; margin-bottom: 18px; }
 .pd-sheet-meta { display: none; }
 .pd-doc-side .pd-sidepanel-head { height: 42px; }
+
+/* LiveDoc: borderless DLE toolbar, gutter icons (link x15, kind x35), sidebar header (32px icon, pin/options/close) */
+.pd-doc-tbar .pd-tb { background: transparent; border-color: transparent; }
+.pd-doc-tbar .pd-tb:hover:not(:disabled) { background: #e9f7f8; border-color: #a9d6dd; }
+.pd-doc-tbar .pd-tb.on { background: #cfe9f7; border-color: #8cc3e4; box-shadow: none; }
+.pd-blk-gut { position: absolute; left: -45px; top: 6px; width: 40px; height: 16px; display: flex; gap: 4px; z-index: 1; }
+.pd-blk-gut img { width: 16px; height: 16px; cursor: pointer; opacity: .55; }
+.pd-blk-gut img.k { position: absolute; left: 20px; opacity: .8; cursor: default; }
+.pd-blk-gut img:hover { opacity: 1; }
+.pd-blk:has(> .pd-blk-content > .pd-dh) > .pd-blk-gut { top: calc(50% - 8px); }
+.pd-sidepanel-head .pd-sp-big { width: 28px; height: 28px; filter: brightness(0) invert(1); }
+.pd-doc-side .pd-sidepanel-head { padding-left: 8px; }
+.pd-sp-ic { width: 18px; height: 18px; margin: 0 2px; cursor: pointer; filter: brightness(0) invert(1); opacity: .9; }
+.pd-sp-ic:hover { opacity: 1; }
+.pd-sp-ic.x { margin-right: 6px; }
