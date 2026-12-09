@@ -113,7 +113,7 @@ export function Dialog({ title, children, onClose, footer, width = 560, icon }: 
   }, [onClose])
   return <div className="pd-glass" onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
     <div className="pd-dialog" style={{ width }} role="dialog" aria-modal="true" aria-label={title}>
-      <div className="pd-dialog-cap">{icon && <I n={icon} s={18} />}<span>{title}</span><button type="button" className="pd-dialog-x" onClick={onClose} aria-label="Close"><I n="close" s={18} /></button></div>
+      <div className="pd-dialog-cap">{icon && <I n={icon} s={18} />}<span>{title}</span><button type="button" className="pd-dialog-help" title={'Help: ' + title} aria-label="Help">?</button><button type="button" className="pd-dialog-x" onClick={onClose} aria-label="Close"><I n="close" s={18} /></button></div>
       <div className="pd-dialog-body">{children}</div>
       {footer && <div className="pd-dialog-foot">{footer}</div>}
     </div>

@@ -1510,3 +1510,13 @@ button.pd-nav-tw.open { background-image: url('./img/ria/images/tree/T-_lite.svg
 .pd-mp-links { margin: 0 0 30px; padding-left: 40px; font-size: 13px; line-height: 16px; }
 .pd-nav-search-hint { margin: 2px 14px 10px; }
 .pd-nav-search.on input { padding-right: 34px; }
+
+/* Dialog chrome as in 2612: square corners, 54px caption with ? and ×, buttons left-aligned with the primary action first */
+.pd-dialog { border-radius: 0; box-shadow: 0 6px 24px rgba(0,0,0,.45); }
+.pd-dialog-cap { height: 54px; padding: 0 10px 0 32px; border-radius: 0; font: 700 18px var(--pd-font); gap: 10px; }
+.pd-dialog-cap > svg { display: none; }
+.pd-dialog-help { margin-left: auto; width: 22px; height: 30px; padding: 0; background: none; border: 0; color: #fff; font: 300 18px var(--pd-font); cursor: help; opacity: .85; }
+.pd-dialog-help + .pd-dialog-x { margin-left: 0; }
+.pd-dialog-x svg { opacity: .9; }
+.pd-dialog-body { padding: 20px 24px 14px; }
+.pd-dialog-foot { flex-direction: row-reverse; justify-content: flex-end; border-top: 0; padding: 6px 24px 24px; gap: 8px; }
