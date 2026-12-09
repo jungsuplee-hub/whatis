@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { MyPolarionPage, ProjectHome } from './Home'
 import { DashboardPage } from './Dashboard'
+import { TemplateReport } from './ReportPages'
 import { useStore, useProjectItems, type Route, type View } from './store'
 import { I, Avatar, TypeIcon, Dialog, Btn, relTime } from './ui'
 import { TYPES, typeDef, stripHtml, type TypeId } from './model'
@@ -294,7 +295,7 @@ function CreateNewDialog({ onClose }: { onClose: () => void }) {
 }
 
 function Content() {
-  const { route } = useStore()
+  const { route, db } = useStore()
   switch (route.view) {
     case 'home': return <ProjectHome />
     case 'mypolarion': return <MyPolarionPage />
@@ -303,7 +304,7 @@ function Content() {
     case 'documents': return <DocumentsView />
     case 'doc': return <DocView id={route.id || ''} />
     case 'pages': return <PagesView />
-    case 'page': return route.id === 'home' && route.sub !== 'widgets' ? <DashboardPage /> : <PageView id={route.id || ''} />
+    case 'page': return route.id === 'home' && route.sub !== 'widgets' ? <DashboardPage /> : db.pages[route.id || '']?.tmpl ? <TemplateReport page={db.pages[route.id || '']} /> : <PageView id={route.id || ''} />
     case 'plans': return <PlansView />
     case 'plan': return <PlanView id={route.id || ''} />
     case 'testruns': return <TestRunsView />

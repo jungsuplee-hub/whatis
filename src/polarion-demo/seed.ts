@@ -5,7 +5,7 @@ import type {
   SavedQuery, Step, TestRecord, TestRun, TypeId, User, Variant, WorkItem, WorkRecord,
 } from './model'
 
-export const DB_VERSION = 8
+export const DB_VERSION = 9
 export const ME = 'amorgan'
 
 export const USERS: User[] = [
@@ -402,6 +402,13 @@ function buildPages(): Record<string, Page> {
       { id: 'k2', kind: 'bar', title: 'Risks by Status', query: 'type:risk', field: 'status' },
       { id: 'k3', kind: 'table', title: 'Risks (sorted by RPN)', query: 'type:risk', span: 3 },
     ] },
+    { ...base, id: 'sysreq-systc-coverage', space: 'Requirements', title: 'System Requirement System Test Case Coverage', widgets: [], tmpl: { kind: 'coverage', src: 'systemrequirement', tgt: 'systemtestcase', via: 'verifies' } },
+    { ...base, id: 'srs-approval', space: 'Requirements', title: 'System Requirement Specification Approval Status', widgets: [], tmpl: { kind: 'approval', spec: 'system' } },
+    { ...base, id: 'sysreq-stats', space: 'Requirements', title: 'System Requirement Statistics', widgets: [], tmpl: { kind: 'stats', type: 'systemrequirement' } },
+    { ...base, id: 'swreq-swtc-coverage', space: 'Design', title: 'Software Requirement Software Test Case Coverage', widgets: [], tmpl: { kind: 'coverage', src: 'softwarerequirement', tgt: 'softwaretestcase', via: 'verifies' } },
+    { ...base, id: 'swrs-approval', space: 'Design', title: 'Software Requirement Specification Approval Status', widgets: [], tmpl: { kind: 'approval', spec: 'software' } },
+    { ...base, id: 'swreq-stats', space: 'Design', title: 'Software Requirement Statistics', widgets: [], tmpl: { kind: 'stats', type: 'softwarerequirement' } },
+    { ...base, id: 'sysreq-swreq-coverage', space: 'Design', title: 'System Requirement Software Requirement Coverage', widgets: [], tmpl: { kind: 'coverage', src: 'systemrequirement', tgt: 'softwarerequirement', via: 'refines' } },
     { ...base, id: 'sprint-board', space: 'Planning', title: 'Sprint 25 Board', widgets: [{ id: 'kb', kind: 'kanban', title: 'Sprint 25 – Kanban', plan: 'sprint-25', span: 3 }] },
     { ...base, id: 'process', space: '_default', kind: 'info', title: 'Process Description – V-Model', widgets: [
       { id: 'i1', kind: 'text', title: 'Overview', span: 3, text: 'The Drive Pilot project follows the V-Model of ISO 26262 and Automotive SPICE. <b>System requirements</b> (SYS.2) are refined into <b>software requirements</b> (SWE.1). Every requirement must be verified by at least one test case (SYS.5 / SWE.6). Safety-related requirements carry an <b>ASIL</b> classification and are assessed in the DFMEA.' },

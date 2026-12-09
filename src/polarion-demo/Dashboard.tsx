@@ -8,10 +8,10 @@ import { ACT, img } from './assets'
 const MONTHS = Array.from({ length: 12 }, (_, i) => `2026-${String(i + 1).padStart(2, '0')}-01`)
 const DONE = ['done', 'verified', 'approved', 'rejected']
 
-function LineChart({ series, w, h, ticks }: { series: { name: string; color: string; values: number[] }[]; w: number; h: number; ticks: number[] }) {
+export function LineChart({ series, w, h, ticks, labels = MONTHS, tickLabel = (s: string) => s }: { series: { name: string; color: string; values: number[] }[]; w: number; h: number; ticks: number[]; labels?: string[]; tickLabel?: (s: string) => string }) {
   const max = Math.max(1, ...series.flatMap(s => s.values))
   const L = 44, R = 32, T = 14, B = 34
-  const x = (i: number) => L + (i * (w - L - R)) / (MONTHS.length - 1)
+  const x = (i: number) => L + (i * (w - L - R)) / (labels.length - 1)
   const y = (v: number) => T + (h - T - B) * (1 - v / max)
   const yt = max <= 1 ? [0, 1] : [0, Math.round(max / 2), max]
   return <div className="pd-dash-chart">
@@ -19,10 +19,10 @@ function LineChart({ series, w, h, ticks }: { series: { name: string; color: str
       <text x={12} y={(h - B + T) / 2} transform={`rotate(-90 12 ${(h - B + T) / 2})`} className="ax" textAnchor="middle">Values</text>
       {yt.map(v => <g key={v}><text x={L - 18} y={y(v) + 4} className="ax" textAnchor="end">{v}</text>{v > 0 && <line x1={L} x2={w - R} y1={y(v)} y2={y(v)} className="grid" />}</g>)}
       <line x1={L} x2={w - R} y1={h - B + 6} y2={h - B + 6} className="base" />
-      {ticks.map(i => <g key={i}><line x1={x(i)} x2={x(i)} y1={h - B + 6} y2={h - B + 10} className="base" /><text x={x(i)} y={h - B + 24} className="ax" textAnchor="middle">{MONTHS[i]}</text></g>)}
+      {ticks.map(i => <g key={i}><line x1={x(i)} x2={x(i)} y1={h - B + 6} y2={h - B + 10} className="base" /><text x={x(i)} y={h - B + 24} className="ax" textAnchor="middle">{tickLabel(labels[i])}</text></g>)}
       {series.map(s => <g key={s.name}>
         <polyline fill="none" stroke={s.color} strokeWidth={2} points={s.values.map((v, i) => `${x(i)},${y(v)}`).join(' ')} />
-        {s.values.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r={3.5} fill={s.color}><title>{`${s.name} – ${MONTHS[i].slice(0, 7)}: ${v}`}</title></circle>)}
+        {s.values.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r={3.5} fill={s.color}><title>{`${s.name} – ${labels[i]}: ${v}`}</title></circle>)}
       </g>)}
     </svg>
     <div className="pd-dash-legend">{series.map(s => <span key={s.name}><i style={{ background: s.color }}><b style={{ background: s.color }} /></i>{s.name}</span>)}</div>

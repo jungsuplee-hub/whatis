@@ -189,7 +189,8 @@ export interface Doc {
   derived?: string; mode?: 'sheet'
 }
 export interface Widget { id: string; kind: 'counts' | 'pie' | 'bar' | 'table' | 'trace' | 'testruns' | 'plan' | 'activity' | 'text' | 'riskmatrix' | 'kanban' | 'coverage' | 'docs'; title: string; query?: string; field?: string; text?: string; plan?: string; span?: 1 | 2 | 3 }
-export interface Page { id: string; project: string; space: string; title: string; widgets: Widget[]; author: string; updated: string; kind?: 'report' | 'info' }
+export interface ReportTmpl { kind: 'coverage' | 'approval' | 'stats'; src?: string; tgt?: string; via?: string; spec?: string; type?: string }
+export interface Page { id: string; project: string; space: string; title: string; widgets: Widget[]; author: string; updated: string; kind?: 'report' | 'info'; tmpl?: ReportTmpl }
 export interface Plan { id: string; project: string; name: string; parent?: string; template: 'release' | 'iteration'; start: string; due: string; status: 'notstarted' | 'inprogress' | 'done'; items: string[]; color: string; description: string; capacity?: number }
 export interface StepResult { verdict: 'passed' | 'failed' | 'blocked' | ''; actual: string }
 export interface TestRecord { tc: string; result: 'passed' | 'failed' | 'blocked' | 'notrun'; by?: string; date?: string; comment?: string; steps?: StepResult[]; defect?: string; signed?: boolean; duration?: number }
