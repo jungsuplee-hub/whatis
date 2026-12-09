@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { typeDef, statusOpt, severityOpt, type EnumOpt, type User } from './model'
+import { typeIcon, enumIcon, type EnumKind } from './assets'
 import { useStore } from './store'
 
 // ------------------------------------------------------------------ icons (16px line icons)
@@ -55,18 +56,14 @@ export function I({ n, s = 16, className, style }: { n: string; s?: number; clas
   return <svg className={'pd-i ' + (className || '')} style={style} width={s} height={s} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.35} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={P[n] || P.info} /></svg>
 }
 
-const GLYPH: Record<string, string> = {
-  spec: 'M5 4.5h6M5 7h6M5 9.5h4', test: 'M6.3 4v2.6L4.6 10.6c-.2.5.1.9.6.9h5.6c.5 0 .8-.4.6-.9L9.7 6.6V4M5.8 4h4.4', risk: 'M8 4.2 11.8 11H4.2zM8 6.8v1.9M8 9.9v.1',
-  wp: 'M4.5 5h7v6h-7zM6.5 5V4h3v1', task: 'M4.8 8.2l2 2 4.2-4.4', cr: 'M4.5 6.5h6.5l-1.8-1.8M11.5 9.5H5l1.8 1.8', bug: 'M6 6.2h4v4.5a2 2 0 0 1-4 0zM6.3 5.6a1.7 1.7 0 0 1 3.4 0M4.2 7.5H6M10 7.5h1.8M4.2 10H6M10 10h1.8', unit: 'M5 5v3.5a3 3 0 0 0 6 0V5',
-}
 export function TypeIcon({ t, s = 16 }: { t: string; s?: number }) {
   const d = typeDef(t)
-  return <svg className="pd-type" width={s} height={s} viewBox="0 0 16 16" aria-label={d.name} role="img"><title>{d.name}</title><rect x="1" y="1" width="14" height="14" rx="3" fill={d.color} /><path d={GLYPH[d.glyph]} fill="none" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+  return <img className="pd-type" src={typeIcon(t)} width={s} height={s} alt={d.name} title={d.name} />
 }
 export function Dot({ c, s = 9 }: { c: string; s?: number }) { return <span className="pd-dot" style={{ background: c, width: s, height: s }} /> }
-export function EnumLabel({ o, bold }: { o: EnumOpt; bold?: boolean }) { return <span className="pd-enum"><Dot c={o.color} />{bold ? <b>{o.name}</b> : o.name}</span> }
-export function Status({ type, s }: { type: string; s: string }) { return <EnumLabel o={statusOpt(type, s)} /> }
-export function Severity({ type, s }: { type: string; s: string }) { const o = severityOpt(type, s); return <span className="pd-sev" style={{ color: o.color === '#000000' ? '#333' : o.color }}>{o.name}</span> }
+export function EnumLabel({ o, bold, kind }: { o: EnumOpt; bold?: boolean; kind?: EnumKind }) { const ic = kind ? enumIcon(o.id, kind) : ''; return <span className="pd-enum">{ic ? <img className="pd-enum-ic" src={ic} alt="" /> : <Dot c={o.color} />}{bold ? <b>{o.name}</b> : o.name}</span> }
+export function Status({ type, s }: { type: string; s: string }) { return <EnumLabel o={statusOpt(type, s)} kind="status" /> }
+export function Severity({ type, s }: { type: string; s: string }) { const o = severityOpt(type, s); const ic = enumIcon(o.id, type === 'risk' ? 'risk' : 'severity'); return <span className="pd-sev">{ic ? <img className="pd-enum-ic" src={ic} alt="" /> : <Dot c={o.color} />}{o.name}</span> }
 
 export function Avatar({ u, s = 22 }: { u?: User; s?: number }) {
   if (!u) return null

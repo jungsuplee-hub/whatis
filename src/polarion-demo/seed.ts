@@ -5,7 +5,7 @@ import type {
   SavedQuery, Step, TestRecord, TestRun, TypeId, User, Variant, WorkItem, WorkRecord,
 } from './model'
 
-export const DB_VERSION = 7
+export const DB_VERSION = 8
 export const ME = 'amorgan'
 
 export const USERS: User[] = [
@@ -20,7 +20,7 @@ export const USERS: User[] = [
 ]
 
 export const PROJECTS: Project[] = [
-  { id: 'drivepilot', name: 'Drive Pilot', group: ['Automotive', 'ADAS'], prefix: 'DP', lead: 'amorgan', color: '#00A3A8', template: 'V-Model (ISO 26262 / ASPICE)', description: 'Level 2+ driver assistance system (ACC, LKA, AEB, DMS) for the R1.0 SOP vehicle programme.' },
+  { id: 'drivepilot', name: 'Drive Pilot', group: ['Automotive', 'ADAS'], prefix: 'DP', lead: 'amorgan', color: '#2A979A', template: 'V-Model (ISO 26262 / ASPICE)', description: 'Level 2+ driver assistance system (ACC, LKA, AEB, DMS) for the R1.0 SOP vehicle programme.' },
   { id: 'platform', name: 'ADAS Platform Library', group: ['Automotive', 'Library'], prefix: 'LIB', lead: 'elarsson', color: '#6B5BD2', template: 'Library', description: 'Reusable platform requirements, safety concepts and test specifications shared across ADAS programmes.' },
   { id: 'bms', name: 'Battery Management System', group: ['Automotive', 'E-Powertrain'], prefix: 'BMS', lead: 'srossi', color: '#D9822B', template: 'V-Model (ISO 26262 / ASPICE)', description: '800 V battery management system – cell supervision, SOC/SOH estimation and thermal protection.' },
   { id: 'evcharger', name: 'EV Charging Station', group: ['Automotive', 'E-Powertrain'], prefix: 'EVC', lead: 'hbecker', color: '#2E86C1', template: 'Agile (Scrum)', description: '350 kW DC fast charger – ISO 15118 plug & charge and grid integration.' },
@@ -306,7 +306,7 @@ function buildDocs(): Record<string, Doc> {
       signatures: [{ user: 'srossi', status: 'signed', date: D('2026-12-04'), meaning: 'Reviewed – functional safety' }, { user: 'hbecker', status: 'waiting' }, { user: 'amorgan', status: 'waiting' }],
     },
     {
-      ...base, id: 'swrs', space: 'Requirements', title: 'Software Requirements Specification', docType: 'requirements', status: 'draft', author: 'mpark',
+      ...base, id: 'swrs', space: 'Design', title: 'Software Requirements Specification', docType: 'requirements', status: 'draft', author: 'mpark',
       blocks: [
         H('s1', 1, 'Introduction'), P('sp1', 'This document specifies the software requirements of the Drive Pilot ECU application software. Each software requirement refines one or more system requirements of the SRS.'),
         H('s2', 1, 'Longitudinal Control'), W('DP-201'), W('DP-202'), W('DP-203'), W('DP-204'), W('DP-209'),
@@ -316,7 +316,7 @@ function buildDocs(): Record<string, Doc> {
       ],
     },
     {
-      ...base, id: 'sts', space: 'Testing', title: 'System Test Specification', docType: 'testspec', status: 'published', author: 'dchen',
+      ...base, id: 'sts', space: 'Requirements', title: 'System Test Specification', docType: 'testspec', status: 'published', author: 'dchen',
       blocks: [
         H('t1', 1, 'Test Strategy'), P('tp1', 'System tests are executed on the HIL bench, on the proving ground and in the vehicle. Safety-relevant scenarios follow the Euro NCAP 2026 protocols. Each test case verifies one or more system requirements.'),
         H('t2', 1, 'ACC Tests'), W('DP-301'), W('DP-302'), W('DP-303'), W('DP-304'), W('DP-305'),
@@ -326,7 +326,7 @@ function buildDocs(): Record<string, Doc> {
       signatures: [{ user: 'dchen', status: 'signed', date: D('2026-11-20'), meaning: 'Authored' }, { user: 'hbecker', status: 'signed', date: D('2026-11-21'), meaning: 'Approved – quality' }],
     },
     {
-      ...base, id: 'swts', space: 'Testing', title: 'Software Test Specification', docType: 'testspec', status: 'draft', author: 'mpark',
+      ...base, id: 'swts', space: 'Design', title: 'Software Test Specification', docType: 'testspec', status: 'draft', author: 'mpark',
       blocks: [H('u1', 1, 'SIL Tests'), W('DP-351'), W('DP-352'), W('DP-353'), W('DP-354'), W('DP-355'), W('DP-356'), W('DP-357'), W('DP-358'), H('u2', 1, 'Unit Tests'), W('DP-381'), W('DP-382'), W('DP-383'), W('DP-384')],
     },
     {
@@ -380,30 +380,30 @@ function buildPages(): Record<string, Page> {
       { id: 'w7', kind: 'docs', title: 'Documents', span: 2 },
       { id: 'w8', kind: 'activity', title: 'Activity Stream' },
     ] },
-    { ...base, id: 'coverage', title: 'Requirements Coverage Report', widgets: [
+    { ...base, id: 'coverage', space: 'Requirements', title: 'Requirements Coverage Report', widgets: [
       { id: 'c1', kind: 'coverage', title: 'Verification Coverage' },
       { id: 'c2', kind: 'pie', title: 'Requirements by ASIL', query: 'type:systemrequirement', field: 'asil' },
       { id: 'c3', kind: 'bar', title: 'Requirements by Component', query: 'type:systemrequirement', field: 'component' },
       { id: 'c4', kind: 'trace', title: 'Traceability Table Plus – System Requirements', query: 'type:systemrequirement', span: 3 },
       { id: 'c5', kind: 'table', title: 'Requirements without verifying Test Case', query: 'type:systemrequirement AND NOT backlinkedWorkItems:verifies=*', span: 3 },
     ] },
-    { ...base, id: 'test-status', title: 'Test Status Report', widgets: [
+    { ...base, id: 'test-status', space: 'Testing', title: 'Test Status Report', widgets: [
       { id: 't1', kind: 'testruns', title: 'Test Runs', span: 3 },
       { id: 't2', kind: 'table', title: 'Issues found by testing', query: 'type:issue AND linkedWorkItems:triggered_by=*', span: 3 },
     ] },
-    { ...base, id: 'release', title: 'Release 1.0 Readiness', widgets: [
+    { ...base, id: 'release', space: 'Planning', title: 'Release 1.0 Readiness', widgets: [
       { id: 'r1', kind: 'plan', title: 'Release 1.0 – SOP', plan: 'r1' },
       { id: 'r2', kind: 'riskmatrix', title: 'Risk Matrix (Severity × Occurrence)' },
       { id: 'r3', kind: 'bar', title: 'Work Items by Status', query: 'plannedIn.id:(r1 OR sprint-23 OR sprint-24 OR sprint-25 OR sprint-26)', field: 'status' },
       { id: 'r4', kind: 'table', title: 'Open Blocker / Critical Items', query: 'severity:(blocker OR critical) AND NOT status:(done OR verified OR rejected)', span: 3 },
     ] },
-    { ...base, id: 'risk-overview', title: 'Risk Overview', widgets: [
+    { ...base, id: 'risk-overview', space: 'Risks', title: 'Risk Overview', widgets: [
       { id: 'k1', kind: 'riskmatrix', title: 'Risk Matrix' },
       { id: 'k2', kind: 'bar', title: 'Risks by Status', query: 'type:risk', field: 'status' },
       { id: 'k3', kind: 'table', title: 'Risks (sorted by RPN)', query: 'type:risk', span: 3 },
     ] },
-    { ...base, id: 'sprint-board', title: 'Sprint 25 Board', widgets: [{ id: 'kb', kind: 'kanban', title: 'Sprint 25 – Kanban', plan: 'sprint-25', span: 3 }] },
-    { ...base, id: 'process', space: 'Process', kind: 'info', title: 'Process Description – V-Model', widgets: [
+    { ...base, id: 'sprint-board', space: 'Planning', title: 'Sprint 25 Board', widgets: [{ id: 'kb', kind: 'kanban', title: 'Sprint 25 – Kanban', plan: 'sprint-25', span: 3 }] },
+    { ...base, id: 'process', space: '_default', kind: 'info', title: 'Process Description – V-Model', widgets: [
       { id: 'i1', kind: 'text', title: 'Overview', span: 3, text: 'The Drive Pilot project follows the V-Model of ISO 26262 and Automotive SPICE. <b>System requirements</b> (SYS.2) are refined into <b>software requirements</b> (SWE.1). Every requirement must be verified by at least one test case (SYS.5 / SWE.6). Safety-related requirements carry an <b>ASIL</b> classification and are assessed in the DFMEA.' },
       { id: 'i2', kind: 'text', title: 'Review and approval', text: 'Requirements are created as <i>Draft</i>, reviewed in the LiveDoc with comments, then moved to <i>Reviewed</i>. Approval requires an electronic signature and the approval of the functional safety manager.' },
       { id: 'i3', kind: 'text', title: 'Change management', text: 'Changes to approved requirements are requested through <b>Change Requests</b>. Linked items become <i>suspect</i> and must be reviewed by their owners.' },

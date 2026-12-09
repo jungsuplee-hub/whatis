@@ -48,8 +48,12 @@
 - [x] 실제 제품형 로그인 화면(세션 게이트, 샘플멤버 1클릭, Log Out). commit 1eb5e6c
 
 ## 전 영역 UI 일괄 보강 — 체크리스트 (status: TODO/DOING/DONE)
-- [ ] 헤더바: 로고/프로젝트 셀렉터/글로벌 툴바/검색/유저메뉴 정렬·높이·색
-- [ ] 좌측 내비 트리: 아이콘·그룹핑·들여쓰기·hover/선택·접기
+- [x] 헤더바: Pn 로고(repo_logo.png), 프로젝트 영역(프로젝트 색, V-model 아이콘), 브레드크럼(경로 ▸ 아이콘 제목), CREATE..., SIEMENS 로고 — 실측 일치
+- [x] 좌측 내비: ⚙▾/☆/(Copilot)/◂, 검색창, 아바타+My Polarion, 토픽(Home·Dashboard·Requirements·Design·Risks·Planning·Development·Testing·Maintenance), 구분선, Work Items, Documents & Pages, Expand(그 외) — 실제 아이콘 경로 DOM으로 확인해 일치
+- [x] 톱니 패널(Logout/My Account/Manage Shortcuts/Administration/Help/View/Language + 하단 링크, 데모용 Switch User·Reset·Exit)
+- [x] Create New... 대화상자(3열)
+- [x] 글꼴 스택 전체 교체("Segoe UI", Selawik, "Open Sans", Arial)
+- [x] 타입/상태/심각도/우선순위/결과 아이콘 = 실제 템플릿 아이콘 (assets.ts: typeIcon/enumIcon)
 - [ ] 브레드크럼
 - [ ] 뷰별 상단 툴바(버튼/구분선/아이콘)
 - [ ] 테이블: 헤더/행 hover·선택/상태 pill/타입 아이콘/그리드라인/인라인편집
@@ -104,8 +108,14 @@
 - Create New 대화상자: 3열(Work Item / Document / Other), Cancel 버튼.
 
 ## NEXT (다음 할 일)
-0. [진행중] 공통 틀 1:1: 폰트·헤더·사이드바(톱니 메뉴 포함)·실제 아이콘 적용 → 빌드/배포.
-   다음: Work Items(표+하단 상세 분할), WI 폼, Create New 대화상자, 문서 목록/LiveDoc 툴바·사이드패널, 관리자(회색 테마) 순.
+0. [완료] 공통 틀 1:1 (헤더·사이드바·톱니·Create New·폰트·아이콘). 데이터 버전 DB_VERSION=8 (스페이스를 실제 V-Model처럼 재배치)
+1. [다음] Work Items 화면: 실제는 상단 아이콘 툴바 + 쿼리 입력줄 + 표 + **하단 분할 상세(폼)**. 표 헤더 #f0f0ee 12px/700, 행 32px, 선택 #d1fff2
+2. WI 폼: 회색 제목영역(#f3f3f0) + 3열 필드 그리드(라벨 오른쪽 정렬) + Description 섹션 바, 툴바(Edit/⚙▾/Save/Cancel/Open in Document …)
+3. 문서 목록(스페이스 Index): 툴바(+ New, ⚙▾, Reuse/Branch/Combine/Move/Delete, Export▾) + 표(Title, Name (ID), Revision, Author, Created, Updated By, Updated, Space Owner) + "N items found"
+4. LiveDoc: dle 아이콘 툴바, 왼쪽 거터, 오른쪽 사이드패널(헤더 바 + ⚙ ⊗)
+5. Home: "Welcome to the … Project" + 토픽 카드 + Project Overview/Activities
+6. 관리자: 회색 테마(#343432), 관리 내비(Return to Project/Global Administration/Help, 항목 아이콘)
+- 비교 방법: 원격 `/tmp/pol/demoshots.mjs <outdir> [shot,...]`로 데모 캡처 → tgz → download_file → 로컬 `/tmp/join.py`로 풀기 → Read로 실제 캡처와 비교
 1. (스크린샷 수령 전) 좌측 내비 트리 + 헤더 툴바 정합부터 보강.
 2. 스크린샷 수령 시 해당 화면 1:1 정합을 최우선으로.
 

@@ -1,0 +1,45 @@
+<svg width="48" height="48" viewBox="1 1 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+	<defs>
+		<style>
+			.track {
+				fill: none;
+				stroke: #B3B3BE;
+				stroke-width: 2;
+			}
+
+			.spinner {
+				fill: none;
+				stroke: #005159;
+				stroke-width: 2;
+				stroke-linecap: butt;
+				transform-origin: 16px 16px;
+				animation: 
+					spin 3s linear infinite,
+					rotate 1.5s linear infinite;
+			}
+
+			@keyframes spin {
+				0% {
+					stroke-dasharray: 0 83.78;
+					stroke-dashoffset: 0;
+				}
+				50% {
+					stroke-dasharray: 83.78 83.78;
+					stroke-dashoffset: 0;
+				}
+				100% {
+					stroke-dasharray: 0 83.78;
+					stroke-dashoffset: -83.78;
+				}
+			}
+	  
+			@keyframes rotate {
+				from { transform: rotate(0deg);   }
+				to   { transform: rotate(360deg); }
+			}
+		</style>
+	</defs>
+
+	<circle class="track"   cx="16" cy="16" r="13.333" />
+	<circle class="spinner" cx="16" cy="16" r="13.333" />
+</svg>
