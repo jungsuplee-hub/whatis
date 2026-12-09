@@ -62,12 +62,50 @@
 - [ ] 툴팁(title)
 - [x] 로그인 화면
 
-## 실제 스크린샷 기준 1:1 — 대기 중
-- 사용자에게 실제 Polarion 2612 화면 캡처 요청함(가장 중요한 화면부터). 수령 시 화면별로 픽셀 정합.
-- 수령한 캡처/대응 화면 기록:
-  - (없음)
+## 실제 스크린샷 기준 1:1 — 진행 중 (실서버 확보)
+- 사용자가 실제 Polarion 2612 서버 제공 (2026-12-09): http://ec2-3-39-226-220.ap-northeast-2.compute.amazonaws.com/polarion
+  계정 admin / admin (사용자: "데이터 없음, 공개돼도 됨"). 프로젝트 `HSLEE_TEST` (V-Model 데모 템플릿 문서 포함).
+  **서버 설정은 변경하지 말고 보기만 할 것.**
+- 캡처 방법: 원격에서 Playwright → `/tmp/pol/capture.mjs` (로그인 세션 `/tmp/pol/state.json`, 결과 `/tmp/pol/shots/*.jpg|json`).
+  각 json = 화면 좌표별 elementFromPoint 계산 스타일(폰트/색/크기).
+  로컬로 가져올 때: 파일을 묶어(tgz) download_file 1MB 청크 → 결과가 크면 로컬 `/tmp/claude-tool-results/...txt`(JSON)로 저장됨 → python으로 base64 디코드. (작은 파일은 인라인으로 와서 비효율 → 항상 묶어서)
+- 실제 화면에서 확인한 차이(첫 캡처 기준):
+  - 상단 바 높이 ~48px, 배경 #23233c 계열. 좌측 끝 "Pn" 정사각 로고, 그 오른쪽 **청록색 프로젝트 영역**(V 아이콘 + 프로젝트명 ▾, 폭≈사이드바 폭 246px).
+    그 다음 흰색 굵은 브레드크럼 "Requirements ▶ [아이콘] Index", **CREATE…** 버튼(연청록 배경·테두리), 우측 끝 **SIEMENS** 흰 워드마크.
+  - 사이드바 폭 ≈246px, 배경 #23233c. 맨 위 줄: 톱니▾, 별(즐겨찾기), 오른쪽 ◀(접기). 그 아래 흰 검색창 "Search".
+    사용자 블록(회색 사각 아바타 + "System Administrator" / 굵게 "My Polarion").
+    내비 항목은 **큰 라인 아이콘(~26px) + 14px 글자**: Home, Dashboard, Requirements, Design, Risks, Planning, Development, Testing, Maintenance
+    (= V-Model 템플릿의 토픽), 구분선, Work Items, Documents & Pages(스페이스 트리: Default Space, Design, Development, Maintenance, Planning, Reports, Requirements…).
+    선택 항목은 약간 밝은 배경(#464660 계열). 펼침 삼각형은 아이콘 왼쪽 바깥.
+  - 문서 목록: 회색 툴바 버튼(+ New, ⚙▾, Reuse Documents, Branch Documents, Combine/Append Documents, Move/Rename Document, Delete, Export▾),
+    표 헤더(Title, Name (ID), Revision, Author, Created, Updated By, Updated, Space Owner), 체크박스 열, 제목은 청록 링크+문서 아이콘, 하단 "8 items found".
+
+## 실서버에서 확보한 자료 (원격 /tmp/pol — 재부팅 시 사라질 수 있음, 필요하면 capture*.mjs 재실행)
+- `/tmp/pol/shots*/` 실제 화면 캡처(로그인, 홈, Work Items 표+하단 상세, WI 폼, LiveDoc, 문서목록, Create New 대화상자, 관리자, 톱니 메뉴 등)
+- `/tmp/pol/img/` 실제 아이콘 419+개 (ria/images/topicIcons, icons/default/enums, actions, dle, sidebars, portal, logos …)
+- `/tmp/pol/xml/*.xml`, `/tmp/pol/enums.json` 실제 V-Model 템플릿 열거형(상태/심각도/우선순위/결과/해결/타입 + 색 + iconURL)
+  · 타입 아이콘: sysreq=type_purple_spec.png, systc=type_purple_testcase.png, swreq=type_blue_spec.png, swtc=type_blue_testcase.png,
+    risk=type_risk.gif, release=type_work_package.png, workpackage=type_userstory.gif, task=type_task.gif, CR=type_changerequest.gif,
+    issue=type_bug.gif, testcase=type_test.gif, unittestcase=type_unit_testcase.png  (실제엔 Release 타입도 있음)
+  · req 상태: draft=req_status_draft, reviewed=req_status_reviewed, approved=req_status_approved, rejected=req_status_rejected
+  · 일반 상태(status-enum): open=status_open, inprogress=build_WAITING.png, reopened=req_status_changes_needed, done=req_status_approved, verified=req_status_verified, rejected=req_status_rejected
+  · 테스트케이스 상태: draft/active(req_status_reviewed)/inactive(testcase_failed)
+  · 요구사항 severity: must_have=severity_blocker, should_have=severity_major, nice_to_have=severity_minor, will_not_have=severity_trivial
+  · priority: highest/high/medium/low/lowest = priority_*.gif (값 90/70/50/30/10), 결과: testcase_passed/failed/blocked.gif
+- 실측 스타일: 폰트 `"Segoe UI", Selawik, "Open Sans", Arial, sans-serif`; 헤더 48px, 브레드크럼 15px/600 흰색;
+  내비 14px/400 흰색, 최상위 행 36px, 문서 트리 행 23~25px; 툴바 라벨 12px/700 #595959, 비활성 #c9d1d7;
+  표 헤더 12px/700 #595959 배경 #f0f0ee, 셀 13px, 선택 행 #d1fff2; WI 제목영역 배경 #f3f3f0, 제목 20px/700; 페이지 H1 30px/700 #000028.
+  색: 헤더/사이드바 #23233c, 내비 선택 #464660, 구분선 #7d7d95, 프로젝트 영역 = 프로젝트 색(기본 청록 #2a979a),
+  관리자 모드 헤더/사이드바 #343432(선택 #686964, 로고칸 렌치/청록), 대화상자 캡션 #23233c, 패널 #f3f3f0.
+- 톱니(⚙▾) 클릭 시 사이드바가 메뉴로 바뀜: Hide▴ / Logout, My Account, Manage Shortcuts, Administration, Help / View: Default▾, Default Language▾ /
+  하단 Get Support, Getting Started, What's New, Blog…, Videos & Tutorials, Community, Download Extensions, About Polarion, Privacy Statement, 버전.
+- 사이드바 내비(V-Model): Home, Dashboard, Requirements, Design, Risks, Planning, Development, Testing, Maintenance (토픽, 펼치면 해당 스페이스의 페이지/문서),
+  ─ Work Items, Documents & Pages, 맨 아래 "▾ Expand"(나머지 토픽 표시).
+- Create New 대화상자: 3열(Work Item / Document / Other), Cancel 버튼.
 
 ## NEXT (다음 할 일)
+0. [진행중] 공통 틀 1:1: 폰트·헤더·사이드바(톱니 메뉴 포함)·실제 아이콘 적용 → 빌드/배포.
+   다음: Work Items(표+하단 상세 분할), WI 폼, Create New 대화상자, 문서 목록/LiveDoc 툴바·사이드패널, 관리자(회색 테마) 순.
 1. (스크린샷 수령 전) 좌측 내비 트리 + 헤더 툴바 정합부터 보강.
 2. 스크린샷 수령 시 해당 화면 1:1 정합을 최우선으로.
 
