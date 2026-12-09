@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { typeDef, statusOpt, severityOpt, type EnumOpt, type User } from './model'
-import { typeIcon, enumIcon, type EnumKind } from './assets'
+import { typeIcon, enumIcon, img, type EnumKind } from './assets'
 import { useStore } from './store'
 
 // ------------------------------------------------------------------ icons (16px line icons)
@@ -131,10 +131,16 @@ export function Tabs<T extends string>({ tabs, value, onChange, small }: { tabs:
   return <div className={'pd-tabs' + (small ? ' small' : '')} role="tablist">{tabs.map(t => <button key={t.id} type="button" role="tab" aria-selected={value === t.id} className={value === t.id ? 'on' : ''} onClick={() => onChange(t.id)}>{t.icon && <I n={t.icon} />}{t.label}{t.count !== undefined && <span className="pd-count">{t.count}</span>}</button>)}</div>
 }
 
+const SECTION_ICON: Record<string, string> = {
+  Description: 'ria/images/fields/description.png', 'Linked Work Items': 'ria/images/fields/linkedWorkItems.png', Comments: 'ria/images/fields/comments.png',
+  Approvals: 'ria/images/fields/approvals.png', Hyperlinks: 'ria/images/fields/hyperlinks.png', 'Linked Revisions & Merge Requests': 'ria/images/fields/linkedRevision.png',
+  'Work Records': 'ria/images/fields/workRecords.png', 'Test Records': 'ria/images/sidebars/testruns.png', Attachments: 'ria/images/sidebars/documents.png', 'Test Steps': 'ria/images/details/table.gif',
+}
 export function Section({ title, children, right, open: initial = true, count }: { title: string; children: ReactNode; right?: ReactNode; open?: boolean; count?: number }) {
   const [open, setOpen] = useState(initial)
+  const ic = SECTION_ICON[title]
   return <section className={'pd-section' + (open ? '' : ' closed')}>
-    <div className="pd-section-head"><button type="button" onClick={() => setOpen(o => !o)} className="pd-section-toggle"><I n={open ? 'down' : 'right'} s={14} />{title}{count !== undefined && <span className="pd-count">{count}</span>}</button><div className="pd-section-right">{right}</div></div>
+    <div className="pd-section-head"><button type="button" onClick={() => setOpen(o => !o)} className="pd-section-toggle"><I n={open ? 'down' : 'right'} s={14} />{ic && <img className="pd-sec-ic" src={img(ic)} alt="" />}{title}{count !== undefined && <span className="pd-count">{count}</span>}</button><div className="pd-section-right">{right}</div></div>
     {open && <div className="pd-section-body">{children}</div>}
   </section>
 }
@@ -216,3 +222,11 @@ export function relTime(iso: string) {
   if (dd < 30) return dd + (dd === 1 ? ' day ago' : ' days ago')
   return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
+
+/** Polarion toolbar button: 16px icon + bold grey label, optional drop-down arrow (as in Polarion 2612 toolbars). */
+export function PTool({ icon, label, onClick, disabled, title, arrow, on, plus, className }: { icon?: string; label?: string; onClick?: () => void; disabled?: boolean; title?: string; arrow?: boolean; on?: boolean; plus?: boolean; className?: string }) {
+  return <button type="button" className={'pd-tb' + (label ? '' : ' icon') + (on ? ' on' : '') + (className ? ' ' + className : '')} onClick={onClick} disabled={disabled} title={title || label} aria-label={title || label}>
+    {icon && <span className="pd-tb-ic"><img src={icon} alt="" />{plus && <i className="pd-tb-plus" />}</span>}{label && <span className="pd-tb-l">{label}</span>}{arrow && <i className="pd-tb-arr" />}
+  </button>
+}
+export const PSep = () => <span className="pd-tb-sep" />

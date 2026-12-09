@@ -6,7 +6,11 @@ import {
   type Link, type Step, type TypeId, type WorkItem, type WfAction,
 } from './model'
 import * as ops from './ops'
-import { Avatar, Btn, Dialog, EnumLabel, Field, I, Menu, RichText, Section, Severity, Status, Tabs, TypeIcon, UserTag, relTime, download, type MenuItem } from './ui'
+import { Avatar, Btn, Dialog, Field, I, Menu, PTool, PSep, RichText, Section, Severity, Status, TypeIcon, UserTag, relTime, download, type MenuItem } from './ui'
+import { ACT, enumIcon, img } from './assets'
+
+const PRIO_VAL: Record<string, number> = { highest: 90, high: 70, medium: 50, low: 30, lowest: 10 }
+const isoMin = (iso?: string) => { if (!iso) return ''; const d = new Date(iso); if (isNaN(d.getTime())) return iso; const p = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}` }
 
 type Draft = Pick<WorkItem, 'title' | 'description' | 'severity' | 'priority' | 'assignee' | 'due' | 'plannedIn' | 'estimate' | 'remaining' | 'spent' | 'custom'> & { steps?: Step[] }
 const toDraft = (w: WorkItem): Draft => ({ title: w.title, description: w.description, severity: w.severity, priority: w.priority, assignee: [...w.assignee], due: w.due, plannedIn: [...w.plannedIn], estimate: w.estimate, remaining: w.remaining, spent: w.spent, custom: { ...w.custom }, steps: w.steps?.map(s => ({ ...s })) })
@@ -18,22 +22,22 @@ export function ItemRef({ id, showTitle = true, onOpen }: { id: string; showTitl
   return <span className="pd-itemref"><TypeIcon t={w.type} s={14} /><button type="button" className="pd-link" onClick={() => onOpen ? onOpen(id) : nav({ view: 'workitem', id }, w.project)}>{w.id}</button>{showTitle && <span className="pd-itemref-t"> - {w.title}</span>}</span>
 }
 
-export function WorkItemForm({ id, compact, onOpenFull, onClose }: { id: string; compact?: boolean; onOpenFull?: () => void; onClose?: () => void }) {
+export function WorkItemForm({ id, compact, onOpenFull, onClose, onNavigate }: { id: string; compact?: boolean; onOpenFull?: () => void; onClose?: () => void; onNavigate?: (id: string) => void }) {
   const st = useStore()
   const { items, db, canEdit, me, act } = st
   const w = items[id]
   const [tab, setTab] = useState<'form' | 'history'>('form')
   const [draft, setDraft] = useState<Draft | null>(w ? toDraft(w) : null)
-  const [editingTitle, setEditingTitle] = useState(false)
+  const [editing, setEditing] = useState(false)
   const lastId = useRef(id)
-  useEffect(() => { if (w && (lastId.current !== id || !dirtyRef.current)) { setDraft(toDraft(w)); lastId.current = id } }, [id, w])
+  useEffect(() => { if (w && (lastId.current !== id || !dirtyRef.current)) { if (lastId.current !== id) setEditing(false); setDraft(toDraft(w)); lastId.current = id } }, [id, w])
   useEffect(() => { if (w) st.pushRecent('workitem', w.id, `${w.id} - ${w.title}`) }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
   const dirty = !!(w && draft && JSON.stringify(toDraft(w)) !== JSON.stringify(draft))
   const dirtyRef = useRef(dirty)
   dirtyRef.current = dirty
   const save = () => { if (!w || !draft || !dirty) return; act(d => { ops.updateItem(d, d.me, w.id, { ...draft }) }, `${w.id} saved`) }
   useEffect(() => {
-    const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && dirtyRef.current) { e.preventDefault(); save() } }
+    const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && dirtyRef.current) { e.preventDefault(); save(); setEditing(false) } }
     document.addEventListener('keydown', k)
     return () => document.removeEventListener('keydown', k)
   })
@@ -78,73 +82,98 @@ export function WorkItemForm({ id, compact, onOpenFull, onClose }: { id: string;
     { label: 'Summarize discussion & history', icon: 'comment', onClick: () => st.askCopilot(`Summarize ${w.id}`, 'summarize', w.id) },
   ]
 
-  return <div className={'pd-form' + (compact ? ' compact' : '')}>
-    <div className="pd-form-title">
-      <div className="pd-form-titlerow">
-        <TypeIcon t={w.type} s={compact ? 18 : 22} />
-        <button type="button" className="pd-form-id" onClick={() => st.nav({ view: 'workitem', id: w.id }, w.project)} title="Open Work Item">{w.id}</button>
-        <span className="pd-form-dash">-</span>
-        {editingTitle && !ro ? <input className="pd-title-in" autoFocus value={draft.title} onChange={e => set({ title: e.target.value })} onBlur={() => setEditingTitle(false)} onKeyDown={e => { if (e.key === 'Enter') setEditingTitle(false) }} />
-          : <h2 className="pd-form-h" onClick={() => !ro && setEditingTitle(true)} title={ro ? undefined : 'Click to edit the title'}>{draft.title}</h2>}
-      </div>
-      <div className="pd-form-meta"><span>{typeDef(w.type).name}</span><span>·</span><Status type={w.type} s={w.status} /><span>·</span><span>Updated {relTime(w.updated)}</span>{w.resolution && <><span>·</span><span>Resolution: {w.resolution}</span></>}</div>
-    </div>
-    <div className="pd-form-toolbar">
-      {!ro && <Btn kind={dirty ? 'primary' : 'secondary'} icon="save" disabled={!dirty} onClick={save} title="Save (Ctrl+S)">Save</Btn>}
-      {dirty && <Btn kind="ghost" onClick={() => setDraft(toDraft(w))}>Cancel</Btn>}
-      <Menu items={acts.length ? acts.map(a => ({ label: `${a.name}  →  ${statusOpt(w.type, a.to).name}`, icon: a.signature && db.settings.esign ? 'sign' : 'right', onClick: () => doAction(a), disabled: ro })) : [{ label: 'No workflow actions available', disabled: true }]}
-        trigger={(_o, t) => <button type="button" className="pd-wf-btn" onClick={t} title="Workflow"><EnumLabel o={statusOpt(w.type, w.status)} /><I n="down" s={12} /></button>} />
-      <Btn kind="tool" icon="link" title="Link to…" disabled={ro} onClick={() => st.openDialog(close => <LinkDialog from={w.id} onClose={close} />)} />
-      <Btn kind="tool" icon="eye" title={watching ? 'Stop watching' : 'Watch'} className={watching ? 'on' : ''} onClick={() => act(d => { const x = d.items[w.id]; x.watchers = watching ? x.watchers.filter(u => u !== d.me) : [...x.watchers, d.me] }, watching ? 'You stopped watching ' + w.id : 'You are now watching ' + w.id)} />
-      {db.settings.copilot && <Menu items={aiItems} width={260} trigger={(_o, t) => <button type="button" className="pd-ai-btn" onClick={t} title="Polarion Copilot"><I n="ai" />AI<I n="down" s={12} /></button>} />}
-      <Menu items={moreItems} width={250} trigger={(_o, t) => <Btn kind="tool" icon="more" title="Actions" onClick={t} />} />
+  const roF = ro || !editing
+  const F = (label: string, value: ReactNode, req?: boolean) => <div className="pd-ff"><label>{req && <i>*</i>}{label}:</label><div className="pd-ff-v">{value}</div></div>
+  const pick = (value: string, opts: { id: string; name: string }[], on: (v: string) => void, empty?: string) => <select value={value} onChange={e => on(e.target.value)}>{empty !== undefined && <option value="">{empty}</option>}{opts.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select>
+  const parentLink = st.links.find(l => l.from === w.id && (l.role === 'parent' || l.role === 'has_parent'))
+  const cancelEdit = () => { setDraft(toDraft(w)); setEditing(false) }
+  const saveEdit = () => { save(); setEditing(false) }
+  const same = Object.values(items).filter(x => x.project === w.project && x.type === w.type).sort((a2, b2) => a2.id.localeCompare(b2.id, undefined, { numeric: true }))
+  const idx = same.findIndex(x => x.id === w.id)
+  const prevId = idx > 0 ? same[idx - 1].id : '', nextId = idx >= 0 && idx < same.length - 1 ? same[idx + 1].id : ''
+  const goTo = (x: string) => { if (!x) return; if (onNavigate) onNavigate(x); else st.nav({ view: 'workitem', id: x }, w.project) }
+  const prio = draft.priority
+  const statusCell = roF ? <span className="pd-ff-b"><Status type={w.type} s={w.status} /></span>
+    : <select value="" onChange={e => { const a = acts.find(x => x.id === e.target.value); if (a) doAction(a) }}><option value="">{statusOpt(w.type, w.status).name}</option>{acts.map(a => <option key={a.id} value={a.id}>{statusOpt(w.type, a.to).name} ({a.name})</option>)}</select>
+  const col3: ReactNode[] = isReq(w.type) ? [
+    F('ASIL', roF ? <b>{String(w.custom.asil || '')}</b> : pick(String(draft.custom.asil || ''), ASIL.map(a2 => ({ id: a2, name: a2 })), v => setC('asil', v), '')),
+    F('Component', roF ? <b>{String(w.custom.component || '')}</b> : pick(String(draft.custom.component || ''), COMPONENTS.map(a2 => ({ id: a2, name: a2 })), v => setC('component', v), '')),
+    F('Cybersecurity Relevant', <input type="checkbox" disabled={roF} checked={!!draft.custom.cybersecurity} onChange={e => setC('cybersecurity', e.target.checked)} />),
+    ...(w.type === 'systemrequirement' ? [F('Not Covered by SW Reqs', <input type="checkbox" disabled={roF} checked={!!draft.custom.noSoftwareCoverage} onChange={e => setC('noSoftwareCoverage', e.target.checked)} />)] : []),
+    ...(db.variantRules[w.id] ? [F('Variant Condition', <code className="pd-code">{db.features.find(f => f.id === db.variantRules[w.id])?.name}</code>)] : []),
+  ] : isTest(w.type) ? [
+    F('Test Type', roF ? <b>{String(w.custom.testType || '')}</b> : pick(String(draft.custom.testType || ''), ['Functional', 'Performance', 'Safety', 'Regression', 'Unit'].map(a2 => ({ id: a2, name: a2 })), v => setC('testType', v), '')),
+    F('Test Environment', roF ? <b>{String(w.custom.environment || '')}</b> : pick(String(draft.custom.environment || ''), ['SIL', 'HIL', 'Proving ground', 'Vehicle', 'CI'].map(a2 => ({ id: a2, name: a2 })), v => setC('environment', v), '')),
+  ] : w.type === 'risk' ? [] : [
+    F('Initial Estimate', roF ? <b>{w.estimate ? w.estimate + 'h' : ''}</b> : <input type="number" min={0} value={draft.estimate ?? ''} onChange={e => set({ estimate: e.target.value === '' ? undefined : Number(e.target.value) })} />),
+    F('Time Spent', <><b>{w.spent ? w.spent + 'h' : ''}</b>{!ro && <button type="button" className="pd-link sm" onClick={() => st.openDialog(close => <LogWorkDialog id={w.id} onClose={close} />)}>Log work</button>}</>),
+    F('Remaining Estimate', roF ? <b>{w.remaining ? w.remaining + 'h' : ''}</b> : <input type="number" min={0} value={draft.remaining ?? ''} onChange={e => set({ remaining: e.target.value === '' ? undefined : Number(e.target.value) })} />),
+    F('Due Date', roF ? <b>{fmtDate(w.due)}</b> : <input type="date" value={(draft.due || '').slice(0, 10)} onChange={e => set({ due: e.target.value ? e.target.value + 'T00:00:00.000Z' : undefined })} />),
+  ]
+
+  return <div className={'pd-form' + (compact ? ' compact' : '') + (editing ? ' editing' : '')}>
+    <div className="pd-tbar pd-form-tbar">
+      <PTool icon={ACT('edit.gif')} label="Edit" disabled={ro || editing} onClick={() => setEditing(true)} />
+      <Menu items={moreItems} width={250} trigger={(_o, t) => <PTool icon={ACT('actions.png')} arrow title="Actions" onClick={t} />} />
+      <PSep />
+      <span className="pd-tb-group"><PTool icon={ACT('save.gif')} label="Save" disabled={!editing || !dirty} onClick={saveEdit} title="Save (Ctrl+S)" /><PTool arrow disabled={!editing} title="Save options" /></span>
+      <PTool icon={ACT('cancel.gif')} label="Cancel" disabled={!editing} onClick={cancelEdit} />
+      {docOf && <><PSep /><PTool icon={img('ria/images/details/document.png')} label="Open in Document" onClick={() => st.nav({ view: 'doc', id: docOf.id, sub: w.id })} /></>}
       <span className="pd-flex" />
-      <Tabs small tabs={[{ id: 'form', label: 'Form' }, { id: 'history', label: 'History', count: db.history.filter(h => h.target === w.id).length }]} value={tab} onChange={setTab} />
-      {onOpenFull && <Btn kind="tool" icon="max" title="Open in full page" onClick={onOpenFull} />}
-      {onClose && <Btn kind="tool" icon="close" title="Close" onClick={onClose} />}
+      {db.settings.copilot && <Menu align="right" items={aiItems} width={260} trigger={(_o, t) => <PTool icon={img('ria/images/portal/copilot.svg')} className="pd-tb-inv" arrow title="Polarion Copilot" onClick={t} />} />}
+      <PTool icon={img('ria/images/fields/comments.png')} title="Comments" onClick={() => document.querySelector('.pd-form-body > .pd-section:last-child')?.scrollIntoView({ behavior: 'smooth' })} />
+      <PTool icon={img('ria/images/linking/link.png')} title="Link to…" disabled={ro} onClick={() => st.openDialog(close => <LinkDialog from={w.id} onClose={close} />)} />
+      <PTool icon={img('ria/images/fields/watches.png')} on={watching} title={watching ? 'Stop watching' : 'Watch'} onClick={() => act(d => { const x2 = d.items[w.id]; x2.watchers = watching ? x2.watchers.filter(u => u !== d.me) : [...x2.watchers, d.me] }, watching ? 'You stopped watching ' + w.id : 'You are now watching ' + w.id)} />
+      {onOpenFull && <PTool icon={img('ria/images/control/topScroll.svg')} title="Open in full page" onClick={onOpenFull} />}
+      <PSep />
+      <PTool icon={img('ria/images/control/history.png')} on={tab === 'history'} title="History" onClick={() => setTab(tab === 'history' ? 'form' : 'history')} />
+      <PSep />
+      <PTool icon={img('ria/images/control/prev_wi.gif')} title={prevId ? 'Previous: ' + prevId : 'Previous'} disabled={!prevId} onClick={() => goTo(prevId)} />
+      <PTool icon={img('ria/images/control/next_wi.gif')} title={nextId ? 'Next: ' + nextId : 'Next'} disabled={!nextId} onClick={() => goTo(nextId)} />
+      <PSep />
+      <PTool icon={ACT('refreshBtn.png')} arrow title="Refresh" onClick={() => st.toast(w.id + ' refreshed', 'info')} />
+      {onClose && <PTool icon={img('ria/images/details/close.png')} title="Close" onClick={onClose} />}
     </div>
     {tab === 'history' ? <HistoryTab id={w.id} /> : <div className="pd-form-body">
-      {!st.baseline && w.approvals.some(a => a.user === me.id && a.status === 'waiting') && <div className="pd-infobar"><I n="info" />Your approval is requested for this Work Item.<Btn small kind="primary" onClick={() => act(d => ops.setApproval(d, d.me, w.id, 'approved'), 'Approved ' + w.id)}>Approve</Btn><Btn small onClick={() => act(d => ops.setApproval(d, d.me, w.id, 'disapproved'), 'Disapproved ' + w.id)}>Disapprove</Btn></div>}
+      <div className="pd-wi-head">
+        <div className="pd-wi-head-top">
+          <span className="pd-wi-parent">{parentLink && <><img src={img('ria/images/enums/type_heading.png')} alt="" /><button type="button" onClick={() => goTo(parentLink.to)}>{parentLink.to}</button></>}</span>
+          <span className="pd-wi-dates">Created: <b>{isoMin(w.created)}</b>, Updated: <b>{isoMin(w.updated)}</b></span>
+        </div>
+        <div className="pd-form-titlerow">
+          <TypeIcon t={w.type} s={18} />
+          <button type="button" className="pd-form-id" onClick={() => st.nav({ view: 'workitem', id: w.id }, w.project)} title="Open Work Item">{w.id}</button>
+          <span className="pd-form-dash">-</span>
+          {editing ? <input className="pd-title-in" value={draft.title} onChange={e => set({ title: e.target.value })} aria-label="Title" />
+            : <h2 className="pd-form-h" onDoubleClick={() => !ro && setEditing(true)}>{draft.title}</h2>}
+        </div>
+      </div>
+      {!st.baseline && w.approvals.some(a2 => a2.user === me.id && a2.status === 'waiting') && <div className="pd-infobar"><I n="info" />Your approval is requested for this Work Item.<Btn small kind="primary" onClick={() => act(d => ops.setApproval(d, d.me, w.id, 'approved'), 'Approved ' + w.id)}>Approve</Btn><Btn small onClick={() => act(d => ops.setApproval(d, d.me, w.id, 'disapproved'), 'Disapproved ' + w.id)}>Disapprove</Btn></div>}
       {st.links.some(l => l.suspect && (l.from === w.id)) && <div className="pd-warnbar"><I n="warn" />An upstream Work Item linked to {w.id} has changed. Review the suspect link(s) below.</div>}
-      <Section title="Description">
-        {ro ? <div className="pd-desc" dangerouslySetInnerHTML={{ __html: w.description || '<span class="pd-muted">No description</span>' }} /> : <RichText html={draft.description} onChange={h => set({ description: h })} placeholder="Enter a description…" />}
-      </Section>
-      <Section title="Properties">
-        <div className="pd-grid2">
-          <Field label="Type"><span className="pd-enum"><TypeIcon t={w.type} s={14} />{typeDef(w.type).name}</span></Field>
-          <Field label="Status"><Status type={w.type} s={w.status} /></Field>
-          <Field label={isReq(w.type) ? 'Severity (MoSCoW)' : 'Severity'}>{ro ? <Severity type={w.type} s={w.severity} /> : <select value={draft.severity} onChange={e => set({ severity: e.target.value })}>{severitiesFor(w.type).map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select>}</Field>
-          <Field label="Priority">{ro ? PRIORITY.find(p => p.id === w.priority)?.name : <select value={draft.priority} onChange={e => set({ priority: e.target.value })}>{PRIORITY.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select>}</Field>
-          <Field label="Assignee">{ro ? <UserTag id={w.assignee[0]} /> : <select value={draft.assignee[0] || ''} onChange={e => set({ assignee: e.target.value ? [e.target.value] : [] })}><option value="">Unassigned</option>{db.users.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}</select>}</Field>
-          <Field label="Author"><UserTag id={w.author} /></Field>
-          <Field label="Created">{fmtDateTime(w.created)}</Field>
-          <Field label="Updated">{fmtDateTime(w.updated)}</Field>
-          <Field label="Due Date">{ro ? fmtDate(w.due) || '—' : <input type="date" value={(draft.due || '').slice(0, 10)} onChange={e => set({ due: e.target.value ? e.target.value + 'T00:00:00.000Z' : undefined })} />}</Field>
-          <Field label="Planned In"><PlannedIn value={draft.plannedIn} ro={ro} onChange={v => set({ plannedIn: v })} /></Field>
-          {!isReq(w.type) && !isTest(w.type) && w.type !== 'risk' && <>
-            <Field label="Initial Estimate">{ro ? (w.estimate ?? '—') + ' h' : <input type="number" min={0} value={draft.estimate ?? ''} onChange={e => set({ estimate: e.target.value === '' ? undefined : Number(e.target.value) })} />}</Field>
-            <Field label="Remaining Estimate">{ro ? (w.remaining ?? '—') + ' h' : <input type="number" min={0} value={draft.remaining ?? ''} onChange={e => set({ remaining: e.target.value === '' ? undefined : Number(e.target.value) })} />}</Field>
-            <Field label="Time Spent">{(w.spent ?? 0) + ' h'} <button type="button" className="pd-link sm" disabled={ro} onClick={() => st.openDialog(close => <LogWorkDialog id={w.id} onClose={close} />)}>Log work</button></Field>
-          </>}
+      <div className="pd-ff-grid">
+        <div className="pd-ff-col">
+          {F('Type', <span className="pd-ff-b"><TypeIcon t={w.type} s={16} />{typeDef(w.type).name}</span>, true)}
+          {F('Severity', roF ? <span className="pd-ff-b"><Severity type={w.type} s={w.severity} /></span> : pick(draft.severity, severitiesFor(w.type), v => set({ severity: v })), true)}
+          {isReq(w.type) && F('Verification Method', roF ? <b>{String(w.custom.verificationMethod || '')}</b> : pick(String(draft.custom.verificationMethod || ''), VERIFICATION.map(a2 => ({ id: a2, name: a2 })), v => setC('verificationMethod', v), ''))}
+          {F('Author', <b>{st.user(w.author).name}</b>)}
+          {F('Project', <b>{db.projects.find(p2 => p2.id === w.project)?.name}</b>)}
+          {F('Categories', <b>{(w.categories || []).join(', ')}</b>)}
         </div>
-      </Section>
-      {isReq(w.type) && <Section title="Custom Fields">
-        <div className="pd-grid2">
-          <Field label="ASIL">{ro ? String(w.custom.asil || '—') : <select value={String(draft.custom.asil || '')} onChange={e => setC('asil', e.target.value)}><option value="">—</option>{ASIL.map(a => <option key={a}>{a}</option>)}</select>}</Field>
-          <Field label="Verification Method">{ro ? String(w.custom.verificationMethod || '—') : <select value={String(draft.custom.verificationMethod || '')} onChange={e => setC('verificationMethod', e.target.value)}><option value="">—</option>{VERIFICATION.map(a => <option key={a}>{a}</option>)}</select>}</Field>
-          <Field label="Component">{ro ? String(w.custom.component || '—') : <select value={String(draft.custom.component || '')} onChange={e => setC('component', e.target.value)}><option value="">—</option>{COMPONENTS.map(a => <option key={a}>{a}</option>)}</select>}</Field>
-          {w.type === 'systemrequirement' && <Field label="Target Version">{ro ? String(w.custom.targetVersion || '—') : <select value={String(draft.custom.targetVersion || '')} onChange={e => setC('targetVersion', e.target.value)}><option value="">—</option>{VERSIONS.map(a => <option key={a}>{a}</option>)}</select>}</Field>}
-          {w.type === 'systemrequirement' && <Field label="Not Covered by Software Requirements"><input type="checkbox" disabled={ro} checked={!!draft.custom.noSoftwareCoverage} onChange={e => setC('noSoftwareCoverage', e.target.checked)} /></Field>}
-          <Field label="Cybersecurity relevant"><input type="checkbox" disabled={ro} checked={!!draft.custom.cybersecurity} onChange={e => setC('cybersecurity', e.target.checked)} /></Field>
-          {db.variantRules[w.id] && <Field label="Variant Condition"><code className="pd-code">{db.features.find(f => f.id === db.variantRules[w.id])?.name}</code></Field>}
+        <div className="pd-ff-col">
+          {F('Assignee(s)', roF ? <b>{w.assignee.map(a2 => st.user(a2).name).join(', ')}</b> : pick(draft.assignee[0] || '', db.users, v => set({ assignee: v ? [v] : [] }), ''))}
+          {F('Status', statusCell, true)}
+          {F('Resolution', <b>{w.resolution || ''}</b>)}
+          {F('Priority', roF ? <span className="pd-ff-b"><img className="pd-enum-ic" src={enumIcon(prio, 'priority')} alt="" />{PRIORITY.find(p2 => p2.id === prio)?.name} [{(PRIO_VAL[prio] ?? 50).toFixed(1)}]</span> : pick(draft.priority, PRIORITY.map(p2 => ({ id: p2.id, name: `${p2.name} [${(PRIO_VAL[p2.id] ?? 50).toFixed(1)}]` })), v => set({ priority: v })), true)}
+          {F('Planned In', <PlannedIn value={draft.plannedIn} ro={roF} onChange={v => set({ plannedIn: v })} />)}
+          {w.type === 'systemrequirement' && F('Target Version', roF ? <b>{String(w.custom.targetVersion || '')}</b> : pick(String(draft.custom.targetVersion || ''), VERSIONS.map(a2 => ({ id: a2, name: a2 })), v => setC('targetVersion', v), ''))}
         </div>
-      </Section>}
-      {isTest(w.type) && <Section title="Test Case Properties"><div className="pd-grid2">
-        <Field label="Test Type">{ro ? String(w.custom.testType || '—') : <select value={String(draft.custom.testType || '')} onChange={e => setC('testType', e.target.value)}>{['Functional', 'Performance', 'Safety', 'Regression', 'Unit'].map(a => <option key={a}>{a}</option>)}</select>}</Field>
-        <Field label="Test Environment">{ro ? String(w.custom.environment || '—') : <select value={String(draft.custom.environment || '')} onChange={e => setC('environment', e.target.value)}>{['SIL', 'HIL', 'Proving ground', 'Vehicle', 'CI'].map(a => <option key={a}>{a}</option>)}</select>}</Field>
-      </div></Section>}
-      {w.type === 'risk' && <RiskSection draft={draft} setC={setC} ro={ro} />}
-      {draft.steps && <Section title="Test Steps" count={draft.steps.length}><StepsEditor steps={draft.steps} ro={ro} onChange={s => set({ steps: s })} /></Section>}
+        <div className="pd-ff-col">{col3}</div>
+      </div>
+      <Section title="Description" right={!ro && !editing && <button type="button" className="pd-sec-edit" title="Edit" onClick={() => setEditing(true)}><img src={img('ria/images/portlet/portletEdit.png')} alt="Edit" /></button>}>
+        {roF ? <div className="pd-desc" dangerouslySetInnerHTML={{ __html: w.description || '' }} /> : <RichText html={draft.description} onChange={h => set({ description: h })} placeholder="Enter a description…" />}
+      </Section>
+      {w.type === 'risk' && <RiskSection draft={draft} setC={setC} ro={roF} />}
+      {draft.steps && <Section title="Test Steps" count={draft.steps.length}><StepsEditor steps={draft.steps} ro={roF} onChange={s => set({ steps: s })} /></Section>}
       <LinksSection id={w.id} ro={ro} />
       {isReq(w.type) && <TeamcenterSection w={w} ro={ro} />}
       {isTest(w.type) && <TestRecordsSection id={w.id} />}

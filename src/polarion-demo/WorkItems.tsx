@@ -5,18 +5,22 @@ import {
   runQuery, severitiesFor, statusOpt, stripHtml, targetsAllowed, typeDef, actionsFor, type Bubble, type WorkItem,
 } from './model'
 import * as ops from './ops'
-import { Btn, Dialog, Field, I, Menu, Severity, Status, Tabs, TypeIcon, UserTag, download, relTime, type MenuItem } from './ui'
+import { Btn, Dialog, Field, I, Menu, PTool, PSep, Severity, Status, TypeIcon, UserTag, download, relTime, type MenuItem } from './ui'
+import { ACT, enumIcon, img, typeIcon } from './assets'
 import { CreateItemDialog, WorkItemForm } from './WorkItemForm'
 
 type Col = { id: string; label: string; w?: number; render: (w: WorkItem, x: Ctx2) => ReactNode; sort?: (w: WorkItem, x: Ctx2) => string | number; edit?: 'title' | 'severity' | 'assignee' | 'status' }
-interface Ctx2 { links: ReturnType<typeof useStore>['links']; docOf: (id: string) => string | undefined; docs: ReturnType<typeof useStore>['db']['docs']; plans: ReturnType<typeof useStore>['db']['plans'] }
+interface Ctx2 { links: ReturnType<typeof useStore>['links']; docOf: (id: string) => string | undefined; docs: ReturnType<typeof useStore>['db']['docs']; plans: ReturnType<typeof useStore>['db']['plans']; userName: (id: string) => string }
 const COLS: Col[] = [
-  { id: 'id', label: 'ID', w: 96, render: w => <span className="pd-cell-id"><TypeIcon t={w.type} s={15} />{w.id}</span>, sort: w => w.id.replace(/\d+/, n => n.padStart(6, '0')) },
+  { id: 'id', label: 'ID', w: 104, render: w => <span className="pd-cell-id"><TypeIcon t={w.type} s={16} />{w.id}</span>, sort: w => w.id.replace(/\d+/, n => n.padStart(6, '0')) },
   { id: 'title', label: 'Title', render: w => <span className="pd-cell-title">{w.title}</span>, sort: w => w.title.toLowerCase(), edit: 'title' },
   { id: 'type', label: 'Type', w: 150, render: w => typeDef(w.type).name, sort: w => w.type },
-  { id: 'status', label: 'Status', w: 120, render: w => <Status type={w.type} s={w.status} />, sort: w => w.status, edit: 'status' },
+  { id: 'status', label: 'Status', w: 104, render: w => <Status type={w.type} s={w.status} />, sort: w => w.status, edit: 'status' },
   { id: 'severity', label: 'Severity', w: 110, render: w => <Severity type={w.type} s={w.severity} />, sort: w => severitiesFor(w.type).findIndex(s => s.id === w.severity), edit: 'severity' },
-  { id: 'priority', label: 'Priority', w: 90, render: w => PRIORITY.find(p => p.id === w.priority)?.name, sort: w => PRIORITY.findIndex(p => p.id === w.priority) },
+  { id: 'priority', label: 'Priority', w: 64, render: w => <span className="pd-enum"><img className="pd-enum-ic" src={enumIcon(w.priority, 'priority')} alt="" />{(PRIO_VAL[w.priority] ?? 50).toFixed(1)}</span>, sort: w => PRIORITY.findIndex(p => p.id === w.priority) },
+  { id: 'assignees', label: 'Assignee(s)', w: 110, render: (w, x) => w.assignee.map(a => x.userName(a)).join(', '), sort: w => w.assignee[0] || '' },
+  { id: 'initialEstimate', label: 'Initial Estimate', w: 100, render: w => (w.estimate ? w.estimate + 'h' : ''), sort: w => w.estimate || 0 },
+  { id: 'remainingEstimate', label: 'Remaining Estimate', w: 100, render: w => (w.remaining ? w.remaining + 'h' : ''), sort: w => w.remaining || 0 },
   { id: 'assignee', label: 'Assignee', w: 150, render: w => <UserTag id={w.assignee[0]} />, sort: w => w.assignee[0] || '', edit: 'assignee' },
   { id: 'author', label: 'Author', w: 140, render: w => <UserTag id={w.author} />, sort: w => w.author },
   { id: 'asil', label: 'ASIL', w: 76, render: w => w.custom.asil ? <span className={'pd-asil a' + String(w.custom.asil).slice(-1)}>{String(w.custom.asil).replace('ASIL ', '')}</span> : '', sort: w => String(w.custom.asil || '') },
@@ -24,13 +28,16 @@ const COLS: Col[] = [
   { id: 'verification', label: 'Verification', w: 100, render: w => String(w.custom.verificationMethod || ''), sort: w => String(w.custom.verificationMethod || '') },
   { id: 'rpn', label: 'RPN', w: 64, render: w => w.type === 'risk' ? <span className={'pd-rpn ' + rpnTone(rpn(w))}>{rpn(w)}</span> : '', sort: w => rpn(w) },
   { id: 'links', label: 'Links', w: 70, render: (w, x) => { const n = x.links.filter(l => l.from === w.id || l.to === w.id).length; const s = x.links.some(l => l.suspect && l.from === w.id); return <span className="pd-links-cell">{n}{s && <I n="warn" s={12} className="pd-warn-ic" />}</span> }, sort: (w, x) => x.links.filter(l => l.from === w.id || l.to === w.id).length },
-  { id: 'plannedIn', label: 'Planned In', w: 130, render: (w, x) => w.plannedIn.map(p => x.plans[p]?.name || p).join(', '), sort: w => w.plannedIn.join() },
+  { id: 'plannedIn', label: 'Planned In', w: 110, render: (w, x) => w.plannedIn.map(p => x.plans[p]?.name || p).join(', '), sort: w => w.plannedIn.join() },
   { id: 'document', label: 'Document', w: 170, render: (w, x) => x.docs[x.docOf(w.id) || '']?.title || '', sort: (w, x) => x.docOf(w.id) || '' },
   { id: 'due', label: 'Due Date', w: 100, render: w => fmtDate(w.due), sort: w => w.due || '' },
   { id: 'updated', label: 'Updated', w: 110, render: w => relTime(w.updated), sort: w => w.updated },
-  { id: 'created', label: 'Created', w: 100, render: w => fmtDate(w.created), sort: w => w.created },
+  { id: 'created', label: 'Created', w: 120, render: w => isoMin(w.created), sort: w => w.created },
 ]
-const DEFAULT_COLS = ['id', 'title', 'status', 'severity', 'assignee', 'asil', 'links', 'updated']
+const DEFAULT_COLS = ['id', 'title', 'status', 'priority', 'severity', 'assignees', 'plannedIn', 'initialEstimate', 'remainingEstimate', 'created']
+const PRIO_VAL: Record<string, number> = { highest: 90, high: 70, medium: 50, low: 30, lowest: 10 }
+/** "2026-12-01 06:00" as shown in Polarion tables. */
+const isoMin = (iso?: string) => { if (!iso) return ''; const d = new Date(iso); if (isNaN(d.getTime())) return iso; const p = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}` }
 
 const BUBBLE_FIELDS: { id: string; label: string; options: () => { id: string; name: string }[] }[] = [
   { id: 'type', label: 'Type', options: () => TYPES.map(t => ({ id: t.id, name: t.name })) },
@@ -77,7 +84,7 @@ export function WorkItemsView() {
   }, [route.sub]) // eslint-disable-line react-hooks/exhaustive-deps
   const query = lucene ? luceneText : bubblesToQuery(bubbles, text)
   const result = useQueryResult(query)
-  const x: Ctx2 = { links, docOf, docs: db.docs, plans: db.plans }
+  const x: Ctx2 = { links, docOf, docs: db.docs, plans: db.plans, userName: (id: string) => st.user(id).name }
   const sorted = useMemo(() => {
     const c = COLS.find(k => k.id === sort.col) || COLS[0]
     return [...result].sort((a, b) => { const va = c.sort ? c.sort(a, x) : 0, vb = c.sort ? c.sort(b, x) : 0; return (va < vb ? -1 : va > vb ? 1 : 0) * sort.dir })
@@ -99,6 +106,8 @@ export function WorkItemsView() {
     const up = () => { document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up) }
     document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up)
   }
+  const quickType = ((bubbles.find(b => b.field === 'type')?.values[0]) || 'systemrequirement') as WorkItem['type']
+  const create = (t: string) => st.openDialog(close => <CreateItemDialog onClose={close} type={t as WorkItem['type']} onCreated={id => setSelected(id)} />)
   const exportItems: MenuItem[] = [
     { label: 'Export to Excel (round-trip)', icon: 'download', onClick: () => { download('workitems.csv', toCsv(sorted, visibleCols, x), 'text/csv'); st.toast(`${sorted.length} Work Items exported to workitems.csv`) } },
     { label: 'Export to Word (table)', icon: 'download', onClick: () => { download('workitems.doc', '<html><meta charset="utf-8"><body><table border="1" cellpadding="4"><tr>' + visibleCols.map(c => `<th>${c.label}</th>`).join('') + '</tr>' + sorted.map(w => '<tr>' + visibleCols.map(c => `<td>${cellText(c, w, x)}</td>`).join('') + '</tr>').join('') + '</table></body></html>', 'application/msword'); st.toast('workitems.doc downloaded') } },
@@ -109,50 +118,64 @@ export function WorkItemsView() {
   ]
 
   return <div className="pd-wi" onKeyDown={onKey} tabIndex={-1}>
-    <div className="pd-querybar">
-      {lucene ? <div className="pd-lucene"><span className="pd-lucene-l">Query</span><input value={luceneText} onChange={e => { setLuceneText(e.target.value); setSavedName('') }} spellCheck={false} placeholder="e.g. type:systemrequirement AND status:draft" /></div> :
-        <div className="pd-bubbles">
-          {bubbles.map((b, i) => <BubbleChip key={b.field + i} b={b} onChange={nb => setBubbles(bs => bs.map((x2, j) => (j === i ? nb : x2)))} onRemove={() => setBubbles(bs => bs.filter((_, j) => j !== i))} />)}
-          <Menu width={200} items={BUBBLE_FIELDS.filter(f => !bubbles.some(b => b.field === f.id)).map(f => ({ label: f.label, onClick: () => setBubbles(bs => [...bs, { field: f.id, values: [] }]) }))} trigger={(_o, t) => <button type="button" className="pd-bubble-add" onClick={t}><I n="plus" s={12} />Add criterion</button>} />
-          <input className="pd-bubble-text" placeholder="Search text…" value={text} onChange={e => setText(e.target.value)} />
-        </div>}
-      <button type="button" className={'pd-qtoggle' + (lucene ? ' on' : '')} title="Switch between visual query builder and Lucene query" onClick={() => { if (!lucene) setLuceneText(query); setLucene(!lucene) }}>{lucene ? 'Visual' : 'Lucene'}</button>
-      <Menu align="right" width={300} items={() => [
-        { label: 'Saved Queries', header: true },
-        ...db.queries.map(q => ({ label: q.name, icon: q.shared ? 'users' : 'me', onClick: () => loadSaved(q.query, q.name) })),
+    <div className="pd-tbar pd-wi-tbar">
+      {canEdit && <>
+        <PTool icon={typeIcon(quickType)} plus title={'Create ' + typeDef(quickType).name} onClick={() => create(quickType)} />
+        <PTool icon={typeIcon('systemtestcase')} plus title="Create System Test Case" onClick={() => create('systemtestcase')} />
+        <Menu width={230} items={TYPES.map(t => ({ label: t.name, icon: <TypeIcon t={t.id} s={14} />, onClick: () => create(t.id) }))} trigger={(_o, t) => <PTool icon={img('ria/images/createBtn.png')} arrow title="Create" onClick={t} />} />
+      </>}
+      <Menu width={250} items={[
+        { label: 'Bulk Edit' + (checked.length ? ` (${checked.length})` : ''), icon: 'edit', disabled: !canEdit || !checked.length, onClick: () => st.openDialog(close => <BulkEditDialog ids={checked} onClose={close} />) },
+        { label: 'Customize Table…', icon: 'columns', onClick: () => st.openDialog(close => <ColumnsDialog cols={cols} onClose={close} onSave={setCols} />) },
         { label: '', sep: true },
-        { label: 'Save current query…', icon: 'save', onClick: () => { const n = window.prompt('Name of the saved query', savedName || 'My query'); if (n) st.act(d => { d.queries.push({ id: 'q' + Date.now(), name: n, query, shared: false }) }, 'Query saved') } },
-      ]} trigger={(_o, t) => <Btn kind="tool" icon="star" title="Saved queries" onClick={t} />} />
-    </div>
-    <div className="pd-wi-toolbar">
-      <Tabs small tabs={[{ id: 'table', label: 'Table', icon: 'table' }, { id: 'tree', label: 'Tree', icon: 'tree' }, { id: 'matrix', label: 'Matrix', icon: 'matrix' }]} value={mode} onChange={setMode} />
-      <span className="pd-sep-v" />
-      {canEdit && <Btn kind="primary" icon="plus" onClick={() => st.openDialog(close => <CreateItemDialog onClose={close} type={(bubbles.find(b => b.field === 'type')?.values[0] as WorkItem['type']) || 'systemrequirement'} onCreated={id => setSelected(id)} />)}>Create</Btn>}
-      {canEdit && <Btn icon="edit" disabled={!checked.length} onClick={() => st.openDialog(close => <BulkEditDialog ids={checked} onClose={close} />)}>Bulk Edit{checked.length ? ` (${checked.length})` : ''}</Btn>}
-      <Menu items={exportItems} width={240} trigger={(_o, t) => <Btn icon="download" onClick={t}>Export<I n="down" s={12} /></Btn>} />
-      <Btn icon="columns" onClick={() => st.openDialog(close => <ColumnsDialog cols={cols} onClose={close} onSave={setCols} />)}>Columns</Btn>
+        ...exportItems,
+      ]} trigger={(_o, t) => <PTool icon={ACT('actions.png')} arrow title="Actions" onClick={t} />} />
+      <PSep />
+      <span className="pd-tb-group"><PTool icon={ACT('save.gif')} label="Save" disabled /><PTool arrow disabled title="Save options" /></span>
+      <PTool icon={ACT('cancel.gif')} label="Cancel" disabled />
+      <div className="pd-qbox">
+        {lucene ? <input className="pd-qbox-lucene" value={luceneText} onChange={e => { setLuceneText(e.target.value); setSavedName('') }} spellCheck={false} placeholder="type:systemrequirement AND status:draft" aria-label="Query" /> : <>
+          <Menu width={200} items={BUBBLE_FIELDS.filter(f => !bubbles.some(b => b.field === f.id)).map(f => ({ label: f.label, onClick: () => setBubbles(bs => [...bs, { field: f.id, values: [] }]) }))} trigger={(_o, t) => <button type="button" className="pd-qbox-add" title="Add criterion" onClick={t}><img src={img('ria/images/bubble_panel/addBubble.png')} alt="Add criterion" /></button>} />
+          {bubbles.map((b, i) => <BubbleChip key={b.field + i} b={b} onChange={nb => setBubbles(bs => bs.map((x2, j) => (j === i ? nb : x2)))} onRemove={() => setBubbles(bs => bs.filter((_, j) => j !== i))} />)}
+          <input className="pd-qbox-text" value={text} onChange={e => setText(e.target.value)} aria-label="Search text" />
+        </>}
+        <Menu align="right" width={300} items={() => [
+          { label: 'Saved Queries', header: true },
+          ...db.queries.map(q => ({ label: q.name, icon: q.shared ? 'users' : 'me', onClick: () => loadSaved(q.query, q.name) })),
+          { label: '', sep: true },
+          { label: lucene ? 'Use Visual Query Builder' : 'Edit as Lucene Query', icon: 'code', onClick: () => { if (!lucene) setLuceneText(query); setLucene(!lucene) } },
+          { label: 'Save current query…', icon: 'save', onClick: () => { const n = window.prompt('Name of the saved query', savedName || 'My query'); if (n) st.act(d => { d.queries.push({ id: 'q' + Date.now(), name: n, query, shared: false }) }, 'Query saved') } },
+        ]} trigger={(_o, t) => <button type="button" className="pd-qbox-menu" title="Saved queries" onClick={t}><img src={img('ria/images/bubble_panel/savedQueriesMenu.png')} alt="Saved queries" /></button>} />
+      </div>
+      <button type="button" className="pd-qbox-go" title="Search"><img src={img('ria/images/searchButtonIcon.png')} alt="Search" /></button>
+      <div className="pd-found"><span>{sorted.length} found</span>{savedName ? <b title={savedName}>{savedName}</b> : <button type="button" onClick={() => st.toast('All ' + sorted.length + ' Work Items are loaded.', 'info')}>Load all</button>}</div>
       <span className="pd-flex" />
-      {savedName && <span className="pd-tag"><I n="star" s={12} />{savedName}</span>}
-      <span className="pd-muted">{sorted.length} {sorted.length === 1 ? 'item' : 'items'}</span>
+      <PTool icon={img('ria/images/table/vertical.png')} arrow title="Customize Table" onClick={() => st.openDialog(close => <ColumnsDialog cols={cols} onClose={close} onSave={setCols} />)} />
+      <PSep />
+      <PTool icon={img('ria/images/details/table.gif')} on={mode === 'table'} title="Table" onClick={() => setMode('table')} />
+      <PTool icon={img('ria/images/details/treetable.gif')} on={mode === 'tree'} title="Tree" onClick={() => setMode('tree')} />
+      <PTool icon={img('ria/images/table/horizontal.png')} on={mode === 'matrix'} title="Matrix" onClick={() => setMode('matrix')} />
+      <PSep />
+      <PTool icon={ACT('refreshBtn.png')} arrow title="Refresh" onClick={() => st.toast('Work Items refreshed', 'info')} />
     </div>
     {mode === 'matrix' ? <MatrixView /> :
       <div className="pd-split">
         <div className="pd-split-a" style={{ height: sel ? split + '%' : '100%' }} ref={tableRef}>
-          {mode === 'table' ? <table className="pd-table pd-wit">
-            <thead><tr><th className="pd-chk"><input type="checkbox" aria-label="Select all" checked={checked.length > 0 && checked.length === sorted.length} onChange={e => setChecked(e.target.checked ? sorted.map(w => w.id) : [])} /></th>
-              {visibleCols.map(c => <th key={c.id} style={c.w ? { width: c.w } : undefined} onClick={() => setSort(s => ({ col: c.id, dir: s.col === c.id ? (s.dir === 1 ? -1 : 1) : 1 }))} className="pd-sortable">{c.label}{sort.col === c.id && <I n={sort.dir === 1 ? 'up' : 'down'} s={10} />}</th>)}</tr></thead>
+          {mode === 'table' ? <table className="pd-table pd-wit pd-ptable">
+            <thead><tr><th className="pd-lnk" /><th className="pd-chk"><input type="checkbox" aria-label="Select all" checked={checked.length > 0 && checked.length === sorted.length} onChange={e => setChecked(e.target.checked ? sorted.map(w => w.id) : [])} /></th>
+              {visibleCols.map(c => <th key={c.id} style={c.w ? { width: c.w } : undefined} onClick={() => setSort(s => ({ col: c.id, dir: s.col === c.id ? (s.dir === 1 ? -1 : 1) : 1 }))} className="pd-sortable"><span className="pd-th-l">{c.label}</span>{sort.col === c.id && <img className="pd-th-sort" src={img(sort.dir === 1 ? 'ria/images/treetable/ascending.gif' : 'ria/images/treetable/descending.gif')} alt="" />}</th>)}<th className="pd-fill" /></tr></thead>
             <tbody>{sorted.map(w => <tr key={w.id} className={(sel === w.id ? 'sel ' : '') + (checked.includes(w.id) ? 'chk' : '')} onClick={() => setSelected(w.id)} onDoubleClick={() => st.nav({ view: 'workitem', id: w.id })}>
+              <td className="pd-lnk" onClick={e => { e.stopPropagation(); try { navigator.clipboard.writeText(location.href.replace(/workitems.*$/, 'workitem/' + w.id)) } catch { /* clipboard blocked */ } st.toast('Link to ' + w.id + ' copied', 'info') }} title="Copy link"><img src={img('ria/images/linking/link.png')} alt="" /></td>
               <td className="pd-chk" onClick={e => e.stopPropagation()}><input type="checkbox" aria-label={'Select ' + w.id} checked={checked.includes(w.id)} onChange={e => setChecked(c => e.target.checked ? [...c, w.id] : c.filter(y => y !== w.id))} /></td>
               {visibleCols.map(c => <td key={c.id} onDoubleClick={e => { if (c.edit && canEdit) { e.stopPropagation(); setEditCell({ id: w.id, col: c.id }) } }} className={c.edit && canEdit ? 'pd-editable' : ''}>
                 {editCell && editCell.id === w.id && editCell.col === c.id ? <InlineEditor w={w} col={c.edit!} onDone={() => setEditCell(null)} /> : c.render(w, x)}
-              </td>)}
+              </td>)}<td className="pd-fill" />
             </tr>)}</tbody>
           </table> : <TreeTable items={sorted} sel={sel} onSel={setSelected} />}
           {sorted.length === 0 && <div className="pd-empty"><I n="search" s={28} /><b>No Work Items match the query</b><code className="pd-code">{query}</code></div>}
         </div>
-        {sel && <><div className="pd-splitter" onMouseDown={startDrag} title="Drag to resize" /><div className="pd-split-b"><WorkItemForm id={sel} onOpenFull={() => st.nav({ view: 'workitem', id: sel })} onClose={() => setSelected(null)} /></div></>}
+        {sel && <><div className="pd-splitter" onMouseDown={startDrag} title="Drag to resize" /><div className="pd-split-b"><WorkItemForm id={sel} onOpenFull={() => st.nav({ view: 'workitem', id: sel })} onNavigate={setSelected} /></div></>}
       </div>}
-    {mode !== 'matrix' && sel === null && sorted.length > 0 && <div className="pd-hint-bottom"><I n="info" s={13} />Select a Work Item to open its form · double-click a Title, Status, Severity or Assignee cell for in-line editing · use ↑ ↓ to move</div>}
   </div>
 }
 
@@ -294,8 +317,7 @@ export function WorkItemPage({ id }: { id: string }) {
   const st = useStore()
   const w = st.items[id]
   if (!w) return <div className="pd-page"><div className="pd-empty"><I n="warn" s={28} /><b>Work Item {id} not found</b>{st.baseline && <div>It did not exist at baseline “{st.baseline.name}”.</div>}<Btn onClick={() => st.nav({ view: 'workitems' })}>Back to Work Items</Btn></div></div>
-  return <div className="pd-page pd-wi-page">
-    <div className="pd-backbar"><button type="button" className="pd-link" onClick={() => st.nav({ view: 'workitems', sub: 'type:' + w.type })}><I n="left" s={12} />{typeDef(w.type).name}s</button></div>
+  return <div className="pd-wi-full">
     <WorkItemForm id={id} />
   </div>
 }

@@ -109,9 +109,9 @@
 
 ## NEXT (다음 할 일)
 0. [완료] 공통 틀 1:1 (헤더·사이드바·톱니·Create New·폰트·아이콘). 데이터 버전 DB_VERSION=8 (스페이스를 실제 V-Model처럼 재배치)
-1. [다음] Work Items 화면: 실제는 상단 아이콘 툴바 + 쿼리 입력줄 + 표 + **하단 분할 상세(폼)**. 표 헤더 #f0f0ee 12px/700, 행 32px, 선택 #d1fff2
-2. WI 폼: 회색 제목영역(#f3f3f0) + 3열 필드 그리드(라벨 오른쪽 정렬) + Description 섹션 바, 툴바(Edit/⚙▾/Save/Cancel/Open in Document …)
-3. 문서 목록(스페이스 Index): 툴바(+ New, ⚙▾, Reuse/Branch/Combine/Move/Delete, Export▾) + 표(Title, Name (ID), Revision, Author, Created, Updated By, Updated, Space Owner) + "N items found"
+1. [완료] Work Items 화면: 아이콘 툴바(빠른생성·+▾·⚙▾·Save/Cancel·쿼리상자·N found/Load all·표/트리/매트릭스·새로고침) + 실제 기본 열 + 하단 분할 폼. 공용 PTool/PSep(ui.tsx), .pd-tbar/.pd-ptable CSS
+2. [완료] WI 폼: 보기모드+Edit(편집모드에서 Save/Cancel), 툴바 아이콘, 회색 제목영역(부모·Created/Updated), 3열 필드 격자(*필수 빨강), 섹션 바(실제 필드 아이콘), 상태 변경=편집모드의 Status 드롭다운(워크플로 액션)
+3. [다음] 문서 목록(스페이스 Index): 툴바(+ New, ⚙▾, Reuse/Branch/Combine/Move/Delete, Export▾) + 표(Title, Name (ID), Revision, Author, Created, Updated By, Updated, Space Owner) + "N items found"
 4. LiveDoc: dle 아이콘 툴바, 왼쪽 거터, 오른쪽 사이드패널(헤더 바 + ⚙ ⊗)
 5. Home: "Welcome to the … Project" + 토픽 카드 + Project Overview/Activities
 6. 관리자: 회색 테마(#343432), 관리 내비(Return to Project/Global Administration/Help, 항목 아이콘)
