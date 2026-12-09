@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { MyPolarionPage, ProjectHome } from './Home'
+import { MyPolarionPage, ProjectHome, RepoHome } from './Home'
 import { DashboardPage } from './Dashboard'
 import { TemplateReport } from './ReportPages'
 import { useStore, useProjectItems, type Route, type View } from './store'
@@ -117,6 +117,7 @@ export function Shell() {
 
   const toggle = (id: string) => setExpanded(e => ({ ...e, [id]: !e[id] }))
   const fq = navQ.trim().toLowerCase()
+  const T = route.view === 'repohome' ? { topics: [{ id: 'repohome', label: 'Home', icon: NAV.home, route: { view: 'repohome' } as Route }], lower: [{ id: 'r-docs', label: 'Documents & Pages', icon: NAV.documents, route: { view: 'documents' } as Route }, { id: 'r-wi', label: 'Work Items', icon: NAV.workitems, route: { view: 'workitems' } as Route }], extras: [] as NavNode[] } : tree
   const filt = (ns: NavNode[]): NavNode[] => !fq ? ns : ns.flatMap(n => {
     const hit = n.label.toLowerCase().includes(fq)
     const kids = n.children ? filt(n.children) : []
@@ -135,7 +136,7 @@ export function Shell() {
     const open = fq ? true : !!expanded[n.id]
     const has = !!n.children && n.children.length > 0
     return <li key={n.id}>
-      <div className={'pd-nav-row' + (depth ? ' sub' : '') + (n.id === activeId ? ' sel' : '')} style={depth ? { paddingLeft: 20 + (depth - 1) * 18 } : undefined}>
+      <div className={'pd-nav-row' + (depth ? ' sub' : '') + (n.id === activeId || (n.id === 'repohome' && route.view === 'repohome') ? ' sel' : '')} style={depth ? { paddingLeft: 20 + (depth - 1) * 18 } : undefined}>
         {has ? <button type="button" className={'pd-nav-tw' + (open ? ' open' : '')} aria-label={open ? 'Collapse' : 'Expand'} onClick={() => toggle(n.id)} /> : <span className="pd-nav-tw" />}
         <button type="button" className="pd-nav-btn" onClick={() => { setSelId(n.id); if (n.route) nav(n.route); if (has && !open) toggle(n.id) }} title={n.label}>
           {navIcon(n, depth)}<span className="pd-nav-label">{hlNav(n.label)}</span>{n.badge !== undefined && <span className="pd-nav-badge">{n.badge}</span>}
@@ -179,9 +180,9 @@ export function Shell() {
               <span className="pd-nav-uname"><small>{me.name}</small><b>My Polarion</b></span>
             </button>}
             <div className="pd-nav-scroll">
-              <ul className="pd-nav-tree">{filt(tree.topics).map(n => renderNode(n, 0))}</ul>
+              <ul className="pd-nav-tree">{filt(T.topics).map(n => renderNode(n, 0))}</ul>
               <div className="pd-nav-sep" />
-              <ul className="pd-nav-tree">{filt(tree.lower).map(n => renderNode(n, 0))}{(more || fq) && filt(tree.extras).map(n => renderNode(n, 0))}</ul>
+              <ul className="pd-nav-tree">{filt(T.lower).map(n => renderNode(n, 0))}{(more || fq) && filt(T.extras).map(n => renderNode(n, 0))}</ul>
               {!fq && <button type="button" className="pd-nav-more" onClick={() => setMore(!more)}><img src={more ? PORTAL.collapseMore : PORTAL.expandMore} alt="" />{more ? 'Collapse' : 'Expand'}</button>}
             </div>
           </>}
@@ -298,6 +299,7 @@ function Content() {
   const { route, db } = useStore()
   switch (route.view) {
     case 'home': return <ProjectHome />
+    case 'repohome': return <RepoHome />
     case 'mypolarion': return <MyPolarionPage />
     case 'workitems': return <WorkItemsView />
     case 'workitem': return <WorkItemPage id={route.id || ''} />
@@ -332,6 +334,7 @@ function useCrumb(): { path?: string; title?: string; icon?: ReactNode; big?: bo
   switch (r.view) {
     case 'home': return big(NAV.home, 'Home')
     case 'mypolarion': return big(img('ria/images/topicIcons/users.svg'), 'My Polarion')
+    case 'repohome': return big(NAV.home, 'Home')
     case 'workitems': return r.sub?.startsWith('type:') ? { path: 'Work Items', title: typeDef(r.sub.slice(5)).name, icon: <TypeIcon t={r.sub.slice(5)} s={16} /> } : big(NAV.workitems, 'Work Items')
     case 'workitem': { const w = items[r.id || '']; return { title: w ? `${w.id} - ${w.title}` : r.id, icon: w ? <TypeIcon t={w.type} s={16} /> : undefined } }
     case 'documents': return r.id ? small(SMALL.index, 'Index', spaceLabel(r.id)) : big(NAV.documents, 'Documents & Pages')
@@ -375,15 +378,15 @@ function ProjectSelector() {
   const openDlg = () => { setOpen(false); st.openDialog(close => <OpenProjectDialog onClose={close} />) }
   const recent = [...db.projects.filter(p => p.id !== project.id), project]
   return <div className="pd-psel" ref={ref}>
-    <button type="button" className="pd-psel-btn" style={{ background: project.color }} onClick={() => setOpen(!open)} aria-expanded={open} title={project.group.join(' / ') + ' / ' + project.name}>
+    {st.route.view === 'repohome' ? <button type="button" className="pd-psel-btn repo" onClick={() => setOpen(!open)} aria-expanded={open} title="Default Repository"><b>Default Repository</b><span className="pd-caret-w" /></button> : <button type="button" className="pd-psel-btn" style={{ background: project.color }} onClick={() => setOpen(!open)} aria-expanded={open} title={project.group.join(' / ') + ' / ' + project.name}>
       <img className="pd-psel-vm" src={NAV.vmodel} alt="" />
       <b>{project.name}</b>
       <span className="pd-caret-w" />
-    </button>
+    </button>}
     {open && <div className="pd-psel-pop pd-pp">
       <div className="pd-pp-h"><i>Recent</i><span /></div>
       {recent.slice(0, -1).map(p => <button type="button" key={p.id} className="pd-pp-i" onClick={() => { setOpen(false); nav({ view: 'home' }, p.id) }}><img src={img('ria/images/projectlist/project_closed.gif')} alt="" />{p.name}</button>)}
-      <button type="button" className="pd-pp-i" onClick={openDlg}><img src={img('ria/images/repository_persp.gif')} alt="" />Repository</button>
+      <button type="button" className="pd-pp-i" onClick={() => { setOpen(false); nav({ view: 'repohome' }) }}><img src={img('ria/images/repository_persp.gif')} alt="" />Repository</button>
       <button type="button" className="pd-pp-i" onClick={() => { setOpen(false); nav({ view: 'home' }) }}><img src={img('ria/images/projectlist/project_closed.gif')} alt="" />{project.name}</button>
       <div className="pd-pp-h"><i>Actions</i><span /></div>
       <button type="button" className="pd-pp-i act" onClick={() => { setOpen(false); st.toast('The New Project wizard (template, location, ID) is not available in this demo', 'info') }}><img src={img('ria/images/control/new_project.gif')} alt="" />Create New Project</button>

@@ -1561,3 +1561,20 @@ button.pd-nav-tw.open { background-image: url('./img/ria/images/tree/T-_lite.svg
 .pd-rp-wi { flex-wrap: wrap; }
 .pd-rp-wi > span:first-of-type { white-space: nowrap; }
 .pd-rp-statusrow .pd-rp-pie { margin-right: -40px; }
+
+/* Repository home (Default Repository) */
+.pd-psel-btn.repo { background: transparent; padding-left: 12px; }
+.pd-repo-tip { display: flex; flex-direction: column; gap: 12px; margin: 10px 8px 0; padding: 10px 8px; border: 1px dotted #ddd; font: italic 12px var(--pd-font); color: #777; }
+.pd-repo-tip b { font-weight: 700; }
+.pd-repo-q { text-align: center; font: 700 13.33px var(--pd-font); margin: 22px 0 10px; }
+.pd-repo-grid { margin: 0 auto; border-collapse: collapse; }
+.pd-repo-grid td { padding: 6px 8px; vertical-align: top; }
+.pd-repo-grid tr.sep td { padding: 0 0 6px 120px; }
+.pd-repo-grid tr.sep span { display: block; width: 640px; border-top: 1px solid #ddd; }
+.pd-repo-pic { padding: 0; border: 0; background: none; cursor: pointer; }
+.pd-repo-ext { display: flex; flex-direction: column; align-items: center; margin: 30px 8px; padding: 12px; border: 1px dotted #ddd; font: italic 12px/16px var(--pd-font); color: #777; }
+.pd-repo-ext > b { color: #555; }
+.pd-repo-ext b.l { color: #007993; }
+.pd-psel:has(.pd-psel-btn.repo) { flex: 0 0 auto; min-width: 198px; }
+.pd-psel-btn.repo b { overflow: visible; text-overflow: clip; font-size: 14px; }
+.pd-repo-grid tr.sep span { display: none; }

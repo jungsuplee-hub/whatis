@@ -139,3 +139,28 @@ export function MyPolarionPage() {
     </div>
   </div>
 }
+
+// Repository ("Default Repository") home page of a fresh Polarion 2612 installation.
+export function RepoHome() {
+  const st = useStore()
+  const [tools, setTools] = useState(false)
+  const R = (f: string) => img('repohome/' + f)
+  const pic = (f: string, w: number, alt: string, onClick?: () => void) => onClick ? <button type="button" className="pd-repo-pic" onClick={onClick} title={alt}><img src={R(f)} alt={alt} style={{ width: w }} /></button> : <img src={R(f)} alt={alt} style={{ width: w }} />
+  const video = (t: string) => st.toast('Tutorial video "' + t + '" opens on the Siemens support site', 'info')
+  return <div className="pd-home pd-repo">
+    <div className="pd-home-tools">
+      <button type="button" className="pd-home-exp" onClick={() => setTools(!tools)}>{tools ? 'Collapse Tools' : 'Expand Tools'}</button>
+      {tools && <div className="pd-home-toolbar"><button type="button" onClick={() => st.toast('The repository home is a Classic Wiki page in the Default Space of the repository', 'info')}><img src={ACT('edit.gif')} alt="" />Edit</button></div>}
+    </div>
+    <h1 className="pd-home-h1">Start writing your content here</h1>
+    <div className="pd-repo-tip"><b>GETTING STARTED TIP</b><span>Administrators/Managers of a new Polarion ALM installation: you can replace this content, and any content on this page with your own to make it the wiki portal for your organization.</span></div>
+    <p className="pd-repo-q">Can't wait to start playing with Polarion ALM? How deep do you want to go?</p>
+    <table className="pd-repo-grid"><tbody>
+      <tr><td>{pic('TimeIsShort.png', 266, 'Time is short: Show me a fully functional project.')}</td><td>{pic('ProjectDrivePilot.png', 140, 'Open Drive Pilot project', () => st.nav({ view: 'home' }, 'drivepilot'))}</td><td>{pic('ProjectElibrary.png', 159, 'Open E-Library project', () => st.toast('The E-Library sample project (Agile template) is not installed in this demo repository', 'info'))}</td><td /></tr>
+      <tr><td>{pic('IveGotTime.png', 266, "I've got time: Toss me in deep end now!")}</td><td>{pic('CreateNewProject.png', 140, 'Create New Project', () => st.toast('The New Project wizard is not available in this demo', 'info'))}</td><td /><td /></tr>
+      <tr className="sep"><td colSpan={4}><span /></td></tr>
+      <tr><td>{pic('TutorialVideos.png', 266, 'Tutorial Videos: Show me how it works.')}</td><td>{pic('VideoPortal.png', 140, 'Polarion Portal: Introduction', () => video('Polarion Portal: Introduction'))}</td><td>{pic('VideoLiveDocs.png', 140, 'Polarion LiveDoc Documents', () => video('Polarion LiveDoc Documents'))}</td><td>{pic('WatchAll.png', 140, 'Watch All Videos', () => video('All Videos'))}</td></tr>
+    </tbody></table>
+    <div className="pd-repo-ext"><b>Polarion Extension Portal</b><span>Easily extend the out-of-box functionality of Polarion solutions.</span><span>Custom-configured project templates, connectivity with popular IDEs, information import/export...</span><span>you'll find all of these and more on the <b className="l">Polarion Extension Portal</b>.</span></div>
+  </div>
+}

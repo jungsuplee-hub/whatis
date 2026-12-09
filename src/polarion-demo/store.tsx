@@ -5,7 +5,7 @@ import { Login } from './Login'
 
 export type View =
   | 'home' | 'mypolarion' | 'workitems' | 'workitem' | 'documents' | 'doc' | 'pages' | 'page' | 'plans' | 'plan' | 'testruns' | 'testrun'
-  | 'collections' | 'collection' | 'baselines' | 'builds' | 'repository' | 'timesheet' | 'wiki' | 'variants' | 'search' | 'admin' | 'traceability'
+  | 'collections' | 'collection' | 'baselines' | 'builds' | 'repository' | 'timesheet' | 'wiki' | 'variants' | 'search' | 'admin' | 'traceability' | 'repohome'
 export interface Route { view: View; id?: string; sub?: string; q?: string }
 export interface Toast { id: number; text: string; kind: 'ok' | 'info' | 'warn' }
 export interface CopilotReq { id: number; prompt: string; intent?: string; target?: string }
