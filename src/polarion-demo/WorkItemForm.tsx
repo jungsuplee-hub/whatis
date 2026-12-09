@@ -341,7 +341,7 @@ export function SignDialog({ what, action, onClose, onSign }: { what: string; ac
     <label className="pd-check"><input type="checkbox" checked={ok} onChange={e => setOk(e.target.checked)} /> I confirm my identity and that this signature is the legally binding equivalent of my handwritten signature. <span className="pd-muted">(Re-authentication is simulated in this demo.)</span></label>
   </Dialog>
 }
-function ResolutionDialog({ action, onClose, onOk }: { action: string; onClose: () => void; onOk: (r: string) => void }) {
+export function ResolutionDialog({ action, onClose, onOk }: { action: string; onClose: () => void; onOk: (r: string) => void }) {
   const [r, setR] = useState(action === 'Reject' ? 'Invalid' : 'Done')
   return <Dialog title={action} onClose={onClose} width={420} footer={<><Btn onClick={onClose}>Cancel</Btn><Btn kind="primary" onClick={() => onOk(r)}>{action}</Btn></>}>
     <p>The workflow action requires the field <b>Resolution</b>.</p>

@@ -118,7 +118,9 @@
 7. [완료] 목록 화면 1:1: 공용 ListBar(ui.tsx: New·쿼리상자·검색·N found·우측·새로고침▾) + .pd-lt 표 + 하단 분할 상세 — Test Runs(Status/ID/Title/Type/Group ID/Author/Created↓/Finished On, Manage Templates), Plans(트리 Name/Status/Progress 막대/Due Date↑), Baselines(New·Compare·Show Comparison Reports, Head / Current 행, Actions, "N Baseline(s)" 푸터), Collections(Name/Author/Created↓/Updated/Closed On, 하단 "No Collection selected.")
 8. [완료] Dashboard(Dashboard.tsx): 템플릿 Dashboard 페이지 1:1 — Current Release/Current Iteration(진행 중 플랜, 없으면 주황 경고 "There is no Release In Progress."), Issue / Change Requests Activity (1 year) 꺾은선(SVG) + 정보 박스 + "in Process" 차트. 브레드크럼 "Default Space ▸ Dashboard". 기존 위젯 대시보드는 Expand Tools ▸ Edit (Widget Editor) → route page/home sub=widgets
 9. [완료] 프로젝트 선택기: 실제 드롭다운(Recent: 다른 프로젝트·Repository·현재 / Actions: Create New Project·Open Project or Project Group, 아이콘 projectlist/project_closed.gif 등) + "Open Project or Project Group" 대화상자(All/My Projects 탭, 필터, Default Repository 트리, 녹색 안내 박스, Cancel). 실측 /tmp/pol/probe_psel.mjs
-10. [다음] Global Home(16-global-home.jpg), My Polarion, 검색 결과, 다이얼로그 크롬 공통화, Work Item 폼 세부(링크/댓글 섹션) 재점검
+10. [완료] LiveDoc 작업항목 표시 = 실제(굵은 "ID - Title" + 설명 + 오른쪽 필드줄 "심각도, 상태, ASIL, [Approvals], [Attachments]", 선택 시 민트 #d2fff3 + 녹색 바), 사이드바 = 실제 compact "Work Item Properties"(Fields: *Severity/*Status 드롭다운(워크플로), Links: Edit Links + 역할별 목록, Documents/Hyperlinks/Linked Revisions). 실측: /tmp/pol/capture6.mjs (HSLEE_TEST Software Requirement Specification의 HSA01-510)
+11. [다음] (사용자 요청: 많이 쓰는 기능부터) 새 작업항목 = 실제처럼 하단 폼 인라인 생성(Title: 입력, Save▾/Cancel), WI 편집모드 섹션(Comments 입력, Approvals/Linked Work Items 편집행), 내비 검색 실시간 트리 필터 + 검색결과 페이지, My Polarion, 공통 다이얼로그. 실측 캡처 /tmp/pol/shots4 (43b-new-wi-tall, 46-search, 46a-search-typing, 47-mypolarion)
+12. (보류) Global Home(16-global-home.jpg), My Polarion, 검색 결과, 다이얼로그 크롬 공통화, Work Item 폼 세부(링크/댓글 섹션) 재점검
 - 비교 방법: 원격 `/tmp/pol/demoshots.mjs <outdir> [shot,...]`로 데모 캡처 → tgz → download_file → 로컬 `/tmp/join.py`로 풀기 → Read로 실제 캡처와 비교
 1. (스크린샷 수령 전) 좌측 내비 트리 + 헤더 툴바 정합부터 보강.
 2. 스크린샷 수령 시 해당 화면 1:1 정합을 최우선으로.

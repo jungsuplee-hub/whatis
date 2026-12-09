@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useStore } from './store'
 import {
-  DOC_STATUS, DOC_WORKFLOW, TYPES, esc, fmtDate, fmtDateTime, isReq, outline, rpn, rpnTone, runQuery, statusOpt, stripHtml, typeDef, uid, wordDiff,
+  DOC_STATUS, DOC_WORKFLOW, TYPES, actionsFor, esc, fmtDate, fmtDateTime, isReq, outline, roleDef, rpn, rpnTone, runQuery, severitiesFor, statusOpt, stripHtml, typeDef, uid, wordDiff,
   type Block, type DNode, type Doc, type TypeId, type WorkItem,
 } from './model'
 import * as ops from './ops'
-import { Avatar, Btn, Dialog, EnumLabel, Field, I, Menu, PTool, PSep, SidePanel, Status, TypeIcon, UserTag, download, relTime, type MenuItem } from './ui'
+import { Avatar, Btn, Dialog, EnumLabel, Field, I, Menu, PTool, PSep, Severity, SidePanel, Status, TypeIcon, UserTag, download, relTime, type MenuItem } from './ui'
 import { ACT, DLE, SMALL, docIcon, img, typeIcon } from './assets'
-import { ItemRef, SignDialog, WorkItemForm } from './WorkItemForm'
+import { ItemRef, LinkDialog, ResolutionDialog, SignDialog } from './WorkItemForm'
 import { CreateBaselineDialog } from './Config'
 
 const docStatus = (s: string) => DOC_STATUS.find(x => x.id === s) || DOC_STATUS[0]
@@ -265,7 +265,7 @@ export function DocView({ id }: { id: string }) {
         </div>}
       </div>
       {side && <SidePanel className="pd-doc-side" iconImg={img(panel === 'wi' ? 'ria/images/sidebars/workitemsIcon.png' : panel === 'comments' ? 'ria/images/sidebars/comments.png' : panel === 'sign' ? 'ria/images/sidebars/signatures/signatures.png' : panel === 'history' ? 'ria/images/control/history.png' : 'ria/images/sidebars/documents.png')} actions={<><img className="pd-sp-ic" src={img('ria/images/control/pinned.png')} alt="" title="Pinned" /><img className="pd-sp-ic" src={img('ria/images/control/options.png')} alt="" title="Options" /><img className="pd-sp-ic x" src={img('ria/images/details/close.png')} alt="" title="Close" onClick={() => setSide(false)} /></>} title={<select className="pd-sp-select" value={panel} onChange={e => setPanel(e.target.value as Panel)} aria-label="Sidebar panel"><option value="wi">Work Item Properties</option><option value="comments">Comments ({openComments})</option><option value="props">Document Properties</option><option value="sign">Approvals &amp; Signatures</option><option value="history">History &amp; Baselines</option><option value="variants">Variants</option></select>}>
-        {panel === 'wi' && (selWi ? <WorkItemForm key={selWi} id={selWi} compact onOpenFull={() => st.nav({ view: 'workitem', id: selWi })} /> : <div className="pd-pad pd-muted">Select a Work Item in the document to see and edit its properties, links, approvals and comments here.</div>)}
+        {panel === 'wi' && (selWi ? <DocWiProps key={selWi} id={selWi} /> : <div className="pd-pad pd-muted">Select a Work Item in the document to see and edit its properties, links, approvals and comments here.</div>)}
         {panel === 'comments' && <DocComments doc={doc} sel={sel} onSelect={b => { setSel(b); document.getElementById('blk-' + b)?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }} />}
         {panel === 'props' && <DocProps doc={doc} blocks={blocks} />}
         {panel === 'sign' && <DocSignatures doc={doc} me={me.id} onAction={runDocAction} />}
@@ -309,19 +309,15 @@ function DocBlock({ b, num, selected, dim, comments, editable, frozen, onSelect,
       const changedInMaster = frozen && (frozen.title !== w.title || frozen.description !== w.description)
       body = <div className={'pd-dwi t-' + w.type}>
         <div className="pd-dwi-head">
-          <button type="button" className="pd-dwi-id" onClick={e => { e.stopPropagation(); st.nav({ view: 'workitem', id: w.id }) }} title="Open Work Item"><TypeIcon t={w.type} s={15} />{w.id}</button>
-          <span className="pd-dwi-num">{num}</span>
-          <span className="pd-dwi-title" contentEditable={editable} suppressContentEditableWarning onBlur={e => { const t = e.currentTarget.textContent || ''; if (editable && t !== w.title) act(d => ops.updateItem(d, d.me, w.id, { title: t })) }}>{title}</span>
-          <span className="pd-flex" />
+          <span className="pd-dwi-idt"><button type="button" className="pd-dwi-id" onClick={e => { e.stopPropagation(); st.nav({ view: 'workitem', id: w.id }) }} title="Open Work Item">{w.id}</button>{' - '}<span className="pd-dwi-title" contentEditable={editable} suppressContentEditableWarning onBlur={e => { const t = e.currentTarget.textContent || ''; if (editable && t !== w.title) act(d => ops.updateItem(d, d.me, w.id, { title: t })) }}>{title}</span></span>
           {frozen && <span className="pd-tag" title="Referenced Work Item frozen at the branch revision"><I n="lock" s={11} />frozen</span>}
           {changedInMaster && <span className="pd-tag warn" title="The master Work Item changed after branching">changed in master</span>}
           {suspect && <span className="pd-suspect" title="Has suspect links"><I n="warn" s={12} /></span>}
-          {w.approvals.some(a => a.status === 'waiting') && <span className="pd-tag light" title="Approval pending"><I n="users" s={11} />{w.approvals.filter(a => a.status === 'approved').length}/{w.approvals.length}</span>}
-          <Status type={w.type} s={status} />
         </div>
         <div className="pd-dwi-desc" contentEditable={editable} suppressContentEditableWarning onBlur={e => { const h = e.currentTarget.innerHTML; if (editable && h !== w.description) act(d => ops.updateItem(d, d.me, w.id, { description: h })) }} dangerouslySetInnerHTML={{ __html: desc }} />
         {w.type === 'risk' && <div className="pd-dwi-risk">S {String(w.custom.severityRating)} · O {String(w.custom.occurrenceRating)} · D {String(w.custom.detectionRating)} · <span className={'pd-rpn ' + rpnTone(rpn(w))}>RPN {rpn(w)}</span></div>}
         {w.steps && w.steps.length > 0 && w.steps[0].step && <table className="pd-dwi-steps"><thead><tr><th>#</th><th>Step</th><th>Expected Result</th></tr></thead><tbody>{w.steps.map((s, i) => <tr key={i}><td>{i + 1}</td><td>{s.step}</td><td>{s.expected}</td></tr>)}</tbody></table>}
+        <div className="pd-dwi-fields"><Severity type={w.type} s={w.severity} />, <Status type={w.type} s={status} />{isReq(w.type) ? <>, {w.custom.asil ? <span>{String(w.custom.asil)}</span> : <span className="e">[ASIL]</span>}</> : null}, {w.approvals.length ? <span title="Approvals">{w.approvals.filter(a => a.status === 'approved').length}/{w.approvals.length} approved</span> : <span className="e">[Approvals]</span>}, {w.attachments.length ? <span>{w.attachments.length} attachment(s)</span> : <span className="e">[Attachments]</span>}</div>
       </div>
     }
   } else if (b.kind === 'table') {
@@ -669,4 +665,46 @@ function docHtml(doc: Doc, blocks: Block[], items: Record<string, WorkItem>) {
     return ''
   }).join('\n')
   return `<html><head><meta charset="utf-8"><title>${esc(doc.title)}</title><style>body{font-family:Arial;font-size:11pt}h1{font-size:16pt}h2{font-size:13pt}</style></head><body><h1 style="font-size:22pt">${esc(doc.title)}</h1><p style="color:#666">Status: ${docStatus(doc.status).name} · Exported from Polarion 2612 on ${new Date().toLocaleDateString('en-US')}</p>${body}</body></html>`
+}
+
+// Compact "Work Item Properties" sidebar of the LiveDoc editor (measured on 2612):
+// [icon] ID - Title · Fields (*Severity, *Status …) · Links (Edit Links, grouped by role) · Documents
+function DocWiProps({ id }: { id: string }) {
+  const st = useStore()
+  const { items, links, db, act, canEdit } = st
+  const w = items[id]
+  if (!w) return null
+  const run = (aid: string) => {
+    const a = actionsFor(w.type, w.status).find(x => x.id === aid)
+    if (!a) return
+    const msg = `${w.id}: ${a.name} → ${statusOpt(w.type, a.to).name}`
+    const go = (extra: Partial<WorkItem> = {}) => act(d => { ops.runAction(d, d.me, w.id, a.id, extra); if (a.signature && db.settings.esign) ops.signItem(d, d.me, w.id, a.name === 'Approve' ? 'Approved' : a.name) }, msg)
+    if (a.signature && db.settings.esign) st.openDialog(close => <SignDialog what={`${w.id} - ${w.title}`} action={a.name} onClose={close} onSign={() => { close(); go() }} />)
+    else if (a.requires?.includes('resolution')) st.openDialog(close => <ResolutionDialog action={a.name} onClose={close} onOk={res => { close(); go({ resolution: res }) }} />)
+    else go()
+  }
+  const groups: Record<string, string[]> = {}
+  links.filter(l => l.from === id).forEach(l => { const k = roleDef(l.role).name; (groups[k] = groups[k] || []).push(l.to) })
+  links.filter(l => l.to === id).forEach(l => { const k = roleDef(l.role).opposite; (groups[k] = groups[k] || []).push(l.from) })
+  const docs = Object.values(db.docs).filter(d => d.blocks.some(b => b.kind === 'wi' && b.wi === id))
+  const ro = !canEdit
+  return <div className="pd-dwp">
+    <div className="pd-dwp-t"><TypeIcon t={w.type} s={16} /><b>{w.id}</b>{' - '}<button type="button" className="pd-dwp-a" onClick={() => st.nav({ view: 'workitem', id })}>{w.title}</button></div>
+    <div className="pd-dwp-h"><span>Fields</span></div>
+    <div className="pd-dwp-row"><label><i>*</i>Severity:</label><span className="pd-dwp-sel"><Severity type={w.type} s={w.severity} /><select value={w.severity} disabled={ro} aria-label="Severity" onChange={e => { const v = e.target.value; act(d => ops.updateItem(d, d.me, id, { severity: v }), `${id} saved`) }}>{severitiesFor(w.type).map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select></span></div>
+    <div className="pd-dwp-row"><label><i>*</i>Status:</label><span className="pd-dwp-sel"><Status type={w.type} s={w.status} /><select value="" disabled={ro} aria-label="Status" onChange={e => { if (e.target.value) run(e.target.value) }}><option value="">{statusOpt(w.type, w.status).name}</option>{actionsFor(w.type, w.status).map(a => <option key={a.id} value={a.id}>{a.name} → {statusOpt(w.type, a.to).name}</option>)}</select></span></div>
+    {isReq(w.type) && <div className="pd-dwp-row"><label>ASIL:</label><span className="pd-dwp-v">{String(w.custom.asil || '')}</span></div>}
+    <div className="pd-dwp-row"><label>Assignee:</label><span className="pd-dwp-v">{w.assignee.map(u => st.user(u).name).join(', ')}</span></div>
+    <div className="pd-dwp-h"><span>Links</span></div>
+    <button type="button" className="pd-dwp-edit" disabled={ro} onClick={() => st.openDialog(close => <LinkDialog from={id} onClose={close} />)}>Edit Links</button>
+    {Object.entries(groups).sort(([a], [b]) => a.localeCompare(b)).map(([role, ids]) => <div key={role} className="pd-dwp-lg"><b>{role}</b>
+      {ids.map(o => <div key={o} className="pd-dwp-li">{items[o] ? <TypeIcon t={items[o].type} s={14} /> : null}<span>{o}</span>{' - '}<button type="button" className="pd-dwp-a" onClick={() => st.nav({ view: 'workitem', id: o })}>{items[o]?.title || ''}</button></div>)}
+    </div>)}
+    <div className="pd-dwp-h"><span>Documents</span></div>
+    {docs.map(d => <div key={d.id} className="pd-dwp-li"><img src={docIcon(d.docType)} alt="" /><button type="button" className="pd-dwp-a" onClick={() => st.nav({ view: 'doc', id: d.id })}>{d.title}</button></div>)}
+    <div className="pd-dwp-h"><span>Hyperlinks</span></div>
+    {w.hyperlinks.map(h => <div key={h.url} className="pd-dwp-li"><span>{h.role}</span>{' - '}<a className="pd-dwp-a" href={h.url} target="_blank" rel="noreferrer">{h.url}</a></div>)}
+    <div className="pd-dwp-h"><span>Linked Revisions</span></div>
+    {db.commits.filter(c => c.items.includes(id)).map(c => <div key={c.hash} className="pd-dwp-li"><span>{c.hash.slice(0, 8)}</span>{' - '}{c.message}</div>)}
+  </div>
 }
