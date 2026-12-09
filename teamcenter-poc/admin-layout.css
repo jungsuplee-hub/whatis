@@ -32,3 +32,23 @@
 @media(max-width:900px){.ex-split{grid-template-columns:minmax(220px,40%) minmax(0,60%)}.ex-card-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.ex-detail-actions .cmd{font-size:10px}.ex-main-toolbar .cmd{font-size:10px}.ex-detail-title h2{font-size:16px}}
 @media(max-width:650px){.ex-split{display:flex;flex-direction:column;overflow:auto}.ex-primary{max-height:220px;min-height:110px;border-right:0;border-bottom:2px solid var(--line);flex:none}.ex-detail{min-height:370px;flex:1;overflow:visible}.ex-body{overflow:visible;min-height:220px}.ex-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ex-card-grid .aw-recent-card{height:145px}.ex-breadcrumb .cmd{font-size:12px}.ex-breadcrumb{padding:0 5px;min-height:35px;overflow:auto;white-space:nowrap}.ex-main-toolbar{min-height:45px}.ex-detail-head{padding:8px;gap:5px}.aw-launcher-v3 .launcher-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.aw-launcher-v3 .launch-search{padding:6px}.ex-split.max-details .ex-detail{min-height:100%}}
 .aw-explorer-header .global-search{visibility:hidden}.aw-explorer-header [data-action="natural-search"],.aw-explorer-header [data-action="dashboard-edit"]{display:none}.aw-explorer-header .brand .brand-mark{background:transparent;border:0;color:#d2e8ef;box-shadow:none}.aw-explorer-header .brand-mark .ico{width:29px;height:29px}
+/* Admin home measurements from the supplied 1719 x 864 reference.
+   Keep explicit PoC identification and a native fullscreen command. */
+@media(min-width:1400px){
+ .aw-header .header-actions{gap:0;margin-left:0}
+ .aw-header .header-actions button{min-width:28px;padding:3px}
+ .aw-header .header-actions .ico{width:18px;height:18px}
+ .aw-header .active-change{padding:3px 8px!important;font-size:10px;min-height:24px!important}
+ .aw-header .divider-line{margin:0 4px;height:24px}
+ .aw-header .poc-mark{min-width:84px;margin-left:3px;letter-spacing:.2px}
+ .aw-header .poc-mark small{font-size:8px}
+ .aw-home .aw-widget-head{height:38px}
+ .aw-home .aw-widget-head h2{font-size:14px;letter-spacing:0}
+ .aw-recent-card .recent-title{font-size:14px;line-height:20px}
+ .aw-recent-card .recent-picture{transform:translateY(-2px)}
+ .aw-recent-card .recent-picture .visual-icon{width:55px;height:55px}
+ .aw-recent-card .recent-meta{line-height:16px}
+ .aw-home .aw-widget[data-panel=reports] .aw-report{max-width:none}
+}
+.aw-nav button:focus-visible,.aw-widget button:focus-visible,.ex-shell button:focus-visible{outline:2px solid #009fbd;outline-offset:-2px}
+.ex-root-table tbody tr:focus-visible,.ex-body tr:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
