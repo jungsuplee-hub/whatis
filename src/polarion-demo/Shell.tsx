@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { ProjectHome } from './Home'
 import { useStore, useProjectItems, type Route, type View } from './store'
 import { I, Avatar, TypeIcon, Dialog, Btn, relTime } from './ui'
 import { TYPES, typeDef, stripHtml, type TypeId } from './model'
@@ -281,7 +282,7 @@ function CreateNewDialog({ onClose }: { onClose: () => void }) {
 function Content() {
   const { route } = useStore()
   switch (route.view) {
-    case 'home': return <PageView id="home" />
+    case 'home': return <ProjectHome />
     case 'mypolarion': return <MyPolarion />
     case 'workitems': return <WorkItemsView />
     case 'workitem': return <WorkItemPage id={route.id || ''} />

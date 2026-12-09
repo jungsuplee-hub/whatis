@@ -113,8 +113,8 @@
 2. [완료] WI 폼: 보기모드+Edit(편집모드에서 Save/Cancel), 툴바 아이콘, 회색 제목영역(부모·Created/Updated), 3열 필드 격자(*필수 빨강), 섹션 바(실제 필드 아이콘), 상태 변경=편집모드의 Status 드롭다운(워크플로 액션)
 3. [완료] 문서 목록(스페이스 Index): 툴바(+ New, ⚙▾, Reuse/Branch/Combine/Move/Delete, Export▾) + 표(Title, Name (ID), Revision, Author, Created, Updated By, Updated, Space Owner) + "N items found"
 4. [완료] LiveDoc: 테두리 없는 dle 아이콘 툴바, 흰 캔버스+54px 회색 거터(블록별 link.png + 종류 아이콘 type_heading/toc/타입아이콘, 실제 dle_init iframe DOM 실측 x15/x35), 사이드패널 헤더(32px 아이콘·pinned/options/close.png). 실측 스크립트 /tmp/pol/probe_doc2.mjs
-5. [다음] Home: "Welcome to the … Project" + 토픽 카드 + Project Overview/Activities
-6. 관리자: 회색 테마(#343432), 관리 내비(Return to Project/Global Administration/Help, 항목 아이콘)
+5. [완료] Home(Home.tsx ProjectHome): 실제 V-Model Home 페이지 1:1 — 템플릿 원형 이미지(img/home/*.png, 실제 page-attachment에서 받음), "Welcome to the <i>Drive Pilot</i> Project"(700 30px/50px #000028), 토픽 8개(링크 #007993 + 실제 문구), Project Overview/Activities 박스(700 23px, #f3f3f0, 44px), 활동 목록(아바타 50px, "N day(s) ago", Show more), Expand Tools. Dashboard 내비는 기존 위젯 페이지(page:home) 유지. 실측 스크립트 /tmp/pol/probe_home2.mjs
+6. [다음] 관리자: 회색 테마(#343432), 관리 내비(Return to Project/Global Administration/Help, 항목 아이콘)
 - 비교 방법: 원격 `/tmp/pol/demoshots.mjs <outdir> [shot,...]`로 데모 캡처 → tgz → download_file → 로컬 `/tmp/join.py`로 풀기 → Read로 실제 캡처와 비교
 1. (스크린샷 수령 전) 좌측 내비 트리 + 헤더 툴바 정합부터 보강.
 2. 스크린샷 수령 시 해당 화면 1:1 정합을 최우선으로.
