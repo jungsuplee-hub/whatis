@@ -348,9 +348,9 @@ export function PolarionMark() {
 }
 
 function ProjectSelector() {
-  const { db, project, nav } = useStore()
+  const st = useStore()
+  const { db, project, nav } = st
   const [open, setOpen] = useState(false)
-  const [q, setQ] = useState('')
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!open) return
@@ -358,24 +358,55 @@ function ProjectSelector() {
     document.addEventListener('mousedown', h)
     return () => document.removeEventListener('mousedown', h)
   }, [open])
-  const groups: Record<string, typeof db.projects> = {}
-  db.projects.filter(p => p.name.toLowerCase().includes(q.toLowerCase())).forEach(p => { const g = p.group.join(' / '); (groups[g] = groups[g] || []).push(p) })
+  const openDlg = () => { setOpen(false); st.openDialog(close => <OpenProjectDialog onClose={close} />) }
+  const recent = [...db.projects.filter(p => p.id !== project.id), project]
   return <div className="pd-psel" ref={ref}>
     <button type="button" className="pd-psel-btn" style={{ background: project.color }} onClick={() => setOpen(!open)} aria-expanded={open} title={project.group.join(' / ') + ' / ' + project.name}>
       <img className="pd-psel-vm" src={NAV.vmodel} alt="" />
       <b>{project.name}</b>
       <span className="pd-caret-w" />
     </button>
-    {open && <div className="pd-psel-pop">
-      <div className="pd-psel-search"><I n="search" /><input autoFocus placeholder="Filter projects" value={q} onChange={e => setQ(e.target.value)} /></div>
-      <div className="pd-psel-tree">
-        <div className="pd-psel-root"><I n="globe" />Repository</div>
-        {Object.entries(groups).map(([g, ps]) => <div key={g} className="pd-psel-group"><div className="pd-psel-gname"><I n="folder" />{g}</div>
-          {ps.map(p => <button type="button" key={p.id} className={'pd-psel-item' + (p.id === project.id ? ' sel' : '')} onClick={() => { setOpen(false); nav({ view: 'home' }, p.id) }}><span className="pd-proj-ic sm" style={{ background: p.color }}>{p.prefix}</span><span><b>{p.name}</b><small>{p.description}</small></span></button>)}
-        </div>)}
-      </div>
+    {open && <div className="pd-psel-pop pd-pp">
+      <div className="pd-pp-h"><i>Recent</i><span /></div>
+      {recent.slice(0, -1).map(p => <button type="button" key={p.id} className="pd-pp-i" onClick={() => { setOpen(false); nav({ view: 'home' }, p.id) }}><img src={img('ria/images/projectlist/project_closed.gif')} alt="" />{p.name}</button>)}
+      <button type="button" className="pd-pp-i" onClick={openDlg}><img src={img('ria/images/repository_persp.gif')} alt="" />Repository</button>
+      <button type="button" className="pd-pp-i" onClick={() => { setOpen(false); nav({ view: 'home' }) }}><img src={img('ria/images/projectlist/project_closed.gif')} alt="" />{project.name}</button>
+      <div className="pd-pp-h"><i>Actions</i><span /></div>
+      <button type="button" className="pd-pp-i act" onClick={() => { setOpen(false); st.toast('The New Project wizard (template, location, ID) is not available in this demo', 'info') }}><img src={img('ria/images/control/new_project.gif')} alt="" />Create New Project</button>
+      <button type="button" className="pd-pp-i act" onClick={openDlg}><img src={img('ria/images/openProject.png')} alt="" />Open Project or Project Group</button>
     </div>}
   </div>
+}
+
+function OpenProjectDialog({ onClose }: { onClose: () => void }) {
+  const st = useStore()
+  const { db, project, nav, me } = st
+  const [tab, setTab] = useState<'all' | 'my'>('all')
+  const [q, setQ] = useState('')
+  const [shut, setShut] = useState<Record<string, boolean>>({})
+  const ps = db.projects.filter(p => (tab === 'all' || p.lead === me.id || p.id === project.id) && (!q || p.name.toLowerCase().includes(q.toLowerCase())))
+  const groups: Record<string, typeof ps> = {}
+  ps.forEach(p => { const g = p.group.join(' / '); (groups[g] = groups[g] || []).push(p) })
+  const go = (id: string) => { onClose(); nav({ view: 'home' }, id) }
+  return <Dialog title="Open Project or Project Group" onClose={onClose} width={575} footer={<button type="button" className="pd-op-cancel" onClick={onClose}>Cancel</button>}>
+    <div className="pd-op">
+      <div className="pd-op-l">
+        <div className="pd-op-tabs"><b>Show:</b><button type="button" className={tab === 'all' ? 'on' : ''} onClick={() => setTab('all')}>All Projects</button><button type="button" className={tab === 'my' ? 'on' : ''} onClick={() => setTab('my')}>My Projects</button></div>
+        <div className="pd-op-tree">
+          <div className="pd-op-filter"><img src={img('ria/images/filter.png')} alt="" /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Type filter text" aria-label="Filter projects" /></div>
+          <div className="pd-op-n"><img src={img('ria/images/repository_persp.gif')} alt="" /><span>Default Repository</span></div>
+          {Object.entries(groups).map(([g, list]) => <div key={g}>
+            <div className="pd-op-n l1"><button type="button" className="pd-op-tw" onClick={() => setShut(s => ({ ...s, [g]: !s[g] }))}>{shut[g] ? '▸' : '▾'}</button><span className="pd-op-folder" /><span>{g}</span></div>
+            {!shut[g] && list.map(p => <button type="button" key={p.id} className={'pd-op-n l2' + (p.id === project.id ? ' sel' : '')} onClick={() => go(p.id)}><img src={img('ria/images/projectlist/project_closed.gif')} alt="" /><span>{p.name}</span></button>)}
+          </div>)}
+        </div>
+      </div>
+      <div className="pd-op-r">
+        <div className="pd-op-hint"><b>You can open the scope of the information you want to work with:</b><div><img src={img('ria/images/projectlist/project_closed.gif')} alt="" />Project</div><div><span className="pd-op-folder" />Project Group</div><div><img src={img('ria/images/repository_persp.gif')} alt="" />SVN Repository</div></div>
+        <div className="pd-op-act"><b>Actions</b><button type="button" onClick={() => st.toast('The New Project wizard is not available in this demo', 'info')}><img src={img('ria/images/control/new_project.gif')} alt="" />Create New Project</button></div>
+      </div>
+    </div>
+  </Dialog>
 }
 
 function AccountDialog({ onClose }: { onClose: () => void }) {
