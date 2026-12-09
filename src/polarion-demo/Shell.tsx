@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ProjectHome } from './Home'
+import { DashboardPage } from './Dashboard'
 import { useStore, useProjectItems, type Route, type View } from './store'
 import { I, Avatar, TypeIcon, Dialog, Btn, relTime } from './ui'
 import { TYPES, typeDef, stripHtml, type TypeId } from './model'
@@ -289,7 +290,7 @@ function Content() {
     case 'documents': return <DocumentsView />
     case 'doc': return <DocView id={route.id || ''} />
     case 'pages': return <PagesView />
-    case 'page': return <PageView id={route.id || ''} />
+    case 'page': return route.id === 'home' && route.sub !== 'widgets' ? <DashboardPage /> : <PageView id={route.id || ''} />
     case 'plans': return <PlansView />
     case 'plan': return <PlanView id={route.id || ''} />
     case 'testruns': return <TestRunsView />
@@ -321,7 +322,7 @@ function useCrumb(): { path?: string; title?: string; icon?: ReactNode; big?: bo
     case 'workitem': { const w = items[r.id || '']; return { title: w ? `${w.id} - ${w.title}` : r.id, icon: w ? <TypeIcon t={w.type} s={16} /> : undefined } }
     case 'documents': return r.id ? small(SMALL.index, 'Index', spaceLabel(r.id)) : big(NAV.documents, 'Documents & Pages')
     case 'doc': { const d = db.docs[r.id || '']; return small(docIcon(d?.docType), d?.title, spaceLabel(d?.space)) }
-    case 'page': { const p = db.pages[r.id || '']; return r.id === 'home' ? big(NAV.dashboard, 'Dashboard') : small(SMALL.richpage, p?.title, spaceLabel(p?.space)) }
+    case 'page': { const p = db.pages[r.id || '']; return r.id === 'home' ? small(SMALL.richpage, 'Dashboard', 'Default Space') : small(SMALL.richpage, p?.title, spaceLabel(p?.space)) }
     case 'pages': return big(NAV.reports, 'Reports')
     case 'plans': return big(NAV.plans, 'Plans')
     case 'plan': return small(img('ria/images/topicIconsSmallDark/plans.svg'), db.plans[r.id || '']?.name, 'Plans')

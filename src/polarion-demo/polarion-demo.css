@@ -1311,3 +1311,31 @@ button.pd-nav-tw.open { background-image: url('./img/ria/images/tree/T-_lite.svg
 .pd-bl-report-in { padding: 0 14px; }
 .pd-col-lowbar { height: 44px; background: #f3f4ef; border-bottom: 1px solid #e3e3e3; }
 .pd-col-none { padding: 12px 6px; font-size: 13px; }
+
+/* Dashboard page (V-Model template, Default Space) */
+.pd-dash-h2 { margin: 22px 0 10px; height: 44px; padding: 0 14px; background: #f3f3f0; font: 700 23px/44px var(--pd-font); color: #000028; }
+.pd-dash-h2.half { max-width: 914px; }
+.pd-dash-top { margin-top: 32px; }
+.pd-dash-top > .pd-dash-h2:first-child { margin-top: 0; }
+.pd-dash-warn { max-width: 914px; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; background: #fdecd7; color: #9b5b00; font-size: 13.33px; border-radius: 2px; }
+.pd-dash-warn img { width: 16px; height: 16px; }
+.pd-dash-plan { max-width: 914px; padding: 8px 12px 10px; border: 1px solid #ececec; }
+.pd-dash-plan .t { display: flex; align-items: baseline; gap: 14px; }
+.pd-dash-plan .t span { font-size: 12px; color: #666; }
+.pd-dash-plan .bar { height: 12px; margin: 8px 0 6px; background: #e6e6e3; }
+.pd-dash-plan .bar span { display: block; height: 100%; background: #6bb04b; }
+.pd-dash-plan .n { font-size: 12px; color: #333; }
+.pd-dash-row { display: flex; gap: 26px; align-items: flex-start; padding: 26px 0 10px; }
+.pd-dash-row > .pd-dash-chart { flex: 1; min-width: 0; }
+.pd-dash-side { width: 370px; flex-shrink: 0; }
+.pd-dash-info { display: flex; align-items: center; gap: 10px; padding: 14px 16px; background: #e5f2f3; font-size: 13.33px; }
+.pd-dash-info img { width: 16px; height: 16px; }
+.pd-dash-ct { text-align: center; font-size: 18px; color: #222; margin: 12px 0 4px; }
+.pd-dash-chart svg { display: block; }
+.pd-dash-chart .ax { font: 11px var(--pd-font); fill: #555; }
+.pd-dash-chart .grid { stroke: #ececec; }
+.pd-dash-chart .base { stroke: #c8c8c8; }
+.pd-dash-legend { display: flex; justify-content: center; gap: 20px; margin-top: 2px; font: 700 12px var(--pd-font); color: #333; }
+.pd-dash-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.pd-dash-legend i { position: relative; width: 16px; height: 2px; display: inline-block; }
+.pd-dash-legend i b { position: absolute; left: 4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; }

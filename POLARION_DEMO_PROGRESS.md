@@ -116,7 +116,8 @@
 5. [완료] Home(Home.tsx ProjectHome): 실제 V-Model Home 페이지 1:1 — 템플릿 원형 이미지(img/home/*.png, 실제 page-attachment에서 받음), "Welcome to the <i>Drive Pilot</i> Project"(700 30px/50px #000028), 토픽 8개(링크 #007993 + 실제 문구), Project Overview/Activities 박스(700 23px, #f3f3f0, 44px), 활동 목록(아바타 50px, "N day(s) ago", Show more), Expand Tools. Dashboard 내비는 기존 위젯 페이지(page:home) 유지. 실측 스크립트 /tmp/pol/probe_home2.mjs
 6. [완료] 관리자: 내비 #343432/선택 #686964, Return to Project·Global Administration·Help + 필터 + 실제 트리(라벨·30px/16px 아이콘·T/L 트리선, 실측 /tmp/pol/probe_admin2.mjs → /tmp/pol/admin_tree.txt). Global Administration 범위(License·Project Templates·AI Services(Copilot/MCP)·Configuration Properties). 데모 내용 없는 항목은 GenericAdmin. Project 폼 1:1(툴바 Edit/Save/Cancel/Delete/Unmark/Move + 우측 히스토리/이전/다음/새로고침, 오른쪽 정렬 라벨, Icon/Color, Description 섹션, 편집 시 Name/Lead/Description 저장)
 7. [완료] 목록 화면 1:1: 공용 ListBar(ui.tsx: New·쿼리상자·검색·N found·우측·새로고침▾) + .pd-lt 표 + 하단 분할 상세 — Test Runs(Status/ID/Title/Type/Group ID/Author/Created↓/Finished On, Manage Templates), Plans(트리 Name/Status/Progress 막대/Due Date↑), Baselines(New·Compare·Show Comparison Reports, Head / Current 행, Actions, "N Baseline(s)" 푸터), Collections(Name/Author/Created↓/Updated/Closed On, 하단 "No Collection selected.")
-8. [다음] Dashboard(15-dashboard.jpg), 프로젝트 선택기(14), Global Home(16), My Polarion 등 세부 점검
+8. [완료] Dashboard(Dashboard.tsx): 템플릿 Dashboard 페이지 1:1 — Current Release/Current Iteration(진행 중 플랜, 없으면 주황 경고 "There is no Release In Progress."), Issue / Change Requests Activity (1 year) 꺾은선(SVG) + 정보 박스 + "in Process" 차트. 브레드크럼 "Default Space ▸ Dashboard". 기존 위젯 대시보드는 Expand Tools ▸ Edit (Widget Editor) → route page/home sub=widgets
+9. [다음] 프로젝트 선택기 드롭다운(14: Recent/Actions), Global Home(16), My Polarion, 검색 결과 화면 세부 점검
 - 비교 방법: 원격 `/tmp/pol/demoshots.mjs <outdir> [shot,...]`로 데모 캡처 → tgz → download_file → 로컬 `/tmp/join.py`로 풀기 → Read로 실제 캡처와 비교
 1. (스크린샷 수령 전) 좌측 내비 트리 + 헤더 툴바 정합부터 보강.
 2. 스크린샷 수령 시 해당 화면 1:1 정합을 최우선으로.
