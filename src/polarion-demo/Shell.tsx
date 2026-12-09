@@ -266,7 +266,9 @@ function UserMenu() {
     { label: 'Help – Ask the Help Assistant', icon: 'help', onClick: () => st.askCopilot('How do I create a baseline and compare it with the current state?', 'help') },
     { label: 'About Polarion', icon: 'info', onClick: () => st.openDialog(close => <AboutDialog onClose={close} />) },
     { label: 'Reset demo data', icon: 'refresh', onClick: () => { if (window.confirm('Reset all demo changes to the initial sample data?')) st.reset() } },
-    { label: 'Exit demo', icon: 'logout', onClick: st.onExit },
+    { label: '', sep: true },
+    { label: 'Log Out', icon: 'logout', onClick: st.logout },
+    { label: 'Exit demo', icon: 'close', onClick: st.onExit },
   ]} trigger={(_o, t) => <button type="button" className="pd-userbtn" onClick={t} aria-label="User menu"><Avatar u={me} s={30} /></button>} />
 }
 

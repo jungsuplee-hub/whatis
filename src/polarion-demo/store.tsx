@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Baseline, Block, DB, Link, Project, User, WorkItem } from './model'
 import { createSeed, DB_VERSION } from './seed'
+import { Login } from './Login'
 
 export type View =
   | 'home' | 'mypolarion' | 'workitems' | 'workitem' | 'documents' | 'doc' | 'pages' | 'page' | 'plans' | 'plan' | 'testruns' | 'testrun'
@@ -10,6 +11,7 @@ export interface Toast { id: number; text: string; kind: 'ok' | 'info' | 'warn' 
 export interface CopilotReq { id: number; prompt: string; intent?: string; target?: string }
 
 const KEY = 'whatis:polarion-2612-demo'
+const AUTH_KEY = 'whatis:polarion-2612-authed'
 const HASH_ROOT = '#siemens/polarion-demo'
 
 function loadDb(): DB {
@@ -39,6 +41,7 @@ interface Ctx {
   copilotOpen: boolean; setCopilotOpen: (b: boolean) => void; copilotReq: CopilotReq | null; askCopilot: (prompt: string, intent?: string, target?: string) => void
   user: (id?: string) => User; reset: () => void; switchUser: (id: string) => void
   pushRecent: (kind: string, id: string, title: string) => void
+  authed: boolean; login: (id: string) => void; logout: () => void
   onExit: () => void
 }
 const C = createContext<Ctx | null>(null)
@@ -54,6 +57,7 @@ export function StoreProvider({ children, onExit }: { children: ReactNode; onExi
   const [dialog, setDialog] = useState<ReactNode | null>(null)
   const [copilotOpen, setCopilotOpen] = useState(false)
   const [copilotReq, setCopilotReq] = useState<CopilotReq | null>(null)
+  const [authed, setAuthed] = useState<boolean>(() => { try { return sessionStorage.getItem(AUTH_KEY) === '1' } catch { return false } })
   const dbRef = useRef(db)
   dbRef.current = db
 
@@ -108,6 +112,9 @@ export function StoreProvider({ children, onExit }: { children: ReactNode; onExi
     user: (id?: string) => db.users.find(u => u.id === id) || { id: id || '?', name: id || 'Unknown', role: '', email: '', color: '#999', license: 'ALM' },
     reset: () => { const s = createSeed(); dbRef.current = s; setDb(s); setBaselineState(null); toast('Demo data has been reset to the initial state.', 'info') },
     switchUser: (id: string) => { const d = { ...dbRef.current, me: id }; dbRef.current = d; setDb(d); toast('Logged in as ' + (db.users.find(u => u.id === id)?.name || id), 'info') },
+    authed,
+    login: (id: string) => { const d = { ...dbRef.current, me: id }; dbRef.current = d; setDb(d); try { sessionStorage.setItem(AUTH_KEY, '1') } catch { /* storage disabled */ } setAuthed(true) },
+    logout: () => { try { sessionStorage.removeItem(AUTH_KEY) } catch { /* storage disabled */ } setAuthed(false) },
     pushRecent: (kind, id, title) => {
       const cur = dbRef.current.recent
       if (cur[0]?.id === id) return
@@ -116,7 +123,7 @@ export function StoreProvider({ children, onExit }: { children: ReactNode; onExi
     },
     onExit,
   }
-  return <C.Provider value={value}>{children}</C.Provider>
+  return <C.Provider value={value}>{authed ? children : <Login />}</C.Provider>
 }
 
 /** Convenience: items of the current project. */

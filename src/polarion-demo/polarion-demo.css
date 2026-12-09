@@ -911,3 +911,54 @@ h1.pd-dh { font-size: 22px; } h2.pd-dh { font-size: 18px; } h3.pd-dh { font-size
 .pd-copilot-open .pd-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .pd-doc-canvas { min-width: 380px; }
 .pd-wf-designer svg { display: block; max-height: 380px; margin: 0 auto; }
+
+/* ===== Log-in screen ===================================================== */
+.pd-login{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(1200px 700px at 72% -10%,#2a2a52 0%,#13132f 42%,#000018 100%);
+  font-family:"Siemens Sans","Segoe UI",system-ui,-apple-system,Arial,sans-serif;overflow:auto}
+.pd-login::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(520px 520px at 88% 96%,rgba(0,204,204,.14),transparent 60%),
+    radial-gradient(420px 420px at 6% 14%,rgba(0,121,147,.16),transparent 60%)}
+.pd-login-stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:20px;padding:40px 16px;width:100%}
+.pd-login-card{position:relative;width:392px;max-width:calc(100vw - 32px);background:#fff;border-radius:6px;
+  box-shadow:0 24px 60px rgba(0,0,40,.5),0 2px 0 rgba(0,204,204,.9);padding:28px 32px 24px}
+.pd-login-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.pd-login-logo{display:flex;align-items:center;font-size:26px;font-weight:700;color:#000028;letter-spacing:-.4px}
+.pd-login-dot{width:13px;height:13px;border-radius:50%;background:#00cccc;margin-right:9px;
+  box-shadow:0 0 0 4px rgba(0,204,204,.22)}
+.pd-login-alm{font-size:12px;font-weight:700;color:#007993;margin-left:8px;letter-spacing:1.5px;align-self:flex-start;margin-top:3px}
+.pd-login-select select{border:1px solid #d6d6cf;border-radius:3px;background:#f3f3f0;color:#23233c;font-size:12px;
+  padding:4px 6px;cursor:pointer}
+.pd-login-title{margin:0 0 18px;font-size:19px;font-weight:600;color:#23233c}
+.pd-login-form{display:flex;flex-direction:column}
+.pd-login-lbl{font-size:12px;font-weight:600;color:#4a4a63;margin:0 0 5px}
+.pd-login-input{display:flex;align-items:center;gap:8px;border:1px solid #c9c9c2;border-radius:3px;background:#fff;
+  padding:0 10px;margin-bottom:14px;transition:border-color .12s,box-shadow .12s}
+.pd-login-input svg{width:15px;height:15px;color:#8a8a9a;flex:none}
+.pd-login-input input{flex:1;border:0;outline:0;background:transparent;font-size:14px;color:#000028;padding:9px 0}
+.pd-login-input:focus-within{border-color:#007993;box-shadow:0 0 0 2px rgba(0,121,147,.18)}
+.pd-login-keep{display:flex;align-items:center;gap:8px;font-size:13px;color:#4a4a63;margin:2px 0 16px;cursor:pointer;user-select:none}
+.pd-login-keep input{width:15px;height:15px;accent-color:#007993}
+.pd-login-err{display:flex;align-items:center;gap:7px;font-size:12.5px;color:#b3144a;background:#fde8ef;
+  border:1px solid #f6c7d7;border-radius:3px;padding:7px 10px;margin-bottom:14px}
+.pd-login-err svg{width:14px;height:14px;flex:none}
+.pd-login-btn{height:42px;border:0;border-radius:3px;background:#007993;color:#fff;font-size:15px;font-weight:600;
+  cursor:pointer;transition:background .12s;letter-spacing:.2px}
+.pd-login-btn:hover:not(:disabled){background:#00646f}
+.pd-login-btn:disabled{opacity:.72;cursor:default}
+.pd-login-links{margin-top:12px;text-align:center}
+.pd-login-links a{font-size:12.5px;color:#007993;text-decoration:none}
+.pd-login-links a:hover{text-decoration:underline}
+.pd-login-demo{margin-top:20px;padding-top:16px;border-top:1px solid #ededea}
+.pd-login-demo-hd{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:#9a9aa6;margin-bottom:9px}
+.pd-login-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pd-login-chip{display:flex;align-items:center;gap:6px;border:1px solid #d6d6cf;border-radius:16px;background:#f7f7f4;
+  padding:3px 10px 3px 4px;font-size:12px;color:#23233c;cursor:pointer;transition:background .12s,border-color .12s}
+.pd-login-chip:hover:not(:disabled){background:#d1fff2;border-color:#00cccc}
+.pd-login-chip:disabled{opacity:.6;cursor:default}
+.pd-login-foot{text-align:center;color:#b9b9cc;max-width:392px}
+.pd-login-ver{font-size:11.5px;color:#8a8aa2}
+.pd-login-note{font-size:11.5px;color:#6f6f8c;margin-top:5px}
+.pd-login-siemens{margin-top:12px;font-size:17px;font-weight:700;letter-spacing:1.5px;color:#d7d7e6}
+@media (max-width:460px){.pd-login-card{padding:22px 20px 20px}}
