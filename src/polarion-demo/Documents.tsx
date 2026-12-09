@@ -5,7 +5,8 @@ import {
   type Block, type DNode, type Doc, type TypeId, type WorkItem,
 } from './model'
 import * as ops from './ops'
-import { Avatar, Btn, Dialog, EnumLabel, Field, I, Menu, SidePanel, Status, TypeIcon, UserTag, download, relTime, type MenuItem } from './ui'
+import { Avatar, Btn, Dialog, EnumLabel, Field, I, Menu, PTool, PSep, SidePanel, Status, TypeIcon, UserTag, download, relTime, type MenuItem } from './ui'
+import { ACT, DLE, SMALL, docIcon, img, typeIcon } from './assets'
 import { ItemRef, SignDialog, WorkItemForm } from './WorkItemForm'
 import { CreateBaselineDialog } from './Config'
 
@@ -16,24 +17,58 @@ const typesForDoc = (d: Doc): TypeId[] => d.docType === 'requirements' ? ['syste
 export function DocumentsView() {
   const st = useStore()
   const { db, project, route, nav, canEdit } = st
-  const docs = Object.values(db.docs).filter(d => d.project === project.id && (!route.id || d.space === route.id))
-  const pages = Object.values(db.pages).filter(p => p.project === project.id && (!route.id || p.space === route.id))
-  const spaces = [...new Set([...Object.values(db.docs).filter(d => d.project === project.id).map(d => d.space), ...Object.values(db.pages).filter(p => p.project === project.id).map(p => p.space)])]
-  return <div className="pd-page">
-    <div className="pd-pagehead"><h1><I n="doc" s={22} />Documents &amp; Pages{route.id && <span className="pd-muted"> · {route.id === '_default' ? 'Default Space' : route.id}</span>}</h1>
-      <div className="pd-pagehead-actions">{canEdit && <><Btn kind="primary" icon="plus" onClick={() => st.openDialog(close => <CreateDocDialog onClose={close} space={route.id} />)}>Create Document</Btn><Btn icon="upload" onClick={() => st.openDialog(close => <ImportWordDialog onClose={close} />)}>Import from Word</Btn></>}</div></div>
-    <div className="pd-spacechips"><button type="button" className={!route.id ? 'on' : ''} onClick={() => nav({ view: 'documents' })}>All spaces</button>{spaces.map(s => <button type="button" key={s} className={route.id === s ? 'on' : ''} onClick={() => nav({ view: 'documents', id: s })}><I n="folder" s={13} />{s === '_default' ? 'Default Space' : s}</button>)}</div>
-    <table className="pd-table">
-      <thead><tr><th>Title</th><th style={{ width: 130 }}>Space</th><th style={{ width: 120 }}>Type</th><th style={{ width: 120 }}>Status</th><th style={{ width: 90 }}>Work Items</th><th style={{ width: 150 }}>Author</th><th style={{ width: 110 }}>Updated</th></tr></thead>
-      <tbody>
-        {docs.map(d => <tr key={d.id} onClick={() => nav({ view: 'doc', id: d.id })} className="pd-clickrow">
-          <td><span className="pd-doc-name"><I n="doc" />{d.title}{d.branchOf && <span className="pd-tag"><I n="branch" s={11} />branch</span>}{d.derived && <span className="pd-tag">variant</span>}</span></td>
-          <td>{d.space === '_default' ? 'Default Space' : d.space}</td><td>{{ requirements: 'Requirements', testspec: 'Test Specification', risk: 'Risk (FMEA)', generic: 'Generic' }[d.docType]}</td>
-          <td><EnumLabel o={docStatus(d.status)} /></td><td>{d.blocks.filter(b => b.kind === 'wi').length}</td><td><UserTag id={d.author} /></td><td>{relTime(d.updated)}</td></tr>)}
-        {pages.map(p => <tr key={p.id} onClick={() => nav({ view: 'page', id: p.id })} className="pd-clickrow">
-          <td><span className="pd-doc-name"><I n="page" />{p.title}</span></td><td>{p.space === '_default' ? 'Default Space' : p.space}</td><td>{p.kind === 'info' ? 'Info Page' : 'LiveReport Page'}</td><td>—</td><td>—</td><td><UserTag id={p.author} /></td><td>{relTime(p.updated)}</td></tr>)}
-      </tbody>
-    </table>
+  const [checked, setChecked] = useState<string[]>([])
+  const [sort, setSort] = useState<{ col: string; dir: 1 | -1 }>({ col: 'title', dir: 1 })
+  const space = route.id
+  const iso = (v?: string) => { if (!v) return ''; const d = new Date(v); if (isNaN(d.getTime())) return v; const z = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}` }
+  const revOf = (id: string, extra = 0) => 1000 + [...id].reduce((a, c) => a + c.charCodeAt(0), 0) % 400 + extra
+  type Row = { key: string; title: string; name: string; icon: string; rev: number; author: string; created: string; updatedBy: string; updated: string; owner?: string; space: string; open: () => void; current?: boolean }
+  const rows: Row[] = [
+    ...Object.values(db.docs).filter(d => d.project === project.id && (!space || d.space === space)).map(d => ({ key: 'doc:' + d.id, title: d.title, name: d.title, icon: docIcon(d.docType), rev: revOf(d.id, d.blocks.length), author: st.user(d.author).name, created: d.created, updatedBy: st.user(d.author).name, updated: d.updated, space: d.space, open: () => nav({ view: 'doc', id: d.id }) })),
+    ...Object.values(db.pages).filter(pg => pg.project === project.id && pg.id !== 'home' && (!space || pg.space === space)).map(pg => ({ key: 'page:' + pg.id, title: pg.title, name: pg.title, icon: SMALL.richpage, rev: revOf(pg.id), author: st.user(pg.author).name, created: pg.updated, updatedBy: st.user(pg.author).name, updated: pg.updated, space: pg.space, open: () => nav({ view: 'page', id: pg.id }) })),
+  ]
+  const key = (r: Row) => (sort.col === 'rev' ? String(r.rev).padStart(6, '0') : String((r as unknown as Record<string, string>)[sort.col] || '').toLowerCase())
+  rows.sort((x, y) => (key(x) < key(y) ? -1 : key(x) > key(y) ? 1 : 0) * sort.dir)
+  if (space) rows.unshift({ key: 'index', title: (space === '_default' ? 'Default Space' : space), name: 'Home', icon: SMALL.richpage, rev: revOf(space), author: st.user(project.lead).name, created: '2026-05-10T06:54:00', updatedBy: st.user(project.lead).name, updated: '2026-12-01T14:51:00', owner: st.user(project.lead).name, space, open: () => undefined, current: true })
+  const cols: { id: string; label: string; w: number }[] = [
+    { id: 'title', label: 'Title', w: 250 }, { id: 'name', label: 'Name (ID)', w: 250 }, ...(space ? [] : [{ id: 'space', label: 'Space', w: 130 }]), { id: 'rev', label: 'Revision', w: 150 }, { id: 'author', label: 'Author', w: 150 },
+    { id: 'created', label: 'Created', w: 150 }, { id: 'updatedBy', label: 'Updated By', w: 150 }, { id: 'updated', label: 'Updated', w: 150 }, { id: 'owner', label: 'Space Owner', w: 150 },
+  ]
+  const one = checked.length === 1 ? checked[0] : ''
+  const needSel = (what: string) => st.toast('Select one or more Documents to ' + what + '.', 'info')
+  const firstDoc = () => checked.find(k => k.startsWith('doc:'))?.slice(4)
+  return <div className="pd-doclist">
+    <div className="pd-tbar">
+      {canEdit && <PTool icon={img('ria/images/createBtn.png')} label="New" onClick={() => st.openDialog(close => <CreateDocDialog onClose={close} space={space} />)} />}
+      <Menu width={240} items={[
+        { label: 'Import from Word…', icon: 'upload', disabled: !canEdit, onClick: () => st.openDialog(close => <ImportWordDialog onClose={close} />) },
+        { label: 'New Space…', icon: 'folder', disabled: !canEdit, onClick: () => st.toast('Space creation is not available in this demo.', 'info') },
+        { label: 'Customize Table…', icon: 'columns', onClick: () => st.toast('Table columns are fixed in this demo.', 'info') },
+      ]} trigger={(_o, t) => <PTool icon={ACT('actions.png')} arrow title="Actions" onClick={t} />} />
+      <PSep />
+      <PTool icon={img('ria/images/dle/operations/reuse.png')} label="Reuse Documents" disabled={!canEdit} onClick={() => { const d = firstDoc(); if (d) { nav({ view: 'doc', id: d }); st.toast('Use Reuse in the Document toolbar to create a reused copy.', 'info') } else needSel('reuse') }} />
+      <PTool icon={ACT('branch_module.png')} label="Branch Documents" disabled={!canEdit} onClick={() => { const d = firstDoc(); if (d) { nav({ view: 'doc', id: d }); st.toast('Use Branch in the Document toolbar to create a branch.', 'info') } else needSel('branch') }} />
+      <PTool icon={ACT('merge_modules.png')} label="Combine/Append Documents" disabled={!canEdit} onClick={() => (checked.length > 1 ? st.toast(`${checked.length} Documents would be combined into a new Document.`, 'info') : needSel('combine (at least two)'))} />
+      <PTool icon={ACT('move.gif')} label="Move/Rename Document" disabled={!canEdit || !one} onClick={() => st.toast('Move/Rename is not available in this demo.', 'info')} />
+      <PTool icon={ACT('delete.gif')} label="Delete" disabled={!canEdit || !checked.length} onClick={() => st.toast('Deleting Documents is disabled in this demo.', 'warn')} />
+      <Menu width={220} items={[
+        { label: 'Export to PDF…', icon: 'download', onClick: () => (firstDoc() ? (nav({ view: 'doc', id: firstDoc()! }), window.setTimeout(() => window.print(), 400)) : needSel('export')) },
+        { label: 'Export to Word…', icon: 'download', onClick: () => (firstDoc() ? st.toast('Open the Document and use Export ▸ Word.', 'info') : needSel('export')) },
+        { label: 'Export to ReqIF…', icon: 'download', onClick: () => (firstDoc() ? st.toast('Open the Document and use Export ▸ ReqIF.', 'info') : needSel('export')) },
+      ]} trigger={(_o, t) => <PTool label="Export" arrow onClick={t} />} />
+    </div>
+    <div className="pd-doclist-scroll">
+      <table className="pd-ptable pd-doct">
+        <thead><tr><th className="pd-chk"><input type="checkbox" aria-label="Select all" checked={checked.length > 0 && checked.length === rows.filter(r => !r.current).length} onChange={e => setChecked(e.target.checked ? rows.filter(r => !r.current).map(r => r.key) : [])} /></th>
+          {cols.map(c => <th key={c.id} style={{ width: c.w }} onClick={() => setSort(s2 => ({ col: c.id, dir: s2.col === c.id ? (s2.dir === 1 ? -1 : 1) : 1 }))}><span className="pd-th-l">{c.label}</span>{sort.col === c.id && <img className="pd-th-sort" src={img(sort.dir === 1 ? 'ria/images/treetable/ascending.gif' : 'ria/images/treetable/descending.gif')} alt="" />}</th>)}<th className="pd-fill" /></tr></thead>
+        <tbody>{rows.map(r => <tr key={r.key} className={checked.includes(r.key) ? 'sel' : ''}>
+          <td className="pd-chk">{!r.current && <input type="checkbox" aria-label={'Select ' + r.title} checked={checked.includes(r.key)} onChange={e => setChecked(c2 => (e.target.checked ? [...c2, r.key] : c2.filter(y => y !== r.key)))} />}</td>
+          {cols.map(c => <td key={c.id}>{c.id === 'title' ? <span className="pd-doct-t"><img src={r.icon} alt="" /><button type="button" onClick={r.open}>{r.title}</button>{r.current && <i> (Current Space)</i>}</span>
+            : c.id === 'rev' ? r.rev : c.id === 'created' ? iso(r.created) : c.id === 'updated' ? iso(r.updated) : c.id === 'space' ? (r.space === '_default' ? 'Default Space' : r.space) : (r as unknown as Record<string, string>)[c.id] || ''}</td>)}<td className="pd-fill" />
+        </tr>)}</tbody>
+      </table>
+    </div>
+    <div className="pd-doclist-foot"><b>{rows.length}</b> items found</div>
   </div>
 }
 
@@ -70,7 +105,7 @@ export function DocView({ id }: { id: string }) {
   const [sel, setSel] = useState<string | null>(null)
   const [panel, setPanel] = useState<Panel>('wi')
   const [side, setSide] = useState(doc?.mode !== 'sheet')
-  const [showOutline, setShowOutline] = useState(true)
+  const [showOutline, setShowOutline] = useState(false)
   const [filter, setFilter] = useState('')
   const [variant, setVariant] = useState('')
   const [sheet, setSheet] = useState(doc?.mode === 'sheet')
@@ -167,31 +202,46 @@ export function DocView({ id }: { id: string }) {
   ]
 
   return <div className="pd-doc">
-    <div className="pd-doc-toolbar">
-      <div className="pd-tb-group">
-        <Btn kind="tool" icon="sidebar" title="Toggle outline" onClick={() => setShowOutline(!showOutline)} className={showOutline ? 'on' : ''} />
-        <span className="pd-saved">{baseline ? <><I n="lock" s={13} />Baseline rev. {baseline.rev}</> : editable ? <><I n="check" s={13} />Saved · rev. {db.rev}</> : doc.branchOf ? <><I n="branch" s={13} />Branch</> : <><I n="lock" s={13} />Read-only</>}</span>
-      </div>
-      {(editable || editableBranch) && <div className="pd-tb-group">
-        <Btn kind="tool" icon="undo" title="Undo" onClick={() => exec('undo')} /><Btn kind="tool" icon="redo" title="Redo" onClick={() => exec('redo')} />
-        <select className="pd-style-sel" value={styleOf(selBlock)} onChange={e => setStyle(e.target.value)} disabled={!selBlock || (selBlock.kind !== 'h' && selBlock.kind !== 'p')} aria-label="Paragraph style"><option value="p">Normal</option><option value="h1">Heading 1</option><option value="h2">Heading 2</option><option value="h3">Heading 3</option><option value="h4">Heading 4</option></select>
-        <Btn kind="tool" icon="bold" title="Bold" onClick={() => exec('bold')} /><Btn kind="tool" icon="italic" title="Italic" onClick={() => exec('italic')} /><Btn kind="tool" icon="underline" title="Underline" onClick={() => exec('underline')} />
-        <Btn kind="tool" icon="ul" title="Bulleted list" onClick={() => exec('insertUnorderedList')} /><Btn kind="tool" icon="ol" title="Numbered list" onClick={() => exec('insertOrderedList')} />
-        {editable && <Menu items={insertMenu} width={260} trigger={(_o, t) => <Btn kind="tool" icon="plus" onClick={t}>Insert<I n="down" s={11} /></Btn>} />}
-        {editable && typesForDoc(doc).slice(0, 1).map(t => <Btn key={t} kind="tool" title={'New ' + typeDef(t).name} onClick={() => newWi(t)}><TypeIcon t={t} s={15} />+</Btn>)}
-      </div>}
-      <div className="pd-tb-group">
-        <Btn kind="tool" icon="comment" title="Comment on selected paragraph" disabled={!sel || !!baseline} onClick={() => { setPanel('comments'); setSide(true); window.setTimeout(() => (document.getElementById('pd-newdoccomment') as HTMLTextAreaElement | null)?.focus(), 50) }} />
-        <Btn kind="tool" icon="search" title="Find and replace" onClick={() => st.openDialog(close => <FindReplaceDialog doc={doc} onClose={close} editable={editable} />)} />
-        <div className="pd-docfilter"><I n="filter" s={13} /><input value={filter} onChange={e => setFilter(e.target.value)} placeholder="Filter, e.g. status:draft" aria-label="Document filter" />{filter && <button type="button" onClick={() => setFilter('')} aria-label="Clear filter"><I n="close" s={10} /></button>}</div>
-        {doc.mode === 'sheet' && <Btn kind="tool" icon={sheet ? 'doc' : 'table'} onClick={() => setSheet(!sheet)}>{sheet ? 'Document view' : 'Sheet view'}</Btn>}
-      </div>
+    <div className="pd-tbar pd-doc-tbar">
+      <PTool icon={DLE('save.png')} title={editable ? 'Save (all changes are saved automatically) · rev. ' + db.rev : baseline ? 'Baseline revision ' + baseline.rev : 'Read-only'} disabled={!editable} onClick={() => st.toast('All changes saved · revision ' + db.rev, 'info')} />
+      <Menu width={290} items={[...moreMenu, { label: '', sep: true }, ...exportMenu]} trigger={(_o, t) => <PTool icon={DLE('operations.png')} arrow title="Document operations" onClick={t} />} />
+      <PSep />
+      <PTool icon={DLE('undo.png')} title="Undo" disabled={!(editable || editableBranch)} onClick={() => exec('undo')} />
+      <PTool icon={DLE('redo.png')} title="Redo" disabled={!(editable || editableBranch)} onClick={() => exec('redo')} />
+      <PSep />
+      <select className="pd-style-sel" value={styleOf(selBlock)} onChange={e => setStyle(e.target.value)} disabled={!(editable || editableBranch) || !selBlock || (selBlock.kind !== 'h' && selBlock.kind !== 'p')} aria-label="Paragraph style"><option value="p">Normal</option><option value="h1">Heading 1</option><option value="h2">Heading 2</option><option value="h3">Heading 3</option></select>
+      <PTool icon={DLE('bold.png')} title="Bold" disabled={!(editable || editableBranch)} onClick={() => exec('bold')} />
+      <PTool icon={DLE('italic.png')} title="Italic" disabled={!(editable || editableBranch)} onClick={() => exec('italic')} />
+      <PTool icon={DLE('underline.png')} title="Underline" disabled={!(editable || editableBranch)} onClick={() => exec('underline')} />
+      <PTool icon={DLE('remove_formatting.png')} title="Remove formatting" disabled={!(editable || editableBranch)} onClick={() => exec('removeFormat')} />
+      <PSep />
+      {editable && typesForDoc(doc).slice(0, 1).map(t => <PTool key={t} icon={typeIcon(t)} plus title={'New ' + typeDef(t).name} onClick={() => newWi(t)} />)}
+      {editable && <Menu items={insertMenu} width={260} trigger={(_o, t) => <PTool icon={DLE('insert/wiki_content.png')} arrow title="Insert" onClick={t} />} />}
+      <PSep />
+      <PTool icon={DLE('ordered_list.png')} title="Numbered list" disabled={!(editable || editableBranch)} onClick={() => exec('insertOrderedList')} />
+      <PTool icon={DLE('unordered_list.png')} title="Bulleted list" disabled={!(editable || editableBranch)} onClick={() => exec('insertUnorderedList')} />
+      <PTool icon={DLE('indent.png')} title="Increase indent" disabled={!(editable || editableBranch)} onClick={() => exec('indent')} />
+      <PTool icon={DLE('outdent.png')} title="Decrease indent" disabled={!(editable || editableBranch)} onClick={() => exec('outdent')} />
+      <Menu width={170} items={[{ label: 'Align Left', onClick: () => exec('justifyLeft') }, { label: 'Align Center', onClick: () => exec('justifyCenter') }, { label: 'Align Right', onClick: () => exec('justifyRight') }]} trigger={(_o, t) => <PTool icon={DLE('alignment_witharrow.png')} arrow title="Alignment" disabled={!(editable || editableBranch)} onClick={t} />} />
+      <PSep />
+      <PTool icon={DLE('comment.png')} title="Comment on selected paragraph" disabled={!sel || !!baseline} onClick={() => { setPanel('comments'); setSide(true); window.setTimeout(() => (document.getElementById('pd-newdoccomment') as HTMLTextAreaElement | null)?.focus(), 50) }} />
+      <PTool icon={DLE('operations/find_and_replace.png')} title="Find and replace" onClick={() => st.openDialog(close => <FindReplaceDialog doc={doc} onClose={close} editable={editable} />)} />
+      {editable && <PTool icon={DLE('table.png')} title="Insert table" onClick={() => insertAfter({ id: uid('b'), kind: 'table', rows: [['Parameter', 'Value', 'Unit'], ['', '', ''], ['', '', '']], caption: 'Table – new' })} />}
+      <div className="pd-docfilter"><img src={DLE('operations/filter.png')} alt="" /><input value={filter} onChange={e => setFilter(e.target.value)} placeholder="Filter, e.g. status:draft" aria-label="Document filter" />{filter && <button type="button" onClick={() => setFilter('')} aria-label="Clear filter"><I n="close" s={10} /></button>}</div>
+      {doc.mode === 'sheet' && <PTool icon={img(sheet ? 'ria/images/details/document.png' : 'ria/images/details/table.gif')} label={sheet ? 'Document view' : 'Sheet view'} onClick={() => setSheet(!sheet)} />}
       <span className="pd-flex" />
       {others.length > 0 && !baseline && <div className="pd-presence" title="Also viewing this document">{others.map(o => <Avatar key={o} u={st.user(o)} s={24} />)}<span className="pd-muted pd-small">editing</span></div>}
       <Menu align="right" items={actions.length ? actions.map(a => ({ label: a.name + ' → ' + docStatus(a.to).name, icon: a.signature ? 'sign' : 'right', disabled: !canEdit, onClick: () => runDocAction(a) })) : [{ label: 'No actions', disabled: true }]} trigger={(_o, t) => <button type="button" className="pd-wf-btn" onClick={t}><EnumLabel o={docStatus(doc.status)} /><I n="down" s={12} /></button>} />
-      <Menu align="right" items={exportMenu} width={250} trigger={(_o, t) => <Btn kind="tool" icon="download" title="Export" onClick={t} />} />
-      <Menu align="right" items={moreMenu} width={280} trigger={(_o, t) => <Btn kind="tool" icon="more" title="More actions" onClick={t} />} />
-      <Btn kind="tool" icon="sidebar" title="Toggle sidebar" className={side ? 'on' : ''} onClick={() => setSide(!side)} />
+      <PSep />
+      <PTool icon={img('ria/images/control/history.png')} on={side && panel === 'history'} title="History" onClick={() => { setPanel('history'); setSide(true) }} />
+      <PSep />
+      <PTool icon={img('ria/images/sidebars/toc.png')} on={showOutline} title="Outline" onClick={() => setShowOutline(!showOutline)} />
+      <PTool icon={img('ria/images/sidebars/workitems.png')} on={side && panel === 'wi'} title="Work Item Properties" onClick={() => { if (side && panel === 'wi') setSide(false); else { setPanel('wi'); setSide(true) } }} />
+      <PTool icon={img('ria/images/sidebars/comments.png')} on={side && panel === 'comments'} title="Comments" onClick={() => { if (side && panel === 'comments') setSide(false); else { setPanel('comments'); setSide(true) } }} />
+      <PTool icon={img('ria/images/sidebars/documents.png')} on={side && panel === 'props'} title="Document Properties" onClick={() => { if (side && panel === 'props') setSide(false); else { setPanel('props'); setSide(true) } }} />
+      <PTool icon={img('ria/images/sidebars/signatures/signatures.png')} on={side && panel === 'sign'} title="Document Signatures" onClick={() => { if (side && panel === 'sign') setSide(false); else { setPanel('sign'); setSide(true) } }} />
+      <PSep />
+      <PTool icon={ACT('refreshBtn.png')} arrow title="Refresh" onClick={() => st.toast('Document refreshed', 'info')} />
     </div>
     {doc.branchOf && <div className="pd-infobar"><I n="branch" />This document is a <b>branch</b> of <button type="button" className="pd-link" onClick={() => st.nav({ view: 'doc', id: doc.branchOf!.doc })}>{db.docs[doc.branchOf.doc]?.title}</button> frozen at revision {doc.branchOf.rev}. Referenced Work Items are read-only – use <b>Merge from Master</b> to pick up changes or <b>Overwrite</b> to change them locally.</div>}
     {variantObj && <div className="pd-infobar"><I n="variants" />Variant preview: <b>{variantObj.name}</b> – requirements not applicable to this variant are hidden. <button type="button" className="pd-link" onClick={() => setVariant('')}>Show all</button></div>}

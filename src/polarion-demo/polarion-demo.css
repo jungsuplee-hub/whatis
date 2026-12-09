@@ -1143,3 +1143,31 @@ button.pd-nav-tw.open { background-image: url('./img/ria/images/tree/T-_lite.svg
 
 .pd-wi-full { height: 100%; overflow: auto; background: #fff; }
 .pd-tb-inv img { filter: brightness(0) saturate(100%) invert(31%) sepia(9%) saturate(311%) hue-rotate(169deg); }
+
+/* Documents & Pages list (space index) */
+.pd-doclist { display: flex; flex-direction: column; height: 100%; background: #fff; }
+.pd-doclist-scroll { flex: 1; overflow: auto; }
+.pd-doct td { color: #000; }
+.pd-doct-t { display: inline-flex; align-items: center; gap: 3px; min-width: 0; }
+.pd-doct-t img { width: 16px; height: 16px; flex-shrink: 0; }
+.pd-doct-t button { background: none; border: 0; padding: 0; font: 13px var(--pd-font); color: #007993; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pd-doct-t button:hover { text-decoration: underline; }
+.pd-doct-t i { color: #000; }
+.pd-doct th { cursor: pointer; }
+.pd-doclist-foot { height: 26px; display: flex; align-items: center; gap: 4px; padding: 0 8px; border-top: 1px solid #e3e3df; font: 12px var(--pd-font); color: #595959; flex-shrink: 0; }
+.pd-doclist-foot b { font-weight: 700; }
+
+/* LiveDoc (measured: white canvas, 54px grey gutter with dashed rule, title 32px/700) */
+.pd-doc-tbar { gap: 3px; padding: 0 8px; flex-wrap: nowrap; overflow: hidden; }
+.pd-doc-tbar .pd-tb.icon { padding: 0 5px; }
+.pd-root .pd-doc-tbar .pd-style-sel { height: 26px; min-height: 0; width: 104px; padding: 0 4px; font: 13px var(--pd-font); background: #fff; border: 1px solid #c4c4c4; }
+.pd-doc-tbar .pd-docfilter { height: 26px; border-color: #c4c4c4; border-radius: 0; margin-left: 4px; }
+.pd-doc-tbar .pd-docfilter img { width: 14px; height: 14px; opacity: .7; }
+.pd-root .pd-doc-tbar .pd-docfilter input { border: 0 !important; box-shadow: none !important; min-height: 0 !important; height: 22px; width: 150px; padding: 0 2px !important; font-size: 12px !important; }
+.pd-doc-tbar .pd-wf-btn { height: 28px; border-radius: 0; }
+.pd-doc-canvas { background: #fff; padding: 0; }
+.pd-sheet { max-width: none; min-height: 100%; margin: 0; padding: 14px 40px 70px 96px; background: #fff; box-shadow: none; position: relative; }
+.pd-sheet::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 54px; background: #f3f4ef; border-right: 2px dashed #d6d6d6; }
+.pd-sheet-title { font: 700 32px/1.25 var(--pd-font); color: #000028; margin-bottom: 18px; }
+.pd-sheet-meta { display: none; }
+.pd-doc-side .pd-sidepanel-head { height: 42px; }
