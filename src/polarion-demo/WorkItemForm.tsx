@@ -170,7 +170,7 @@ export function WorkItemForm({ id, compact, onOpenFull, onClose, onNavigate }: {
         <div className="pd-ff-col">{col3}</div>
       </div>
       <Section title="Description" right={!ro && !editing && <button type="button" className="pd-sec-edit" title="Edit" onClick={() => setEditing(true)}><img src={img('ria/images/portlet/portletEdit.png')} alt="Edit" /></button>}>
-        {roF ? <div className="pd-desc" dangerouslySetInnerHTML={{ __html: w.description || '' }} /> : <RichText html={draft.description} onChange={h => set({ description: h })} placeholder="Enter a description…" />}
+        {roF ? <div className="pd-desc" dangerouslySetInnerHTML={{ __html: w.description || '' }} /> : <PolarionRte html={draft.description} onChange={h => set({ description: h })} />}
       </Section>
       {w.type === 'risk' && <RiskSection draft={draft} setC={setC} ro={roF} />}
       {draft.steps && <Section title="Test Steps" count={draft.steps.length}><StepsEditor steps={draft.steps} ro={roF} onChange={s => set({ steps: s })} /></Section>}
@@ -301,7 +301,9 @@ function CommentsSection({ w }: { w: WorkItem }) {
   const [reply, setReply] = useState<string | null>(null)
   const [rtext, setRtext] = useState('')
   const can = !st.baseline
-  const post = () => { if (!text.trim()) return; st.act(d => ops.addComment(d, d.me, w.id, text.trim()), 'Comment added'); setText('') }
+  const [ctitle, setCtitle] = useState('')
+  const [ckey, setCkey] = useState(0)
+  const post = () => { if (!text.trim()) return; const t = (ctitle.trim() ? ctitle.trim() + ': ' : '') + text.trim(); st.act(d => ops.addComment(d, d.me, w.id, t), 'Comment added'); setText(''); setCtitle(''); setCkey(k => k + 1) }
   return <Section title="Comments" count={w.comments.reduce((a, c) => a + 1 + c.replies.length, 0)}>
     <div className="pd-comments">
       {w.comments.map(c => <div key={c.id} className={'pd-comment' + (c.resolved ? ' resolved' : '')}>
@@ -311,7 +313,8 @@ function CommentsSection({ w }: { w: WorkItem }) {
         {c.replies.map(r => <div key={r.id} className="pd-comment reply"><div className="pd-comment-h"><Avatar u={st.user(r.author)} s={20} /><b>{st.user(r.author).name}</b><span className="pd-muted">{relTime(r.date)}</span></div><div className="pd-comment-t">{renderMentions(r.text)}</div></div>)}
         {reply === c.id && <div className="pd-comment-new reply"><textarea autoFocus rows={2} value={rtext} placeholder="Write a reply…" onChange={e => setRtext(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && rtext.trim()) { st.act(d => ops.addComment(d, d.me, w.id, rtext.trim(), c.id), 'Reply added'); setRtext(''); setReply(null) } }} /><Btn small kind="primary" disabled={!rtext.trim()} onClick={() => { st.act(d => ops.addComment(d, d.me, w.id, rtext.trim(), c.id), 'Reply added'); setRtext(''); setReply(null) }}>Reply</Btn></div>}
       </div>)}
-      {can && <div className="pd-comment-new"><Avatar u={st.me} s={26} /><textarea rows={2} value={text} placeholder="Add a comment… use @ to mention (Ctrl+Enter to post)" onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) post() }} /><Btn small kind="primary" disabled={!text.trim()} onClick={post}>Comment</Btn></div>}
+      {can && <div className="pd-comment-compose"><div className="pd-nwi-ct"><label>Title:</label><input value={ctitle} onChange={e => setCtitle(e.target.value)} aria-label="Comment title" /></div>
+        <div className="pd-nwi-cb"><PolarionRte key={ckey} html="" onChange={h => setText(stripHtml(h).trim())} small minHeight={90} /><div className="pd-comment-act"><Btn small kind="primary" disabled={!text.trim()} onClick={post}>Post Comment</Btn><span className="pd-muted pd-small">Use @name to mention a user</span></div></div></div>}
     </div>
   </Section>
 }

@@ -1446,3 +1446,7 @@ button.pd-nav-tw.open { background-image: url('./img/ria/images/tree/T-_lite.svg
 .pd-rte-ed:focus { border-color: #1d8fe1; }
 .pd-root .pd-nwi .pd-rte-sel { min-width: 0; width: 96px; font-weight: 400; border-color: #dcdcda; border-radius: 0; }
 .pd-root .pd-nwi .pd-rte-sel.sz { width: 46px; }
+.pd-comment-compose { margin-top: 12px; padding-top: 6px; }
+.pd-comment-compose .pd-nwi-ct label { font-weight: 700; }
+.pd-root .pd-comment-compose .pd-nwi-ct input { width: 620px; max-width: 70%; height: 28px; min-height: 0; padding: 0 6px; border: 1px solid #a9a9a9; }
+.pd-comment-act { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
