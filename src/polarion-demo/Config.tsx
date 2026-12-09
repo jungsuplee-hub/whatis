@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useStore } from './store'
-import { DOC_STATUS, fmtDate, fmtDateTime, statusOpt, stripHtml, typeDef, wordDiff, type Baseline, type WorkItem } from './model'
+import { DOC_STATUS, fmtDate, fmtDateTime, statusOpt, stripHtml, wordDiff, type Baseline, type WorkItem } from './model'
 import * as ops from './ops'
-import { Btn, Dialog, EnumLabel, Field, I, ListBar, PTool, Status, Tabs, TypeIcon, UserTag, relTime } from './ui'
-import { ACT, img } from './assets'
+import { Btn, Dialog, EnumLabel, Field, I, ListBar, PTool, Tabs, TypeIcon, UserTag, relTime } from './ui'
+import { ACT, SMALL, docIcon, img } from './assets'
 import { ItemRef } from './WorkItemForm'
 
 // ------------------------------------------------------------------ Baselines
@@ -198,32 +198,70 @@ export function WikiView() {
   </div>
 }
 
+const agoW = (iso: string) => { const d = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 86400000)); return d < 1 ? 'today' : d < 7 ? d + ' day' + (d > 1 ? 's' : '') : d < 30 ? Math.round(d / 7) + ' week' + (Math.round(d / 7) > 1 ? 's' : '') : Math.round(d / 30) + ' month' + (Math.round(d / 30) > 1 ? 's' : '') }
+const stamp = (iso: string) => iso.slice(0, 16).replace('T', ' ')
+type SKind = 'all' | 'wi' | 'doc' | 'col' | 'wiki' | 'page' | 'plan' | 'run' | 'att'
 export function SearchView() {
   const st = useStore()
-  const { db, route, nav } = st
+  const { db, route, nav, project } = st
+  const [inp, setInp] = useState(route.id || '')
   const [q, setQ] = useState(route.id || '')
-  const [scope, setScope] = useState<'all' | 'wi' | 'doc' | 'run' | 'att'>('all')
+  useEffect(() => { setQ(route.id || ''); setInp(route.id || '') }, [route.id])
+  const [everywhere, setEverywhere] = useState(false)
+  const [show, setShow] = useState<SKind>('all')
+  const [byDate, setByDate] = useState(false)
+  const [moreWi, setMoreWi] = useState(false)
   const t = q.trim().toLowerCase()
+  const scope = (p: string) => everywhere || p === project.id
+  const pname = (p: string) => db.projects.find(x => x.id === p)?.name || p
+  const rank = (title: string, upd: string) => (byDate ? -new Date(upd).getTime() : (title.toLowerCase().includes(t) ? 0 : 1))
   const res = useMemo(() => {
-    if (!t) return { wi: [], doc: [], run: [], att: [] as { w: WorkItem; a: string }[] }
+    const has = (s: string) => s.toLowerCase().includes(t)
+    if (!t) return { wi: [] as WorkItem[], doc: [] as { d: (typeof db.docs)[string]; parts: WorkItem[] }[], page: [] as (typeof db.pages)[string][], run: [] as (typeof db.runs)[string][], plan: [] as (typeof db.plans)[string][], col: [] as (typeof db.collections)[string][], att: [] as { w: WorkItem; a: string }[] }
     return {
-      wi: Object.values(db.items).filter(w => (w.id + ' ' + w.title + ' ' + stripHtml(w.description) + ' ' + w.comments.map(c => c.text).join(' ')).toLowerCase().includes(t)),
-      doc: Object.values(db.docs).filter(d => (d.title + ' ' + d.blocks.map(b => b.kind === 'p' ? stripHtml(b.html) : b.kind === 'h' ? b.text : '').join(' ')).toLowerCase().includes(t)),
-      run: Object.values(db.runs).filter(r => (r.id + ' ' + r.title).toLowerCase().includes(t)),
-      att: Object.values(db.items).flatMap(w => w.attachments.filter(a => a.name.toLowerCase().includes(t)).map(a => ({ w, a: a.name }))),
+      wi: Object.values(db.items).filter(w => scope(w.project) && has(w.id + ' ' + w.title + ' ' + stripHtml(w.description) + ' ' + w.comments.map(c => c.text).join(' '))).sort((x, y) => rank(x.title, x.updated) - rank(y.title, y.updated)),
+      doc: Object.values(db.docs).filter(d => scope(d.project)).map(d => ({ d, parts: d.blocks.filter(b => b.kind === 'wi').map(b => db.items[(b as { wi: string }).wi]).filter(w => w && has(w.title + ' ' + stripHtml(w.description))) as WorkItem[] })).filter(x => has(x.d.title + ' ' + x.d.blocks.map(b => b.kind === 'p' ? stripHtml(b.html) : b.kind === 'h' ? b.text : '').join(' ')) || x.parts.length).sort((x, y) => rank(x.d.title, x.d.updated) - rank(y.d.title, y.d.updated)),
+      page: Object.values(db.pages).filter(p => scope(p.project) && has(p.title + ' ' + p.widgets.map(w => w.title).join(' '))),
+      run: Object.values(db.runs).filter(r => scope(r.project) && has(r.id + ' ' + r.title)),
+      plan: Object.values(db.plans).filter(p => scope(p.project) && has(p.name + ' ' + p.description)),
+      col: Object.values(db.collections).filter(c => scope(c.project) && has(c.name + ' ' + c.description)),
+      att: Object.values(db.items).filter(w => scope(w.project)).flatMap(w => w.attachments.filter(a => has(a.name)).map(a => ({ w, a: a.name }))),
     }
-  }, [t, db])
-  const hl = (s: string) => { if (!t) return s; const i = s.toLowerCase().indexOf(t); if (i < 0) return s.slice(0, 160); const a = Math.max(0, i - 60); return <>{a > 0 && '…'}{s.slice(a, i)}<mark>{s.slice(i, i + t.length)}</mark>{s.slice(i + t.length, i + t.length + 100)}…</> }
-  return <div className="pd-page">
-    <div className="pd-pagehead"><h1><I n="search" s={22} />Site Search</h1></div>
-    <div className="pd-bigsearch"><I n="search" s={18} /><input autoFocus value={q} onChange={e => setQ(e.target.value)} placeholder="Search Work Items, Documents, Pages, Test Runs and attachments in all projects" /></div>
-    <Tabs tabs={[{ id: 'all', label: 'All', count: res.wi.length + res.doc.length + res.run.length + res.att.length }, { id: 'wi', label: 'Work Items', count: res.wi.length }, { id: 'doc', label: 'Documents', count: res.doc.length }, { id: 'run', label: 'Test Runs', count: res.run.length }, { id: 'att', label: 'Attachments', count: res.att.length }]} value={scope} onChange={setScope} />
-    <div className="pd-results">
-      {(scope === 'all' || scope === 'wi') && res.wi.map(w => <button type="button" key={w.id} className="pd-result-i" onClick={() => nav({ view: 'workitem', id: w.id }, w.project)}><TypeIcon t={w.type} s={18} /><div><div><b>{w.id} – {w.title}</b> <Status type={w.type} s={w.status} /> <span className="pd-muted pd-small">{typeDef(w.type).name} · {db.projects.find(p => p.id === w.project)?.name}</span></div><div className="pd-small pd-muted">{hl(stripHtml(w.description))}</div></div></button>)}
-      {(scope === 'all' || scope === 'doc') && res.doc.map(d => <button type="button" key={d.id} className="pd-result-i" onClick={() => nav({ view: 'doc', id: d.id }, d.project)}><I n="doc" s={18} /><div><b>{d.title}</b><div className="pd-small pd-muted">Document · {d.space} · {db.projects.find(p => p.id === d.project)?.name}</div></div></button>)}
-      {(scope === 'all' || scope === 'run') && res.run.map(r => <button type="button" key={r.id} className="pd-result-i" onClick={() => nav({ view: 'testrun', id: r.id })}><I n="test" s={18} /><div><b>{r.id} – {r.title}</b><div className="pd-small pd-muted">Test Run · {r.template}</div></div></button>)}
-      {(scope === 'all' || scope === 'att') && res.att.map(x => <button type="button" key={x.w.id + x.a} className="pd-result-i" onClick={() => nav({ view: 'workitem', id: x.w.id })}><I n="attach" s={18} /><div><b>{x.a}</b><div className="pd-small pd-muted">Attachment of {x.w.id} – {x.w.title}</div></div></button>)}
-      {t && res.wi.length + res.doc.length + res.run.length + res.att.length === 0 && <div className="pd-empty"><I n="search" s={26} /><b>No results for “{q}”</b></div>}
+  }, [t, db, everywhere, byDate]) // eslint-disable-line react-hooks/exhaustive-deps
+  const on = (k: SKind) => show === 'all' || show === k
+  const lk = (k: SKind, label: string) => <button type="button" className={'pd-sr-lk' + (show === k ? ' on' : '')} onClick={() => setShow(k)}>{label}</button>
+  const right = (p: string, iso: string, space?: string) => <span className="pd-sr-r">{pname(p)}{space ? ': ' + (space === '_default' ? 'Default Space' : space) + ' ' : ''}, {agoW(iso)} ({stamp(iso)})</span>
+  const wis = moreWi ? res.wi : res.wi.slice(0, 10)
+  return <div className="pd-sr">
+    <div className="pd-tbar pd-sr-bar"><label>Search</label><input value={inp} onChange={e => setInp(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') nav({ view: 'search', id: inp.trim() }) }} aria-label="Search" /><button type="button" className="pd-sr-go" onClick={() => nav({ view: 'search', id: inp.trim() })}>Search</button></div>
+    <div className="pd-sr-body">
+      <div className="pd-sr-head"><img src={img('ria/images/topicIcons/search.svg')} alt="" />
+        <div><h2>Search results for "{q}"</h2>
+          <div>Results from {everywhere ? <button type="button" className="pd-sr-lk" onClick={() => setEverywhere(false)}>{project.name}</button> : <b>{project.name}</b>} or {everywhere ? <b>Everywhere</b> : <button type="button" className="pd-sr-lk" onClick={() => setEverywhere(true)}>Everywhere</button>}.</div>
+          <div>Show {lk('wi', 'Work Items')}, {lk('doc', 'Documents')}, {lk('col', 'Collections')}, {lk('wiki', 'Wiki')}, {lk('page', 'Pages')}, {lk('plan', 'Plans')}, {lk('run', 'Test Runs')}, {lk('att', 'Attachments')} or {show === 'all' ? <b>Everything</b> : <button type="button" className="pd-sr-lk" onClick={() => setShow('all')}>Everything</button>}. Sort by {byDate ? <button type="button" className="pd-sr-lk" onClick={() => setByDate(false)}>Relevance</button> : <b>Relevance</b>} or {byDate ? <b>Date Updated</b> : <button type="button" className="pd-sr-lk" onClick={() => setByDate(true)}>Date Updated</button>}.</div>
+        </div>
+      </div>
+      {on('wi') && res.wi.length > 0 && <section className="pd-sr-sec"><h3>Work Items</h3>
+        {wis.map(w => <div key={w.id} className="pd-sr-row"><TypeIcon t={w.type} s={16} /><span className="pd-sr-id">{w.id}</span>{' - '}<button type="button" className="pd-sr-lk" onClick={() => nav({ view: 'workitem', id: w.id }, w.project)}>{w.title}</button>{right(w.project, w.updated)}</div>)}
+        <div className="pd-sr-foot">{res.wi.length > 10 && !moreWi ? <>Showing first 10 items (<button type="button" className="pd-sr-lk" onClick={() => setMoreWi(true)}>Show more...</button>)</> : <>Found {res.wi.length} items</>} <button type="button" className="pd-sr-open" title="Open in Work Items table" onClick={() => nav({ view: 'workitems', q: t })}><img src={img('ria/images/actions/actions.png')} alt="" /></button></div>
+      </section>}
+      {on('doc') && res.doc.length > 0 && <section className="pd-sr-sec"><h3>Documents</h3>
+        {res.doc.map(({ d, parts }) => <div key={d.id} className="pd-sr-doc"><div className="pd-sr-row"><img src={docIcon(d.docType)} alt="" /><button type="button" className="pd-sr-lk" onClick={() => nav({ view: 'doc', id: d.id }, d.project)}>{d.title}</button>{right(d.project, d.updated, d.space)}</div>
+          {parts.length > 0 && <div className="pd-sr-parts">Matching parts: {parts.slice(0, 12).map(w => <span key={w.id}><TypeIcon t={w.type} s={14} /><span className="pd-sr-id">{w.id}</span>{' - '}<button type="button" className="pd-sr-lk" onClick={() => nav({ view: 'workitem', id: w.id }, w.project)}>{w.title}</button> </span>)}</div>}</div>)}
+        <div className="pd-sr-foot">Found {res.doc.length} items</div>
+      </section>}
+      {on('page') && res.page.length > 0 && <section className="pd-sr-sec"><h3>Pages</h3>
+        {res.page.map(p => <div key={p.id} className="pd-sr-row"><img src={SMALL.richpage} alt="" /><button type="button" className="pd-sr-lk" onClick={() => nav({ view: 'page', id: p.id }, p.project)}>{p.title}</button>{right(p.project, p.updated, p.space)}</div>)}
+        <div className="pd-sr-foot">Found {res.page.length} items</div></section>}
+      {on('plan') && res.plan.length > 0 && <section className="pd-sr-sec"><h3>Plans</h3>
+        {res.plan.map(p => <div key={p.id} className="pd-sr-row"><img className="w" src={img('ria/images/topicIconsSmall/plans.svg')} alt="" /><button type="button" className="pd-sr-lk" onClick={() => nav({ view: 'plan', id: p.id }, p.project)}>{p.name}</button>{right(p.project, p.start + 'T09:00:00Z')}</div>)}</section>}
+      {on('run') && res.run.length > 0 && <section className="pd-sr-sec"><h3>Test Runs</h3>
+        {res.run.map(r => <div key={r.id} className="pd-sr-row"><img className="w" src={img('ria/images/topicIconsSmall/testruns.png')} alt="" /><span className="pd-sr-id">{r.id}</span>{' - '}<button type="button" className="pd-sr-lk" onClick={() => nav({ view: 'testrun', id: r.id }, r.project)}>{r.title}</button>{right(r.project, r.created)}</div>)}</section>}
+      {on('col') && res.col.length > 0 && <section className="pd-sr-sec"><h3>Collections</h3>
+        {res.col.map(c => <div key={c.id} className="pd-sr-row"><img className="w" src={ACT('collection.png')} alt="" /><button type="button" className="pd-sr-lk" onClick={() => nav({ view: 'collection', id: c.id }, c.project)}>{c.name}</button>{right(c.project, c.created)}</div>)}</section>}
+      {on('att') && res.att.length > 0 && <section className="pd-sr-sec"><h3>Attachments</h3>
+        {res.att.map(x => <div key={x.w.id + x.a} className="pd-sr-row"><I n="attach" s={14} /><button type="button" className="pd-sr-lk" onClick={() => nav({ view: 'workitem', id: x.w.id }, x.w.project)}>{x.a}</button><span className="pd-sr-muted"> in {x.w.id}</span>{right(x.w.project, x.w.updated)}</div>)}</section>}
+      {t && !res.wi.length && !res.doc.length && !res.page.length && !res.run.length && !res.plan.length && !res.col.length && !res.att.length && <div className="pd-sr-none">No results found for "{q}".</div>}
     </div>
   </div>
 }

@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
 import { useStore } from './store'
 import type { Route } from './store'
-import { ACT, PORTAL, img } from './assets'
+import { ACT, PORTAL, docIcon, enumIcon, img } from './assets'
+import type { WorkItem } from './model'
+import { Severity, TypeIcon } from './ui'
 
 // Project Home, 1:1 with the V-Model template "Home" page of Polarion 2612
 // (Welcome heading, topic list with round icons, Project Overview and Activities boxes).
@@ -29,15 +31,8 @@ function ago(iso: string) {
 
 export function ProjectHome() {
   const st = useStore()
-  const { db, project, items, nav } = st
-  const [q, setQ] = useState('')
-  const [n, setN] = useState(12)
+  const { project, nav } = st
   const [tools, setTools] = useState(false)
-  const [open, setOpen] = useState<Record<number, boolean>>({})
-  const acts = useMemo(() => db.history.filter(h => h.project === project.id).slice().reverse(), [db.history, project.id])
-  const shown = acts.filter(h => !q || (h.text + ' ' + h.target + ' ' + st.user(h.user).name).toLowerCase().includes(q.toLowerCase())).slice(0, n)
-  const go = (t: string) => { if (items[t]) nav({ view: 'workitem', id: t }); else if (db.docs[t]) nav({ view: 'doc', id: t }); else if (db.pages[t]) nav({ view: 'page', id: t }) }
-  const label = (t: string) => items[t] ? t + ' - ' + items[t].title : db.docs[t] ? db.docs[t].title : db.pages[t] ? db.pages[t].title : t
   const lead = st.user(project.lead).name
   return <div className="pd-home">
     <div className="pd-home-tools">
@@ -65,6 +60,23 @@ export function ProjectHome() {
           <div><b>Active:</b> yes</div>
         </div>
         <h2>Activities</h2>
+        <ActivityStream />
+      </aside>
+    </div>
+  </div>
+}
+
+export function ActivityStream() {
+  const st = useStore()
+  const { db, project, items, nav } = st
+  const [q, setQ] = useState('')
+  const [n, setN] = useState(12)
+  const [open, setOpen] = useState<Record<number, boolean>>({})
+  const acts = useMemo(() => db.history.filter(h => h.project === project.id).slice().reverse(), [db.history, project.id])
+  const shown = acts.filter(h => !q || (h.text + ' ' + h.target + ' ' + st.user(h.user).name).toLowerCase().includes(q.toLowerCase())).slice(0, n)
+  const go = (t: string) => { if (items[t]) nav({ view: 'workitem', id: t }); else if (db.docs[t]) nav({ view: 'doc', id: t }); else if (db.pages[t]) nav({ view: 'page', id: t }) }
+  const label = (t: string) => items[t] ? t + ' - ' + items[t].title : db.docs[t] ? db.docs[t].title : db.pages[t] ? db.pages[t].title : t
+  return <>
         <div className="pd-home-search"><span><img src={img('ria/images/control/search_box.png')} alt="" /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search" aria-label="Search activities" /></span><button type="button" title="Refresh" onClick={() => { setQ(''); setN(12) }}><img src={ACT('refreshActivity.png')} alt="" /></button></div>
         {shown.map(h => <div key={h.rev} className="pd-home-act">
           <img className="av" src={PORTAL.avatar} alt="" />
@@ -77,6 +89,52 @@ export function ProjectHome() {
         </div>)}
         {shown.length === 0 && <div className="pd-home-none">No activities found.</div>}
         {acts.length > n && !q && <button type="button" className="pd-home-more pd-home-older" onClick={() => setN(n + 12)}>Show older activities</button>}
+  </>
+}
+
+const OPEN_LIKE = (s: string) => !['done', 'verified', 'rejected', 'approved', 'closed', 'resolved'].includes(s)
+export function MyPolarionPage() {
+  const st = useStore()
+  const { db, me, items, nav, links } = st
+  const [tools, setTools] = useState(false)
+  const mine = Object.values(items).filter(w => w.assignee.includes(me.id) && OPEN_LIKE(w.status) && ['task', 'issue', 'workpackage', 'changerequest'].includes(w.type))
+  const signs = Object.values(db.docs).filter(d => d.signatures.some(s => s.user === me.id && s.status === 'waiting'))
+  const appr = Object.values(items).filter(w => w.approvals.some(a => a.user === me.id && a.status === 'waiting'))
+  const impact = Object.values(items).filter(w => w.assignee.includes(me.id) && links.some(l => l.from === w.id && l.suspect))
+  const pname = (p: string) => db.projects.find(x => x.id === p)?.name || p
+  const prio = (p: string) => <span className="pd-mp-prio"><img src={enumIcon(p, 'priority')} alt="" />{p.charAt(0).toUpperCase() + p.slice(1)}</span>
+  const idl = (w: WorkItem) => <span className="pd-mp-id"><TypeIcon t={w.type} s={16} /><button type="button" className="pd-sr-lk" onClick={() => nav({ view: 'workitem', id: w.id }, w.project)}>{w.id}</button></span>
+  const foot = (n: number) => <div className="pd-mp-foot"><span>{n} items found</span><img src={img('ria/images/actions/actions.png')} alt="" title="Open in table" /></div>
+  return <div className="pd-home pd-mp">
+    <div className="pd-home-tools">
+      <button type="button" className="pd-home-exp" onClick={() => setTools(!tools)}>{tools ? 'Collapse Tools' : 'Expand Tools'}</button>
+      {tools && <div className="pd-home-toolbar"><button type="button" onClick={() => st.toast('My Polarion is a LiveReport page – edit it to add or configure widgets', 'info')}><img src={ACT('edit.gif')} alt="" />Edit</button><button type="button" onClick={() => window.print()}><img src={img('ria/images/dle/operations/actionPdfExport16.svg')} alt="" />Export to PDF</button></div>}
+    </div>
+    <h1 className="pd-home-h1">My Polarion</h1>
+    <p className="pd-mp-welcome">Welcome <b>{me.name}</b>! This is your personal Polarion home page. It's a LiveReport type page that you can customize using visual "widgets" to show the information of greatest interest to you.</p>
+    <div className="pd-home-cols pd-mp-cols">
+      <div className="pd-home-main">
+        <h2 className="pd-dash-h2">My Tasks and Defects</h2>
+        <p className="pd-mp-desc">By default the table below shows items from all your projects that are assigned to you and not yet resolved. To include more item types, or restrict the list to items of particular interest right now, edit this page, select the table widget, and modify the query in the widget's parameters (visible in the Parameters sidebar when the widget is selected in Edit mode).</p>
+        <table className="pd-mp-t"><thead><tr><th style={{ width: 160 }}>ID</th><th>Title</th><th style={{ width: 200 }}>Severity</th></tr></thead><tbody>{mine.map(w => <tr key={w.id}><td>{idl(w)}</td><td>{w.title}</td><td><Severity type={w.type} s={w.severity} /></td></tr>)}</tbody></table>
+        {foot(mine.length)}
+        <h2 className="pd-dash-h2">Documents Awaiting My Signature</h2>
+        <table className="pd-mp-t"><thead><tr><th>Document</th><th style={{ width: 300 }}>Project / Space</th><th style={{ width: 140 }}>Sign</th></tr></thead><tbody>{signs.map(d => <tr key={d.id}><td><span className="pd-mp-id"><img src={docIcon(d.docType)} alt="" /><button type="button" className="pd-sr-lk" onClick={() => nav({ view: 'doc', id: d.id }, d.project)}>{d.title}</button></span></td><td>{pname(d.project)} / {d.space === '_default' ? 'Default Space' : d.space}</td><td><button type="button" className="pd-sr-lk" onClick={() => nav({ view: 'doc', id: d.id }, d.project)}>Sign…</button></td></tr>)}</tbody></table>
+        <h2 className="pd-dash-h2">Work Items Awaiting My Approval</h2>
+        <p className="pd-mp-desc">This table shows Work Items that are waiting for your approval.</p>
+        <table className="pd-mp-t"><thead><tr><th style={{ width: 160 }}>ID</th><th>Title</th><th style={{ width: 200 }}>Priority</th><th style={{ width: 200 }}>Project</th></tr></thead><tbody>{appr.map(w => <tr key={w.id}><td>{idl(w)}</td><td>{w.title}</td><td>{prio(w.priority)}</td><td>{pname(w.project)}</td></tr>)}</tbody></table>
+        {foot(appr.length)}
+        <h2 className="pd-dash-h2">Potential Change Impact</h2>
+        <p className="pd-mp-desc">This table shows Work Items assigned to you, which contain outgoing links marked as "suspect". If a linked item changes, you should be sure to review your assigned item for possible impact.</p>
+        <table className="pd-mp-t"><thead><tr><th style={{ width: 160 }}>ID</th><th>Title</th><th style={{ width: 200 }}>Priority</th><th style={{ width: 200 }}>Project</th></tr></thead><tbody>{impact.map(w => <tr key={w.id}><td>{idl(w)}</td><td>{w.title}</td><td>{prio(w.priority)}</td><td>{pname(w.project)}</td></tr>)}</tbody></table>
+        {foot(impact.length)}
+      </div>
+      <aside className="pd-home-side">
+        <h2>Links</h2>
+        <p className="pd-mp-desc">You can add your own links here ...</p>
+        <ul className="pd-mp-links"><li><button type="button" className="pd-sr-lk" onClick={() => st.toast('My Account: ' + me.name + ' · ' + me.email, 'info')}>My Account</button></li><li><button type="button" className="pd-sr-lk" onClick={() => st.toast('Polarion Help: docs.sw.siemens.com › Polarion', 'info')}>Help</button></li></ul>
+        <h2>Activities</h2>
+        <ActivityStream />
       </aside>
     </div>
   </div>

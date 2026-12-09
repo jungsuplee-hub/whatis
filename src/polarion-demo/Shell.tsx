@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { ProjectHome } from './Home'
+import { MyPolarionPage, ProjectHome } from './Home'
 import { DashboardPage } from './Dashboard'
 import { useStore, useProjectItems, type Route, type View } from './store'
 import { I, Avatar, TypeIcon, Dialog, Btn, relTime } from './ui'
@@ -9,7 +9,7 @@ import { CreateItemDialog } from './WorkItemForm'
 import { DocumentsView, DocView, CreateDocDialog, ImportWordDialog } from './Documents'
 import { TestRunsView, TestRunView, CreateRunDialog } from './Testing'
 import { PlansView, PlanView, TimesheetView, CreatePlanDialog } from './Planning'
-import { MyPolarion, PagesView, PageView, TraceabilityView } from './Reports'
+import { PagesView, PageView, TraceabilityView } from './Reports'
 import { BaselinesView, CollectionsView, CollectionView, BuildsView, RepositoryView, VariantsView, WikiView, SearchView, CreateBaselineDialog } from './Config'
 import { AdminView, ADMIN_LABELS } from './Admin'
 import { CopilotPanel } from './Copilot'
@@ -29,6 +29,7 @@ export function Shell() {
   const [navOpen, setNavOpen] = useState(true)
   const [expanded, setExpanded] = useState<Record<string, boolean>>({ documents: true })
   const [more, setMore] = useState(false)
+  const [navQ, setNavQ] = useState('')
   const [gear, setGear] = useState(false)
   const [selId, setSelId] = useState<string>('')
   const [searchOpen, setSearchOpen] = useState(false)
@@ -114,6 +115,15 @@ export function Shell() {
   }, [activeId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggle = (id: string) => setExpanded(e => ({ ...e, [id]: !e[id] }))
+  const fq = navQ.trim().toLowerCase()
+  const filt = (ns: NavNode[]): NavNode[] => !fq ? ns : ns.flatMap(n => {
+    const hit = n.label.toLowerCase().includes(fq)
+    const kids = n.children ? filt(n.children) : []
+    const idx = hit && n.children ? n.children.filter(c => c.label === 'Index' && !kids.includes(c)) : []
+    const ch = [...idx, ...kids]
+    return hit || ch.length ? [{ ...n, children: ch.length ? ch : undefined }] : []
+  })
+  const hlNav = (label: string): ReactNode => { if (!fq) return label; const i = label.toLowerCase().indexOf(fq); if (i < 0) return label; return <>{label.slice(0, i)}<b>{label.slice(i, i + fq.length)}</b>{label.slice(i + fq.length)}</> }
   const navIcon = (n: NavNode, depth: number) => {
     if (!n.icon) return null
     if (n.icon.startsWith('type:')) return <TypeIcon t={n.icon.slice(5)} s={16} />
@@ -121,13 +131,13 @@ export function Shell() {
     return <img className={depth ? 'pd-nav-sic' : 'pd-nav-ic'} src={n.icon} alt="" />
   }
   const renderNode = (n: NavNode, depth: number): ReactNode => {
-    const open = !!expanded[n.id]
+    const open = fq ? true : !!expanded[n.id]
     const has = !!n.children && n.children.length > 0
     return <li key={n.id}>
       <div className={'pd-nav-row' + (depth ? ' sub' : '') + (n.id === activeId ? ' sel' : '')} style={depth ? { paddingLeft: 20 + (depth - 1) * 18 } : undefined}>
         {has ? <button type="button" className={'pd-nav-tw' + (open ? ' open' : '')} aria-label={open ? 'Collapse' : 'Expand'} onClick={() => toggle(n.id)} /> : <span className="pd-nav-tw" />}
         <button type="button" className="pd-nav-btn" onClick={() => { setSelId(n.id); if (n.route) nav(n.route); if (has && !open) toggle(n.id) }} title={n.label}>
-          {navIcon(n, depth)}<span className="pd-nav-label">{n.label}</span>{n.badge !== undefined && <span className="pd-nav-badge">{n.badge}</span>}
+          {navIcon(n, depth)}<span className="pd-nav-label">{hlNav(n.label)}</span>{n.badge !== undefined && <span className="pd-nav-badge">{n.badge}</span>}
         </button>
       </div>
       {has && open && <ul>{n.children!.map(c => renderNode(c, depth + 1))}</ul>}
@@ -162,16 +172,16 @@ export function Shell() {
               {db.settings.copilot && <button type="button" className={'pd-nav-ai' + (copilotOpen ? ' sel' : '')} title="Polarion Copilot" onClick={() => st.setCopilotOpen(!copilotOpen)}><img src={PORTAL.copilot} alt="Polarion Copilot" /></button>}
               <button type="button" className="pd-nav-hide" title="Hide Navigation" aria-label="Hide Navigation" onClick={() => setNavOpen(false)}><img src={PORTAL.minimize} alt="" /></button>
             </div>
-            <NavSearch onOpen={() => setSearchOpen(true)} />
-            <button type="button" className="pd-nav-user" onClick={() => { setSelId('mypolarion'); nav({ view: 'mypolarion' }) }}>
+            <NavSearch q={navQ} setQ={setNavQ} onOpen={() => setSearchOpen(true)} />
+            {!navQ && <button type="button" className="pd-nav-user" onClick={() => { setSelId('mypolarion'); nav({ view: 'mypolarion' }) }}>
               <span className="pd-nav-avatar"><img src={PORTAL.avatar} alt="" /></span>
               <span className="pd-nav-uname"><small>{me.name}</small><b>My Polarion</b></span>
-            </button>
+            </button>}
             <div className="pd-nav-scroll">
-              <ul className="pd-nav-tree">{tree.topics.map(n => renderNode(n, 0))}</ul>
+              <ul className="pd-nav-tree">{filt(tree.topics).map(n => renderNode(n, 0))}</ul>
               <div className="pd-nav-sep" />
-              <ul className="pd-nav-tree">{tree.lower.map(n => renderNode(n, 0))}{more && tree.extras.map(n => renderNode(n, 0))}</ul>
-              <button type="button" className="pd-nav-more" onClick={() => setMore(!more)}><img src={more ? PORTAL.collapseMore : PORTAL.expandMore} alt="" />{more ? 'Collapse' : 'Expand'}</button>
+              <ul className="pd-nav-tree">{filt(tree.lower).map(n => renderNode(n, 0))}{(more || fq) && filt(tree.extras).map(n => renderNode(n, 0))}</ul>
+              {!fq && <button type="button" className="pd-nav-more" onClick={() => setMore(!more)}><img src={more ? PORTAL.collapseMore : PORTAL.expandMore} alt="" />{more ? 'Collapse' : 'Expand'}</button>}
             </div>
           </>}
         </nav> : <nav className="pd-nav pd-nav-mini" aria-label="Navigation"><button type="button" className="pd-nav-show" title="Show Navigation" aria-label="Show Navigation" onClick={() => setNavOpen(true)} /></nav>}
@@ -185,13 +195,16 @@ export function Shell() {
   </div>
 }
 
-function NavSearch({ onOpen }: { onOpen: () => void }) {
-  const { nav } = useStore()
-  const [q, setQ] = useState('')
-  return <div className="pd-nav-search">
-    <I n="search" s={14} />
-    <input value={q} placeholder="Search" aria-label="Search" onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { if (q.trim()) nav({ view: 'search', id: q.trim() }); else onOpen() } }} />
-  </div>
+function NavSearch({ q, setQ, onOpen }: { q: string; setQ: (s: string) => void; onOpen: () => void }) {
+  const { nav, project } = useStore()
+  return <>
+    <div className={'pd-nav-search' + (q ? ' on' : '')}>
+      <I n="search" s={14} />
+      <input value={q} placeholder="Search" aria-label="Search" onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { if (q.trim()) nav({ view: 'search', id: q.trim() }); else onOpen() } if (e.key === 'Escape') setQ('') }} />
+      {q && <button type="button" className="pd-nav-search-x" title="Clear" onClick={() => setQ('')}><img src={img('ria/images/search_combo_erase.png')} alt="Clear" /></button>}
+    </div>
+    {q && <div className="pd-nav-search-hint">Press <img src={img('ria/images/enterHint.png')} alt="Enter" /> to search in this project <img className="q" src={img('ria/images/searchHintIcon.png')} alt="" title={'Full-text search in ' + project.name + ' – Work Items, Documents, Pages, Test Runs and attachments'} /></div>}
+  </>
 }
 
 /** Settings ("gear") panel – replaces the navigator content like in Polarion 2612. */
@@ -284,7 +297,7 @@ function Content() {
   const { route } = useStore()
   switch (route.view) {
     case 'home': return <ProjectHome />
-    case 'mypolarion': return <MyPolarion />
+    case 'mypolarion': return <MyPolarionPage />
     case 'workitems': return <WorkItemsView />
     case 'workitem': return <WorkItemPage id={route.id || ''} />
     case 'documents': return <DocumentsView />
@@ -317,7 +330,7 @@ function useCrumb(): { path?: string; title?: string; icon?: ReactNode; big?: bo
   const small = (src: string, title?: string, path?: string) => ({ path, title, icon: <img src={src} alt="" /> })
   switch (r.view) {
     case 'home': return big(NAV.home, 'Home')
-    case 'mypolarion': return big(NAV.users, 'My Polarion')
+    case 'mypolarion': return big(img('ria/images/topicIcons/users.svg'), 'My Polarion')
     case 'workitems': return r.sub?.startsWith('type:') ? { path: 'Work Items', title: typeDef(r.sub.slice(5)).name, icon: <TypeIcon t={r.sub.slice(5)} s={16} /> } : big(NAV.workitems, 'Work Items')
     case 'workitem': { const w = items[r.id || '']; return { title: w ? `${w.id} - ${w.title}` : r.id, icon: w ? <TypeIcon t={w.type} s={16} /> : undefined } }
     case 'documents': return r.id ? small(SMALL.index, 'Index', spaceLabel(r.id)) : big(NAV.documents, 'Documents & Pages')
