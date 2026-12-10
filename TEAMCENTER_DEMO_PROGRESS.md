@@ -19,7 +19,8 @@
 - 캡처 도구: /tmp/tc/lib.mjs(session/snap/idle/cmd), /tmp/tc/cond.py(DOM 축약 트리: `python3 cond.py dom/X.html 'css선택자' 깊이 반복수`), /tmp/tc/pk.sh(스크린샷 jpg 묶기)
 - 빌드 자원: /tmp/tc/mkcss.py → src/teamcenter-demo/aw/aw.css(실제 AW CSS + media data URI), /tmp/tc/mkicons.py → aw/icons.ts(iconid→SVG), aw/images.ts(type 아이콘)
 - [x] 새 앱 골격(iframe + AW CSS) → 로그인 → 홈 (실서버와 거의 동일 확인)
-- [~] Explorer / Search / 객체 페이지(Details·Content·Relations, 탭 11종) / Add·Edit·Submit to Workflow·Revise·Save As 패널 / Inbox(서명팀 선택→결재→TCM Released) / Access Manager / Classification / Assignment Lists / Workflow Designer / Query Builder — 코드 작성 완료, 스크린샷 비교·보정 중
+- [x] Explorer / Search(필터·상세) / 객체 페이지(Details·Content(BOM)·Relations, 아이템 탭 11종, 변경 탭 7종) / Add·Edit·Submit to Workflow·Revise·Save As·Add Child 패널 / Inbox(select-signoff-team → perform-signoffs → TCM Released 적용) / Access Manager / Classification / Assignment Lists / Workflow Designer / Query Builder / Launcher(All Tools) / 프로필·설정·알림·Discuss·Copilot — 실서버 스크린샷과 비교·보정 완료, 배포(0f9fed4 이후)
+- [ ] 다음 후보: Copilot 대화 응답, Settings 팝업 항목 동작(테마), 검색 Saved/Advanced 실화면 캡처 반영, Query Builder 실화면(캡처 g50) 반영, 실서버 Inbox 화면(작업이 실서버 Tasks에 안 보임 — 서버 쪽 지연/설정 확인 필요)
 
 ### 코드 구조 (src/teamcenter-demo/)
 - TeamcenterDemo.tsx: host 진입점. srcdoc iframe에 aw/aw.css 주입 후 React root 생성 (App.tsx의 lazy import 경로 ./teamcenter-demo/TeamcenterDemo)

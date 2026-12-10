@@ -19,7 +19,7 @@ function Router({ doc, onExit }: { doc: Document; onExit?: () => void }) {
     {login ? <Login onLogin={() => { set(st => { st.loggedIn = true }); nav('home') }} />
       : route.loc === 'home' ? <Home />
         : <Suspense fallback={<Location title=" "><div /></Location>}><Pages /></Suspense>}
-    {msg && <div className="sw-popup aw-notification-popup" role="status" style={{ position: 'fixed', right: 16, top: 60, zIndex: 100001 }}><div className="aw-notification-message" style={{ background: '#fff', border: '1px solid #c8ccd3', boxShadow: '0 4px 12px rgba(0,0,0,.18)', padding: '10px 14px', fontSize: 13, maxWidth: 420, borderLeft: '4px solid #00a39f' }}>{msg}</div></div>}
+    {msg && <div role="status" className="tcd-toast" style={{ position: 'fixed', right: 16, top: 58, zIndex: 100001, background: '#fff', color: '#000028', border: '1px solid #c8ccd3', boxShadow: '0 4px 12px rgba(0,0,0,.18)', padding: '10px 14px', fontSize: 13, lineHeight: '18px', maxWidth: 440, borderLeft: '4px solid #00a39f', fontFamily: 'Segoe UI, Open Sans, Helvetica Neue, Verdana, Arial, sans-serif' }}>{msg}</div>}
     <div className="tcd-notice">Demo · sample data, not connected to a Teamcenter server{onExit && <button type="button" onClick={onExit}>Exit demo</button>}</div>
   </>
 }

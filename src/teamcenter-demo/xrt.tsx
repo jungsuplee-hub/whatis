@@ -121,7 +121,6 @@ export function SummaryHeader({ icon, title, props, cmds, lite, headerProps, onC
     <button className="sw-button-iconContainer sw-aria-border align-self-right sw-summary-headerRibbon" aria-label="Collapse the Header" title="Collapse the Header" type="button" onClick={onCollapse}><Icon id="miscSmallChevronUp12" cls="sw-button-icon" /></button>
   </div>
   if (lite) return <div className="sw-row aw-selection-summary-header"><div className="sw-summary-header sw-summary-headerExpand"><div className="sw-summary-headerContent sw-lite-summaryHeader">
-    {sw}
     <div className="sw-column flex-auto sw-summary-headerWrapper sw-margin-bottom align-self-center"><div className="sw-row aw-layout-headerProperties"><div className="sw-row"><div className="sw-overflow sw-wo-overflow" style={{ maxHeight: 20 }}>
       {(headerProps || []).map(([k, v, on]) => <Prop key={k} name={k} value={v} link={!!on} onLink={on} className="aw-layout-headerProperty" />)}
     </div></div></div></div>{tb}

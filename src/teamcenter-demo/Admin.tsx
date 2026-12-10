@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CmdBar, Icon, Lov, Prop, SearchBox, TypeImg, cx, fmtDate } from './ui'
+import { CmdBar, Icon, Lov, Prop, SearchBox, cx, fmtDate } from './ui'
 import { CellList, DefaultCell, EmptyWorkarea } from './cells'
 import { Location, SelCrumb, WorkHeader } from './Shell'
 import { MainToolbar } from './Views'
@@ -123,7 +123,7 @@ export function WorkflowDesigner() {
     <Split2 list left={<Primary label="List">
       <WorkareaToolbar left={[{ id: 'Awp0ModelObjListDisplayToggles', icon: 'cmdTileView', label: 'List', dropdown: true }, { id: 'Awp0SelectionMode', icon: 'cmdMultiSelect', label: 'Selection Mode' }, { id: 'Awp0SelectAll', icon: 'cmdCheckmark', label: 'Select All' }, { id: 'Awp0SearchFilter', icon: 'cmdfilter', label: 'Filters' }]} />
       <div className="sw-row sw-primary-workarea align-self-stretch flex-auto"><div className="sw-column flex-auto"><SearchBox value={find} onChange={setFind} />
-        <div className="aw-base-scrollPanel flex-auto"><CellList items={list} keyOf={([n]) => n} selected={sel ? [sel] : []} onSelect={k => setSel(k === sel ? null : k)} render={([n, img]) => <div className="aw-default-cell sw-row"><div className="sw-cell-image"><TypeImg name={img} cls="aw-base-icon aw-type-icon" /></div><div className="sw-column justify-center"><div className="aw-widgets-cellListCellTitleBlock"><div className="aw-base-normal"><span className="aw-widgets-cellListCellTitle" title={n}>{n}</span></div><label className="sw-cell-valName">infodba (infodba)</label></div><div className="sw-defaultCell-properties"><Icon id="cmdCheckmark" cls="aw-base-icon" /></div></div></div>} /></div>
+        <div className="aw-base-scrollPanel flex-auto"><CellList items={list} keyOf={([n]) => n} selected={sel ? [sel] : []} onSelect={k => setSel(k === sel ? null : k)} render={([n, img]) => <DefaultCell title={n} sub="infodba (infodba)" props={[]} icon={img} />} /></div>
       </div></div>
     </Primary>} right={<Secondary>
       {!sel ? <div className="sw-column" style={{ padding: 8, height: '100%' }}>

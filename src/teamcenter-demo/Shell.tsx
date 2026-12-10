@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Cmd, CmdBar, Icon, Lov, Popup, Tabs, TypeImg, cx, type CmdDef } from './ui'
 import { Tpl } from './tpl'
-import { POP_ALERTS, POP_ALERTS_CLS, POP_LAUNCHER, POP_LAUNCHER_CLS, POP_PROFILE, POP_PROFILE_CLS, POP_SETTINGS, PANEL_COPILOT, PANEL_DISCUSS } from './aw/tpl'
+import { POP_ALERTS, POP_ALERTS_CLS, POP_ALLTOOLS, POP_LAUNCHER, POP_LAUNCHER_CLS, POP_PROFILE, POP_PROFILE_CLS, POP_SETTINGS, PANEL_COPILOT, PANEL_DISCUSS } from './aw/tpl'
 import { useNav } from './nav'
 import { useStore } from './store'
 
@@ -11,6 +11,7 @@ const labelOf = (e: React.MouseEvent<HTMLElement>) => { const el = (e.target as 
 function LeftAppbar() {
   const { nav, back, prevTitle, route } = useNav()
   const [launcher, setLauncher] = useState<HTMLElement | null>(null)
+  const [allTools, setAllTools] = useState(false)
   const loc = route.loc
   const v = (id: string, icon: string, label: string, onClick: () => void, sel = false): CmdDef => ({ id, icon, label, onClick, selected: sel })
   return <div className="flex-shrink sw-order-one">
@@ -36,9 +37,10 @@ function LeftAppbar() {
       </div>
     </nav>
     {launcher && <Popup anchor={launcher} onClose={() => setLauncher(null)} raw layoutClass={POP_LAUNCHER_CLS} fixed={{ bottom: 16, left: 68 }} onClick={e => {
-      const l = labelOf(e); const map: Record<string, string> = { 'Access Manager': 'access', 'Query Builder': 'querybuilder', 'Classification Manager': 'classification', 'Assignment Lists': 'assignment', Explorer: 'explorer', 'Workflow Designer': 'workflow' }
-      const k = Object.keys(map).find(k => l.startsWith(k)); if (k) { setLauncher(null); nav(map[k]) }
-    }}><Tpl html={POP_LAUNCHER} /></Popup>}
+      const l = labelOf(e); if (l.startsWith('All Tools')) { setAllTools(true); return } if (l.includes('Back')) { setAllTools(false); return }
+      const map: Record<string, string> = { 'Access Manager': 'access', 'Query Builder': 'querybuilder', 'Classification Manager': 'classification', 'Assignment Lists': 'assignment', Explorer: 'explorer', 'Workflow Designer': 'workflow', Inbox: 'inbox', Changes: 'search?q=*&type=Changes', Favorites: 'explorer?uid=FAVORITES' }
+      const k = Object.keys(map).find(k => l.startsWith(k)); if (k) { setLauncher(null); setAllTools(false); const [loc, qs] = map[k].split('?'); nav(loc, Object.fromEntries(new URLSearchParams(qs || ''))) }
+    }}><Tpl html={allTools ? POP_ALLTOOLS : POP_LAUNCHER} /></Popup>}
   </div>
 }
 
