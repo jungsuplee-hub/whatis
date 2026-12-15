@@ -3,23 +3,8 @@
 // 공개 페이지이므로 IP·호스트명·도메인·계정·비밀번호·담당자 실명은 넣지 않는다.
 // 실제 값은 OneNote 원본(접근 제어된 문서)에서 확인한다.
 
-export type Block =
-  | { type: 'p'; text: string }
-  | { type: 'list'; items: string[] }
-  | { type: 'steps'; items: { title: string; body?: string; code?: string }[] }
-  | { type: 'code'; title?: string; code: string }
-  | { type: 'table'; head: string[]; rows: string[][] }
-  | { type: 'note'; tone: 'warn' | 'tip'; text: string }
-
-export type Topic = {
-  id: string
-  group: string
-  title: string
-  summary: string
-  when: string
-  blocks: Block[]
-  source: string[]
-}
+import type { Block, Topic } from './handover-types'
+export type { Block, Topic }
 
 export const groups = ['01 시작하기', '02 일상 운영', '03 업그레이드·패치', '04 장애 사례', '05 원본 찾아가기'] as const
 
