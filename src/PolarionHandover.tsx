@@ -1,6 +1,7 @@
 import SiteHandover from './SiteHandover'
 import type { HandoverConfig } from './SiteHandover'
 import { groups, topics } from './polarion-handover-data'
+import { polarionReport } from './handover-report-data'
 
 const config: HandoverConfig = {
   brand: 'L사 POLARION',
@@ -22,6 +23,7 @@ const config: HandoverConfig = {
   homeNote: '공개 페이지라 IP·호스트명·도메인·계정·비밀번호·담당자 이름은 넣지 않았습니다. 실제 값은 OneNote 원본과 고객 보안 대장에서 확인하세요. 일반적인 Polarion 운영 방법은 운영 핸드북에 있습니다.',
   groups,
   topics,
+  report: polarionReport,
 }
 
 export default function PolarionHandover({ id, onNavigate, onOps }: { id?: string; onNavigate: (id?: string) => void; onOps: () => void }) {

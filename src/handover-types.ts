@@ -17,3 +17,20 @@ export type Topic = {
   blocks: Block[]
   source: string[]
 }
+
+// 인수인계서 (회사 제출 양식 5개 항목: 업무 범위·환경 / 상시 업무 / 비상시 업무 / 절차서·매뉴얼 / 필수 지식)
+export type ReportSection = {
+  no: string
+  title: string
+  asks: string[]
+  blocks: Block[]
+}
+
+export type HandoverReport = {
+  kicker: string
+  title: string
+  lead: string
+  meta: [string, string][]
+  sections: ReportSection[]
+  blanks: string[]
+}
