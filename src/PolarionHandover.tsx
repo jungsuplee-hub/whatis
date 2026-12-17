@@ -1,4 +1,4 @@
-import { Files, MonitorPlay } from 'lucide-react'
+import { MonitorPlay } from 'lucide-react'
 import SiteHandover from './SiteHandover'
 import type { HandoverConfig } from './SiteHandover'
 import { groups, topics } from './polarion-handover-data'
@@ -21,12 +21,12 @@ const config: HandoverConfig = {
     { label: 'EVERY DAY', title: '평소 운영', desc: '기동·종료 순서, 정기 작업, 로그와 진단 자료 수집.', ids: ['startstop', 'cron', 'logs'] },
     { label: 'WHEN IT BREAKS', title: '장애·업그레이드 때', desc: '2606에서 실제로 만난 오류와 SVN 권한 관련 사례.', ids: ['upgrade-2606-errors', 'svn-access-put', 'ts-index'] },
   ],
-  homeNote: '공개 페이지라 IP·호스트명·도메인·계정·비밀번호·담당자 이름은 넣지 않았습니다. 실제 값은 OneNote 원본과 고객 보안 대장에서 확인하세요. 일반적인 Polarion 운영 방법은 상단 전체 문서에서 확인할 수 있습니다.',
+  homeNote: '공개 페이지라 IP·호스트명·도메인·계정·비밀번호·담당자 이름은 넣지 않았습니다. 실제 값은 OneNote 원본과 고객 보안 대장에서 확인하세요.',
   groups,
   topics,
   report: polarionReport,
 }
 
-export default function PolarionHandover({ id, onNavigate, onFullManual, onDemo }: { id?: string; onNavigate: (id?: string) => void; onFullManual: () => void; onDemo: () => void }) {
-  return <SiteHandover config={config} id={id} onNavigate={onNavigate} navItems={[{ label: '전체 문서', icon: Files, onClick: onFullManual }, { label: '화면 체험', icon: MonitorPlay, onClick: onDemo }]} />
+export default function PolarionHandover({ id, onNavigate, onDemo }: { id?: string; onNavigate: (id?: string) => void; onDemo: () => void }) {
+  return <SiteHandover config={config} id={id} onNavigate={onNavigate} navItems={[{ label: '화면 체험', icon: MonitorPlay, onClick: onDemo }]} />
 }
