@@ -2,6 +2,7 @@ import { Database, FolderGit2, Globe, MonitorPlay, Network, Server, Share2 } fro
 import SiteHandover, { type HandoverConfig } from './SiteHandover'
 import { groups, topics } from './polarion-handover-data'
 import { polarionReport } from './handover-report-data'
+import PolarionPdfGuide, { PdfShortcut } from './PolarionPdfGuide'
 import './polarion-cluster.css'
 
 const topicPath = '#siemens/polarion-handover/'
@@ -34,12 +35,15 @@ const config: HandoverConfig = {
   brandSub: '실무 인수인계',
   kicker: 'L사 POLARION HANDOVER',
   searchId: 'polarion-handover-search',
-  searchPlaceholder: '주제 검색  ·  로그인, Jenkins, 재색인',
+  searchPlaceholder: '실무 주제와 PDF 요약 검색  ·  로그인, Jenkins, 재색인',
   backLabel: '운영 핸드북',
   coverEyebrow: 'SIEMENS POLARION ALM  /  OPERATIONS',
   coverTitle: ['L사 Polarion', '실무 인수인계'],
-  coverLead: '출근 직후의 서비스 점검부터 격주 배포, 장애 대응과 2606 전환까지 현장에서 확인한 순서와 판단 기준을 정리했습니다.',
+  coverLead: '사용자와 프로젝트 관리부터 서비스 점검, 개발·배포, 장애 대응, 2606 전환까지 정리했습니다. 업무별 절차를 읽거나 PDF별로 원문 쪽수를 찾아보세요.',
   coverDiagram: <ClusterMap />,
+  homeExtra: <PdfShortcut />,
+  topicExtra: id => id === 'onenote-map' ? <PolarionPdfGuide /> : null,
+  searchExtra: query => <PolarionPdfGuide search={query} />,
   topicPath,
   period: '2024.05–2026.11',
   firstId: 'role',

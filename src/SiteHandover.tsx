@@ -17,6 +17,9 @@ export type HandoverConfig = {
   coverTitle: [string, string]
   coverLead: string
   coverDiagram?: ReactNode
+  homeExtra?: ReactNode
+  topicExtra?: (id: string) => ReactNode
+  searchExtra?: (query: string) => ReactNode
   pageClass?: string
   topicPath?: string
   period: string
@@ -129,7 +132,8 @@ export default function SiteHandover({ config, id, onNavigate, onBack, navItems 
         {q.trim() ? <article className="ph-paper">
           <span className="ph-kicker">SEARCH</span><h1>검색 결과</h1><p className="ph-lead">“{q}” · {results.length}개 주제</p>
           {results.map(t => <button type="button" className="ph-row" key={t.id} onClick={() => go(t.id)}><div><small>{t.group}</small><strong>{t.title}</strong><p>{t.summary}</p></div><ChevronRight size={17} /></button>)}
-          {!results.length && <p className="ph-p">맞는 주제가 없습니다. 다른 단어로 찾아보세요.</p>}
+          {!results.length && <p className="ph-p">일치하는 실무 주제가 없습니다.</p>}
+          {config.searchExtra?.(q)}
         </article> : isReport && config.report ? <ReportView config={config} report={config.report} onHome={() => go()} /> : doc ? <article className="ph-paper" key={doc.id}>
           <div className="ph-crumb"><button type="button" onClick={() => go()}>인수인계 홈</button><ChevronRight size={13} />{doc.group}</div>
           <span className="ph-kicker">{config.kicker} · {String(index + 1).padStart(2, '0')}</span>
@@ -137,6 +141,7 @@ export default function SiteHandover({ config, id, onNavigate, onBack, navItems 
           <p className="ph-lead">{doc.summary}</p>
           <div className="ph-when"><Clock size={15} /><span>이럴 때 봅니다</span>{doc.when}</div>
           <div className="ph-body">{doc.blocks.map((b, i) => <BlockView key={i} b={b} />)}</div>
+          {config.topicExtra?.(doc.id)}
           <RelatedTopics ids={doc.related} config={config} />
           <div className="ph-source"><FileText size={15} /><div><strong>출처</strong>{doc.source.map(s => <p key={s}>{s}</p>)}</div></div>
           <div className="ph-pager">
@@ -152,6 +157,7 @@ export default function SiteHandover({ config, id, onNavigate, onBack, navItems 
             <button type="button" onClick={() => go(config.firstId)}>첫 주제부터 읽기 <ArrowRight size={16} /></button>
             {config.coverDiagram}
           </header>
+          {config.homeExtra}
           {config.report && <button type="button" className="ph-report-card" onClick={() => go('report')}><ClipboardList size={22} /><div><span>HANDOVER REPORT</span><strong>인수인계서 — 제출 양식 5개 항목</strong><p>{config.report.sections.map(s => s.title).join(' · ')}</p></div><ArrowRight size={18} /></button>}
           <div className="ph-start">{config.startHere.map(c => <div key={c.label}><span>{c.label}</span><h2>{c.title}</h2><p>{c.desc}</p>{c.ids.map(x => { const t = topics.find(y => y.id === x)!; return <button type="button" key={x} onClick={() => go(x)}>{t.title}<ArrowRight size={14} /></button> })}</div>)}</div>
           <h2 className="ph-h2">전체 목차</h2>
