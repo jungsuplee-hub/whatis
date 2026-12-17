@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, BookOpen, ClipboardList, ChevronRight, Copy, Check, Menu, Printer, Search, X, AlertTriangle, Lightbulb, FileText, Clock } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { Block, HandoverReport, Topic } from './handover-types'
@@ -16,6 +16,9 @@ export type HandoverConfig = {
   coverEyebrow: string
   coverTitle: [string, string]
   coverLead: string
+  coverDiagram?: ReactNode
+  pageClass?: string
+  topicPath?: string
   period: string
   firstId: string
   startHere: { label: string; title: string; desc: string; ids: string[] }[]
@@ -43,11 +46,22 @@ function BlockView({ b }: { b: Block }) {
   if (b.type === 'list') return <ul className="ph-list">{b.items.map((x, i) => <li key={i}>{x}</li>)}</ul>
   if (b.type === 'code') return <CodeBlock title={b.title} code={b.code} />
   if (b.type === 'note') return <div className={'ph-note ph-note-' + b.tone}>{b.tone === 'warn' ? <AlertTriangle size={17} /> : <Lightbulb size={17} />}<p>{b.text}</p></div>
-  if (b.type === 'table') return <div className="ph-table"><table><thead><tr>{b.head.map(h => <th key={h}>{h}</th>)}</tr></thead><tbody>{b.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody></table></div>
+  if (b.type === 'table') return <div className="ph-table"><table><thead><tr>{b.head.map(h => <th key={h}>{h}</th>)}</tr></thead><tbody>{b.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} data-label={b.head[j]}>{c}</td>)}</tr>)}</tbody></table></div>
   return <ol className="ph-steps">{b.items.map((s, i) => <li key={i}><span className="ph-step-no">{String(i + 1).padStart(2, '0')}</span><div><strong>{s.title}</strong>{s.body && <p>{s.body}</p>}{s.code && <CodeBlock code={s.code} />}</div></li>)}</ol>
 }
 
-function ReportView({ report, onHome }: { report: HandoverReport; onHome: () => void }) {
+function RelatedTopics({ ids, config }: { ids?: string[]; config: HandoverConfig }) {
+  if (!ids?.length || !config.topicPath) return null
+  return <nav className="ph-related" aria-label="관련 절차">
+    <strong>관련 절차</strong>
+    {ids.map(id => {
+      const topic = config.topics.find(t => t.id === id)
+      return topic && <a key={id} href={config.topicPath + id}>{topic.title}<ArrowRight size={13} /></a>
+    })}
+  </nav>
+}
+
+function ReportView({ report, config, onHome }: { report: HandoverReport; config: HandoverConfig; onHome: () => void }) {
   const jump = (no: string) => document.getElementById('ph-report-' + no)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   return <article className="ph-paper ph-report">
     <div className="ph-crumb"><button type="button" onClick={onHome}>인수인계 홈</button><ChevronRight size={13} />인수인계서</div>
@@ -60,6 +74,7 @@ function ReportView({ report, onHome }: { report: HandoverReport; onHome: () => 
       <h2><span>{s.no}</span>{s.title}</h2>
       <ul className="ph-report-asks">{s.asks.map(a => <li key={a}>{a}</li>)}</ul>
       <div className="ph-body">{s.blocks.map((b, i) => <BlockView key={i} b={b} />)}</div>
+      <RelatedTopics ids={s.related} config={config} />
     </section>)}
     {report.blanks.length > 0 && <div className="ph-report-blanks"><AlertTriangle size={17} /><div><strong>제출 전 채워야 할 칸</strong><p>원본 OneNote에 기록이 없어 “확인 후 기입”으로 둔 항목입니다.</p><ul>{report.blanks.map(b => <li key={b}>{b}</li>)}</ul></div></div>}
     <div className="ph-pager"><button type="button" onClick={onHome}><ArrowLeft size={16} /><span><small>돌아가기</small>인수인계 홈</span></button><span /></div>
@@ -72,6 +87,17 @@ export default function SiteHandover({ config, id, onNavigate, onBack, navItems 
   const { topics, groups } = config
   const [q, setQ] = useState('')
   const [menu, setMenu] = useState(false)
+  const side = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const list = side.current
+    if (!list) return
+    const current = list.querySelector<HTMLElement>('[aria-current="page"]')
+    if (!current) { list.scrollTop = 0; return }
+    const offset = current.getBoundingClientRect().top - list.getBoundingClientRect().top
+    if (offset < 0 || offset + current.offsetHeight > list.clientHeight) {
+      list.scrollTop += offset - list.clientHeight / 2
+    }
+  }, [id, menu])
   useEffect(() => { setQ(''); setMenu(false); window.scrollTo({ top: 0 }) }, [id])
   const isReport = id === 'report' && !!config.report
   const doc = topics.find(t => t.id === id)
@@ -79,7 +105,7 @@ export default function SiteHandover({ config, id, onNavigate, onBack, navItems 
   const tokens = q.trim().toLowerCase().split(/\s+/).filter(Boolean)
   const results = useMemo(() => tokens.length ? topics.filter(t => tokens.every(k => textOf(t).includes(k))) : [], [q, topics])
   const go = (next?: string) => { setQ(''); setMenu(false); onNavigate(next) }
-  return <section className="ph-page">
+  return <section className={config.pageClass ? "ph-page " + config.pageClass : "ph-page"}>
     <div className="ph-top">
       <button type="button" className="ph-brand" onClick={() => go()}><BookOpen size={20} /><span><strong>{config.brand}</strong><small>{config.brandSub}</small></span></button>
       <div className="ph-actions">
@@ -91,10 +117,10 @@ export default function SiteHandover({ config, id, onNavigate, onBack, navItems 
         <button type="button" onClick={() => window.print()} aria-label="인쇄"><Printer size={15} />인쇄</button>
       </div>
     </div>
-    <div className="ph-search"><Search size={18} /><input id={config.searchId} value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && results[0]) go(results[0].id); if (e.key === 'Escape') setQ('') }} placeholder={config.searchPlaceholder} aria-label="인수인계 자료 검색" />{q && <button type="button" onClick={() => setQ('')} aria-label="검색어 지우기"><X size={16} /></button>}</div>
+    <div className="ph-search"><Search size={18} /><input id={config.searchId} value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (!e.nativeEvent.isComposing && e.key === 'Enter' && results[0]) go(results[0].id); if (e.key === 'Escape') setQ('') }} placeholder={config.searchPlaceholder} aria-label="인수인계 자료 검색" />{q && <button type="button" onClick={() => setQ('')} aria-label="검색어 지우기"><X size={16} /></button>}</div>
     <button type="button" className="ph-mobile" aria-expanded={menu} onClick={() => setMenu(v => !v)}><Menu size={17} />목차 {menu ? '닫기' : '열기'}</button>
     <div className="ph-layout">
-      <aside className={'ph-side' + (menu ? ' open' : '')} aria-label="인수인계 목차">
+      <aside ref={side} className={'ph-side' + (menu ? ' open' : '')} aria-label="인수인계 목차">
         <button type="button" className={!doc && !isReport && !q ? 'active' : ''} onClick={() => go()}>처음 화면</button>
         {config.report && <button type="button" className={'ph-side-report' + (isReport && !q ? ' active' : '')} aria-current={isReport && !q ? 'page' : undefined} onClick={() => go('report')}><ClipboardList size={14} />인수인계서 (5개 항목)</button>}
         {groups.map(g => <div key={g} className="ph-side-group"><h3>{g}</h3>{topics.filter(t => t.group === g).map(t => <button type="button" key={t.id} className={id === t.id && !q ? 'active' : ''} aria-current={id === t.id && !q ? 'page' : undefined} onClick={() => go(t.id)}>{t.title}</button>)}</div>)}
@@ -104,13 +130,14 @@ export default function SiteHandover({ config, id, onNavigate, onBack, navItems 
           <span className="ph-kicker">SEARCH</span><h1>검색 결과</h1><p className="ph-lead">“{q}” · {results.length}개 주제</p>
           {results.map(t => <button type="button" className="ph-row" key={t.id} onClick={() => go(t.id)}><div><small>{t.group}</small><strong>{t.title}</strong><p>{t.summary}</p></div><ChevronRight size={17} /></button>)}
           {!results.length && <p className="ph-p">맞는 주제가 없습니다. 다른 단어로 찾아보세요.</p>}
-        </article> : isReport && config.report ? <ReportView report={config.report} onHome={() => go()} /> : doc ? <article className="ph-paper" key={doc.id}>
+        </article> : isReport && config.report ? <ReportView config={config} report={config.report} onHome={() => go()} /> : doc ? <article className="ph-paper" key={doc.id}>
           <div className="ph-crumb"><button type="button" onClick={() => go()}>인수인계 홈</button><ChevronRight size={13} />{doc.group}</div>
           <span className="ph-kicker">{config.kicker} · {String(index + 1).padStart(2, '0')}</span>
           <h1>{doc.title}</h1>
           <p className="ph-lead">{doc.summary}</p>
           <div className="ph-when"><Clock size={15} /><span>이럴 때 봅니다</span>{doc.when}</div>
           <div className="ph-body">{doc.blocks.map((b, i) => <BlockView key={i} b={b} />)}</div>
+          <RelatedTopics ids={doc.related} config={config} />
           <div className="ph-source"><FileText size={15} /><div><strong>출처</strong>{doc.source.map(s => <p key={s}>{s}</p>)}</div></div>
           <div className="ph-pager">
             {index > 0 ? <button type="button" onClick={() => go(topics[index - 1].id)}><ArrowLeft size={16} /><span><small>이전</small>{topics[index - 1].title}</span></button> : <span />}
@@ -123,6 +150,7 @@ export default function SiteHandover({ config, id, onNavigate, onBack, navItems 
             <p>{config.coverLead}</p>
             <div className="ph-stats"><div><strong>{topics.length}</strong><small>주제</small></div><div><strong>{groups.length}</strong><small>영역</small></div><div><strong>{config.period}</strong><small>기록 기간</small></div></div>
             <button type="button" onClick={() => go(config.firstId)}>첫 주제부터 읽기 <ArrowRight size={16} /></button>
+            {config.coverDiagram}
           </header>
           {config.report && <button type="button" className="ph-report-card" onClick={() => go('report')}><ClipboardList size={22} /><div><span>HANDOVER REPORT</span><strong>인수인계서 — 제출 양식 5개 항목</strong><p>{config.report.sections.map(s => s.title).join(' · ')}</p></div><ArrowRight size={18} /></button>}
           <div className="ph-start">{config.startHere.map(c => <div key={c.label}><span>{c.label}</span><h2>{c.title}</h2><p>{c.desc}</p>{c.ids.map(x => { const t = topics.find(y => y.id === x)!; return <button type="button" key={x} onClick={() => go(x)}>{t.title}<ArrowRight size={14} /></button> })}</div>)}</div>

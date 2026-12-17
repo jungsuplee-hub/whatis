@@ -14,6 +14,7 @@ export type Topic = {
   title: string
   summary: string
   when: string
+  related?: string[]
   blocks: Block[]
   source: string[]
 }
@@ -23,6 +24,7 @@ export type ReportSection = {
   no: string
   title: string
   asks: string[]
+  related?: string[]
   blocks: Block[]
 }
 
