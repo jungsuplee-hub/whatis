@@ -2,11 +2,11 @@ import { useState, type FormEvent } from 'react'
 import { useStore } from './store'
 import { Avatar } from './ui'
 import { LOGO } from './assets'
+import { isDemoAdmin, matchesDemoPassword } from '../demo-login'
 
 /**
  * Polarion ALM 2612 log-in page (layout, colors and texts as on a real 2612 server).
- * Authentication is simulated – nothing is sent anywhere: any user name signs in
- * (a sample user id such as "elarsson" signs in as that user, anything else as Alex Morgan).
+ * Authentication is simulated locally. Demo administrator aliases use the sample administrator profile.
  * A visible note below the form states that this is an interactive demo with sample data.
  */
 export function Login() {
@@ -24,11 +24,19 @@ export function Login() {
     setBusy(true)
     window.setTimeout(() => login(known ? known.id : 'amorgan'), 450)
   }
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
+    if (busy) return
     if (!user.trim() || !pw) { setErr('Please enter your username and password.'); return }
-    setErr('')
-    signIn(user)
+    setErr(''); setBusy(true)
+    try {
+      const k = user.trim().toLowerCase()
+      const known = db.users.some(u => u.id === k || u.name.toLowerCase() === k)
+      if ((!isDemoAdmin(k) && !known) || !(await matchesDemoPassword(pw))) {
+        setErr('Invalid demo username or password.'); setBusy(false); return
+      }
+      signIn(isDemoAdmin(k) ? 'amorgan' : k)
+    } catch { setErr('Unable to verify demo credentials.'); setBusy(false) }
   }
 
   return (
@@ -53,12 +61,12 @@ export function Login() {
           </div>
         </form>
         <div className="pd-login-demo">
-          Interactive demonstration — fictitious sample data, not a live Polarion server. Any username and password sign in.
+          Interactive demonstration — fictitious sample data, not a live Polarion server. Use a demo account and the configured demo password. Never enter real server credentials.
           <button type="button" onClick={() => setDemoUsers(!demoUsers)}>{demoUsers ? 'Hide sample users' : 'Sample users'}</button>
           {demoUsers && <div className="pd-login-chips">
             {db.users.map(u => (
               <button type="button" key={u.id} className="pd-login-chip" disabled={busy}
-                title={`${u.name} · ${u.role} · ${u.license} license`} onClick={() => { setUser(u.id); setPw('••••••'); signIn(u.id) }}>
+                title={`${u.name} · ${u.role} · ${u.license} license`} onClick={() => { setUser(u.id); setPw(''); setErr('') }}>
                 <Avatar u={u} s={16} /><span>{u.name}</span>
               </button>
             ))}

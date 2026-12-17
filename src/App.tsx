@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Search } from 'lucide-react'
 const OpsSW=lazy(()=>import('./OpsSW'))
-const SiemensArchitect=lazy(()=>import('./SiemensArchitect'))
 const PolarionOperations=lazy(()=>import('./PolarionOperations'))
 const TeamcenterHandover=lazy(()=>import('./TeamcenterHandover'))
 const PolarionHandover=lazy(()=>import('./PolarionHandover'))
@@ -32,22 +31,21 @@ const routeFromHash = ():Route => {
   }
   if(paths[0]==='siemens'&&paths[1]==='ops-sw')return {area:'siemens',page:'ops-sw',id:paths[2]||'overview'}
   if(paths[0]==='siemens'&&paths[1]==='teamcenter-handover')return {area:'siemens',page:'tc-site-handover',id:paths[2]}
-  if(paths[0]==='siemens'&&paths[1]==='teamcenter'&&paths[2]==='guide')return {area:'siemens',page:'teamcenter'}
-  if(paths[0]==='siemens'&&paths[1]==='teamcenter'&&paths[2]==='atlas')return {area:'siemens',page:'tc-architecture'}
+  if(paths[0]==='siemens'&&paths[1]==='teamcenter'&&['guide','atlas'].includes(paths[2]))return {area:'siemens',page:'tc-site-handover'}
   if(paths[0]==='siemens'&&paths[1]==='teamcenter'&&paths[2])return {area:'siemens',page:'tc-ops',id:paths[2]}
   if(paths[0]==='siemens'&&paths[1]==='teamcenter')return {area:'siemens',page:'tc-site-handover'}
   if(paths[0]==='siemens'&&paths[1]==='opcenter'&&paths[2]==='dm')return {area:'siemens',page:'opcenter-dm'}
   if(paths[0]==='siemens'&&paths[1]==='opcenter'&&paths[2]==='lab')return {area:'siemens',page:'opcenter-lab'}
   if(paths[0]==='siemens'&&paths[1]==='opcenter'&&paths[2]==='ai')return {area:'siemens',page:'opcenter-ai'}
   if(paths[0]==='siemens'&&paths[1]==='opcenter')return {area:'siemens',page:'opcenter'}
-  if(paths[0]==='siemens'&&(paths[1]==='old'||paths[1]==='flows'))return {area:'siemens',page:'siemens-old'}
+  if(paths[0]==='siemens'&&(paths[1]==='old'||paths[1]==='flows'))return {area:'siemens',page:'pl-handover'}
   if(paths[0]==='siemens'&&paths[1]==='ops'&&paths[2])return {area:'siemens',page:'polarion-ops',id:paths[2]}
   if(paths[0]==='siemens'&&(paths[1]==='handover'||paths[1]==='polarion-handover'))return {area:'siemens',page:'pl-handover',id:paths[2]}
-  if(paths[0]==='siemens'&&paths[1]==='polarion'&&paths[2]==='guide')return {area:'siemens',page:'home'}
+  if(paths[0]==='siemens'&&paths[1]==='polarion'&&paths[2]==='guide')return {area:'siemens',page:'pl-handover'}
   if(paths[0]==='siemens'&&paths[1]==='polarion')return {area:'siemens',page:'pl-handover',id:paths[2]}
   if(paths[0]==='siemens'&&paths[1]==='teamcenter-demo')return {area:'siemens',page:'tc-demo'}
   if(paths[0]==='siemens'&&paths[1]==='polarion-demo')return {area:'siemens',page:'polarion-demo'}
-  if(paths[0]==='siemens')return {area:'siemens',page:'home'}
+  if(paths[0]==='siemens')return {area:'siemens',page:'pl-handover'}
   return {area:'general',page:'home',id:paths[0]==='general'&&courseIds.includes(paths[1]||'')?paths[1]:undefined}
 }
 const hashFor = (r:Route) => r.area==='general'?'#general'+(r.id?'/'+r.id:''):'#'+r.area+(r.area==='computer'&&r.page==='home'?(r.id?'/'+r.id:''):r.page==='old'&&r.area==='computer'?'/old':r.page==='topic'?'/'+r.id:r.page==='category'?'/'+(r.area==='computer'?'chapter':'category')+'/'+r.id:r.page==='saved'?'/saved':r.page==='lab'?'/lab'+(r.id?'/'+r.id:''):r.page==='tc-demo'?'/teamcenter-demo/':r.page==='polarion-demo'?'/polarion-demo':r.page==='teamcenter'?'/teamcenter/guide':r.page==='tc-architecture'?'/teamcenter/atlas':r.page==='tc-ops'?'/teamcenter/'+r.id:r.page==='ops-sw'?'/ops-sw/'+(r.id||'overview'):r.page==='opcenter-dm'?'/opcenter/dm':r.page==='opcenter-lab'?'/opcenter/lab':r.page==='opcenter-ai'?'/opcenter/ai':r.page==='opcenter'?'/opcenter':r.page==='siemens-old'?'/old':r.page==='polarion-ops'?'/ops/'+r.id:r.page==='pl-handover'?(r.id?'/polarion-handover/'+r.id:'/polarion'):r.page==='tc-site-handover'?(r.id?'/teamcenter-handover/'+r.id:'/teamcenter'):r.area==='siemens'&&r.page==='home'?'/polarion/guide':'')
@@ -81,6 +79,15 @@ function OpcenterPresales({ai=false,lab=false,dm=false}:{ai?:boolean;lab?:boolea
 
 function App(){
   const [route,setRoute]=useState<Route>(routeFromHash)
+  useEffect(()=>{
+    const retired = new Set(['#siemens/old','#siemens/flows','#siemens/polarion/guide','#siemens/teamcenter/guide','#siemens/teamcenter/atlas'])
+    const normalize=()=>{
+      if(retired.has(window.location.hash.replace(/\/$/,'')))window.history.replaceState(null,'',hashFor(routeFromHash()))
+    }
+    normalize()
+    window.addEventListener('hashchange',normalize)
+    return()=>window.removeEventListener('hashchange',normalize)
+  },[])
   const navigate=(r:Route)=>{
     setRoute(r)
     if(window.location.hash!==hashFor(r))window.location.hash=hashFor(r)
@@ -124,7 +131,7 @@ function App(){
           <button type="button" className={route.area==='siemens'?'active':''} onClick={()=>navigate({area:'siemens',page:'ops-sw',id:'overview'})}>Siemens</button>
         </nav>
         <div className="header-actions">
-          {route.area!=='general'&&!(route.area==='computer'&&!['old','topic','category'].includes(route.page))&&<button type="button" aria-label={route.area==='computer'?'컴퓨터 기술 검색':route.area==='siemens'?(route.page==='ops-sw'?'Ops-SW 제품 검색':route.page.startsWith('tc-')||route.page==='teamcenter'?'Teamcenter 운영 가이드 검색':'Polarion 운영 가이드 검색'):'AI 기술 검색'} className="header-icon" onClick={()=>{if(route.area==='computer'){computerOld();window.setTimeout(()=>document.getElementById('computer-tech-search')?.focus(),90)}else if(route.area==='siemens'){if(route.page==='ops-sw'){navigate({area:'siemens',page:'ops-sw',id:'portfolio'});window.setTimeout(()=>document.getElementById('ops-sw-search')?.focus(),250);return}if(route.page==='pl-handover'){document.getElementById('polarion-handover-search')?.focus();return}if(route.page==='tc-site-handover'){document.getElementById('teamcenter-site-handover-search')?.focus();return}const tc=route.page.startsWith('tc-')||route.page==='teamcenter';navigate({area:'siemens',page:tc?'teamcenter':'home'});window.setTimeout(()=>document.getElementById(tc?'teamcenter-ops-search':'polarion-ops-search')?.focus(),250)}}}><Search size={20}/></button>}
+          {route.area!=='general'&&!(route.area==='computer'&&!['old','topic','category'].includes(route.page))&&<button type="button" aria-label={route.area==='computer'?'컴퓨터 기술 검색':route.area==='siemens'?(route.page==='ops-sw'?'Ops-SW 제품 검색':route.page.startsWith('tc-')||route.page==='teamcenter'?'Teamcenter 운영 가이드 검색':'Polarion 운영 가이드 검색'):'AI 기술 검색'} className="header-icon" onClick={()=>{if(route.area==='computer'){computerOld();window.setTimeout(()=>document.getElementById('computer-tech-search')?.focus(),90)}else if(route.area==='siemens'){if(route.page==='ops-sw'){navigate({area:'siemens',page:'ops-sw',id:'portfolio'});window.setTimeout(()=>document.getElementById('ops-sw-search')?.focus(),250);return}if(route.page==='pl-handover'){document.getElementById('polarion-handover-search')?.focus();return}if(route.page==='tc-site-handover'){document.getElementById('teamcenter-site-handover-search')?.focus();return}const tc=route.page.startsWith('tc-')||route.page==='teamcenter';navigate({area:'siemens',page:tc?'tc-site-handover':'pl-handover'});window.setTimeout(()=>document.getElementById(tc?'teamcenter-site-handover-search':'polarion-handover-search')?.focus(),250)}}}><Search size={20}/></button>}
         </div>
       </div>
       {route.area==='siemens'&&<nav className="siemens-subnav" aria-label="Siemens 제품 메뉴">
@@ -138,11 +145,10 @@ function App(){
       {route.area==='siemens'&&route.page==='ops-sw'&&<Suspense fallback={<div className="computer-page-loading" role="status">Ops-SW 학습 화면을 준비하고 있습니다.</div>}><OpsSW view={route.id}/></Suspense>}
       {route.page==='home'&&route.area==='general'&&<AiCourse view={route.id} onNavigate={id=>navigate({area:'general',page:'home',id})}/>}
       {route.page==='lab'&&route.area==='computer'&&<Suspense fallback={<div className="computer-page-loading" role="status">컴퓨터 구조 실습 연구실을 준비하고 있습니다.</div>}><PracticeLab domain="computer" startId={route.id} onBack={computerHome}/></Suspense>}
-      {(route.page==='home'||route.page==='polarion-ops')&&route.area==='siemens'&&<Suspense fallback={<div className="computer-page-loading" role="status">Polarion 운영 가이드를 준비하고 있습니다.</div>}><PolarionOperations documentId={route.page==='polarion-ops'?route.id:undefined} onNavigate={id=>navigate(id?{area:'siemens',page:'polarion-ops',id}:{area:'siemens',page:'home'})} onOld={()=>navigate({area:'siemens',page:'siemens-old'})} onDemo={()=>navigate({area:'siemens',page:'polarion-demo'})} onHandover={()=>navigate({area:'siemens',page:'pl-handover'})}/></Suspense>}
-      {route.page==='pl-handover'&&route.area==='siemens'&&<Suspense fallback={<div className="computer-page-loading" role="status">Polarion 인수인계 자료를 준비하고 있습니다.</div>}><PolarionHandover id={route.id} onNavigate={id=>navigate({area:'siemens',page:'pl-handover',id})} onOps={()=>navigate({area:'siemens',page:'home'})} onFullManual={()=>navigate({area:'siemens',page:'polarion-ops',id:'print'})} onDemo={()=>navigate({area:'siemens',page:'polarion-demo'})} onOld={()=>navigate({area:'siemens',page:'siemens-old'})}/></Suspense>}
-      {['teamcenter','tc-ops'].includes(route.page)&&route.area==='siemens'&&<Suspense fallback={<div className="computer-page-loading" role="status">Teamcenter 운영 가이드를 준비하고 있습니다.</div>}><TeamcenterHandover id={route.page==='tc-ops'?route.id:undefined} onNavigate={id=>navigate(id?{area:'siemens',page:'tc-ops',id}:{area:'siemens',page:'teamcenter'})} onArchitecture={()=>navigate({area:'siemens',page:'tc-architecture'})} onDemo={()=>navigate({area:'siemens',page:'tc-demo'})} onSiteHandover={()=>navigate({area:'siemens',page:'tc-site-handover'})}/></Suspense>}
-      {route.page==='tc-site-handover'&&route.area==='siemens'&&<Suspense fallback={<div className="computer-page-loading" role="status">Teamcenter 인수인계 자료를 준비하고 있습니다.</div>}><TeamcenterSiteHandover id={route.id} onNavigate={id=>navigate({area:'siemens',page:'tc-site-handover',id})} onBack={()=>navigate({area:'siemens',page:'teamcenter'})} onArchitecture={()=>navigate({area:'siemens',page:'tc-architecture'})} onDemo={()=>navigate({area:'siemens',page:'tc-demo'})}/></Suspense>}
-      {(route.page==='siemens-old'||route.page==='tc-architecture')&&route.area==='siemens'&&<Suspense fallback={<div className="computer-page-loading" role="status">Siemens 아키텍처 화면을 준비하고 있습니다.</div>}><SiemensArchitect key={route.page} scopedTeamcenter={route.page==='tc-architecture'} onHome={()=>navigate({area:'siemens',page:route.page==='tc-architecture'?'tc-site-handover':'pl-handover'})} onTeamcenterDemo={()=>navigate({area:'siemens',page:'tc-demo'})} onPolarionDemo={()=>navigate({area:'siemens',page:'polarion-demo'})}/></Suspense>}
+      {(route.page==='home'||route.page==='polarion-ops')&&route.area==='siemens'&&<Suspense fallback={<div className="computer-page-loading" role="status">Polarion 운영 가이드를 준비하고 있습니다.</div>}><PolarionOperations documentId={route.page==='polarion-ops'?route.id:undefined} onNavigate={id=>navigate({area:'siemens',page:'polarion-ops',id:id||'print'})} onDemo={()=>navigate({area:'siemens',page:'polarion-demo'})} onHandover={()=>navigate({area:'siemens',page:'pl-handover'})}/></Suspense>}
+      {route.page==='pl-handover'&&route.area==='siemens'&&<Suspense fallback={<div className="computer-page-loading" role="status">Polarion 인수인계 자료를 준비하고 있습니다.</div>}><PolarionHandover id={route.id} onNavigate={id=>navigate({area:'siemens',page:'pl-handover',id})} onFullManual={()=>navigate({area:'siemens',page:'polarion-ops',id:'print'})} onDemo={()=>navigate({area:'siemens',page:'polarion-demo'})}/></Suspense>}
+      {['teamcenter','tc-ops'].includes(route.page)&&route.area==='siemens'&&<Suspense fallback={<div className="computer-page-loading" role="status">Teamcenter 운영 가이드를 준비하고 있습니다.</div>}><TeamcenterHandover id={route.page==='tc-ops'?route.id:undefined} onNavigate={id=>navigate(id?{area:'siemens',page:'tc-ops',id}:{area:'siemens',page:'tc-site-handover'})} onDemo={()=>navigate({area:'siemens',page:'tc-demo'})} onSiteHandover={()=>navigate({area:'siemens',page:'tc-site-handover'})}/></Suspense>}
+      {route.page==='tc-site-handover'&&route.area==='siemens'&&<Suspense fallback={<div className="computer-page-loading" role="status">Teamcenter 인수인계 자료를 준비하고 있습니다.</div>}><TeamcenterSiteHandover id={route.id} onNavigate={id=>navigate({area:'siemens',page:'tc-site-handover',id})} onDemo={()=>navigate({area:'siemens',page:'tc-demo'})}/></Suspense>}
       {['opcenter','opcenter-ai','opcenter-lab','opcenter-dm'].includes(route.page)&&route.area==='siemens'&&<>
         <nav className="opcenter-subnav" aria-label="Opcenter 학습 메뉴">
           <button className={route.page==='opcenter'?'active':''} aria-current={route.page==='opcenter'?'page':undefined} onClick={()=>navigate({area:'siemens',page:'opcenter'})}>Presales 종합 가이드</button>

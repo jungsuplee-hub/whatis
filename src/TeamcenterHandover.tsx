@@ -16,7 +16,7 @@ const flows:Record<string,string[][]>={
  jenkins:[['Git','Build','Test / approval','Deploy','Verify / rollback']],
  sso:[['Client','Identity provider','Security Services','Teamcenter session']],
 }
-export default function TeamcenterHandover({id,onNavigate,onArchitecture,onDemo,onSiteHandover}:{id?:string;onNavigate:(id?:string)=>void;onArchitecture:()=>void;onDemo:()=>void;onSiteHandover:()=>void}){
+export default function TeamcenterHandover({id,onNavigate,onDemo,onSiteHandover}:{id?:string;onNavigate:(id?:string)=>void;onDemo:()=>void;onSiteHandover:()=>void}){
  const [q,setQ]=useState(''),[group,setGroup]=useState(''),[mobile,setMobile]=useState(false)
  useEffect(()=>{setMobile(false);setQ('');setGroup('')},[id])
  const doc=handover.find(x=>x.id===id)
@@ -25,7 +25,7 @@ export default function TeamcenterHandover({id,onNavigate,onArchitecture,onDemo,
  const choose=(next?:string)=>{setQ('');setGroup('');setMobile(false);onNavigate(next)}
  const index=doc?handover.indexOf(doc):-1
  return <div className="tc-ho">
-  <div className="tc-ho-top"><button className="tc-ho-brand" onClick={()=>choose()}><BookOpen size={21}/> <span>Teamcenter <small>운영 인수인계 가이드</small></span></button><div className="tc-ho-actions"><button className="tc-ho-site-link" onClick={onSiteHandover}><BookOpen size={15}/>L사 실무 인수인계</button><button onClick={onArchitecture}>아키텍처 상세</button><button onClick={onDemo}>사용자 실습 <ArrowRight size={15}/></button><button onClick={()=>window.print()} aria-label="인쇄"><Printer size={16}/></button></div></div>
+  <div className="tc-ho-top"><button className="tc-ho-brand" onClick={()=>choose()}><BookOpen size={21}/> <span>Teamcenter <small>운영 인수인계 가이드</small></span></button><div className="tc-ho-actions"><button className="tc-ho-site-link" onClick={onSiteHandover}><BookOpen size={15}/>L사 실무 인수인계</button><button onClick={onDemo}>화면 체험 <ArrowRight size={15}/></button><button onClick={()=>window.print()} aria-label="인쇄"><Printer size={16}/></button></div></div>
   <div className="tc-ho-search"><Search size={19}/><input id="teamcenter-ops-search" value={q} onChange={e=>setQ(e.target.value)} placeholder="가이드 검색: FMS, BMIDE, 401, Reindex, Copilot…" aria-label="Teamcenter 운영 가이드 검색"/>{q&&<button onClick={()=>setQ('')} aria-label="검색어 지우기"><X size={17}/></button>}</div>
   <div className="tc-ho-tabs"><button className={!group?'active':''} onClick={()=>setGroup('')}>전체</button>{groups.map(g=><button key={g} className={group===g?'active':''} onClick={()=>setGroup(g)}>{g}</button>)}</div>
   <button className="tc-ho-mobile" onClick={()=>setMobile(!mobile)}><Menu size={18}/> 목차 {mobile?'닫기':'열기'}</button>

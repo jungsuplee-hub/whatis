@@ -68,7 +68,7 @@ function ReportView({ report, onHome }: { report: HandoverReport; onHome: () => 
 
 export type HandoverNavItem = { label: string; icon: LucideIcon; onClick: () => void }
 
-export default function SiteHandover({ config, id, onNavigate, onBack, navItems = [] }: { config: HandoverConfig; id?: string; onNavigate: (id?: string) => void; onBack: () => void; navItems?: HandoverNavItem[] }) {
+export default function SiteHandover({ config, id, onNavigate, onBack, navItems = [] }: { config: HandoverConfig; id?: string; onNavigate: (id?: string) => void; onBack?: () => void; navItems?: HandoverNavItem[] }) {
   const { topics, groups } = config
   const [q, setQ] = useState('')
   const [menu, setMenu] = useState(false)
@@ -87,7 +87,7 @@ export default function SiteHandover({ config, id, onNavigate, onBack, navItems 
           <button type="button" className="active" aria-current="page" onClick={() => go()}><BookOpen size={15} />L사 실무 인수인계</button>
           {navItems.map(({ label, icon: Icon, onClick }) => <button type="button" key={label} onClick={onClick}><Icon size={15} />{label}</button>)}
         </nav>
-        <button type="button" onClick={onBack}><ArrowLeft size={15} />{config.backLabel}</button>
+        {onBack && <button type="button" onClick={onBack}><ArrowLeft size={15} />{config.backLabel}</button>}
         <button type="button" onClick={() => window.print()} aria-label="인쇄"><Printer size={15} />인쇄</button>
       </div>
     </div>

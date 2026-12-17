@@ -1,4 +1,4 @@
-import { Network, MonitorPlay } from 'lucide-react'
+import { MonitorPlay } from 'lucide-react'
 import SiteHandover from './SiteHandover'
 import type { HandoverConfig } from './SiteHandover'
 import { groups, topics } from './teamcenter-site-handover-data'
@@ -21,12 +21,12 @@ const config: HandoverConfig = {
     { label: 'EVERY DAY', title: '평소 운영', desc: '서비스를 올리고 내리는 순서, 점검표, 격주 배포, 사용자 요청 처리.', ids: ['startstop', 'check', 'deploy-run', 'user-admin'] },
     { label: 'WHEN IT BREAKS', title: '문제가 생겼을 때', desc: '증상별 장애 목차, tcserver·배포 오류, DR 전환.', ids: ['error-map', 'pool', 'deploy-errors', 'dr'] },
   ],
-  homeNote: '공개 페이지라 담당자 실명·호스트명·IP·DB 접속 정보·비밀번호·고객 환경 코드는 넣지 않았습니다. 그림으로만 된 표는 역할과 수량만 옮겼습니다. 일반적인 Teamcenter 운영 방법은 운영 인수인계 가이드에 있습니다.',
+  homeNote: '공개 페이지라 담당자 실명·호스트명·IP·DB 접속 정보·비밀번호·고객 환경 코드는 넣지 않았습니다. 그림으로만 된 표는 역할과 수량만 옮겼습니다.',
   groups,
   topics,
   report: teamcenterReport,
 }
 
-export default function TeamcenterSiteHandover({ id, onNavigate, onBack, onArchitecture, onDemo }: { id?: string; onNavigate: (id?: string) => void; onBack: () => void; onArchitecture: () => void; onDemo: () => void }) {
-  return <SiteHandover config={config} id={id} onNavigate={onNavigate} onBack={onBack} navItems={[{ label: '아키텍처 상세', icon: Network, onClick: onArchitecture }, { label: '사용자 실습', icon: MonitorPlay, onClick: onDemo }]} />
+export default function TeamcenterSiteHandover({ id, onNavigate, onDemo }: { id?: string; onNavigate: (id?: string) => void; onDemo: () => void }) {
+  return <SiteHandover config={config} id={id} onNavigate={onNavigate} navItems={[{ label: '화면 체험', icon: MonitorPlay, onClick: onDemo }]} />
 }

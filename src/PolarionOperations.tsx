@@ -465,7 +465,7 @@ function GuideHeader({g}:{g:Guide}){
  const r=runbooks[g.id],c=chapterOf(g.id)
  return <><div className="pm-breadcrumb"><span>Polarion 2606</span><ChevronRight size={13}/><span>{c?.title}</span></div><div className="pm-article-kicker"><span>SECTION {numberOf(g.id)}</span><span>{r?.type||'기술 참고'}</span></div><h1>{g.title}</h1><p className="pm-lead">{g.summary}</p><div className="pm-meta"><span><BookOpen size={15}/>2606 기준</span><span><Layers size={15}/>{r?.scope||g.group+' 운영'}</span><span>{getSections(g).length}개 절</span></div></>
 }
-export default function PolarionOperations({onOld,onDemo,onHandover,documentId,onNavigate}:{onOld:()=>void;onDemo:()=>void;onHandover:()=>void;documentId?:string;onNavigate:(id?:string)=>void}){
+export default function PolarionOperations({onDemo,onHandover,documentId,onNavigate}:{onDemo:()=>void;onHandover:()=>void;documentId?:string;onNavigate:(id?:string)=>void}){
  const [query,setQuery]=useState('')
  const [mobileOpen,setMobileOpen]=useState(false)
  const current=documentId?guideMap.get(documentId):undefined
@@ -493,7 +493,7 @@ export default function PolarionOperations({onOld,onDemo,onHandover,documentId,o
  const isHome=!current&&!chapter&&!allPrint
  const sourceCount=Object.keys(handbook).length
  return <section className="pm-page">
-  <nav className="pm-topbar"><button className="pm-brand" onClick={()=>go()}><BookOpen size={21}/><span><strong>POLARION 2606</strong><small>OPERATIONS HANDBOOK</small></span></button><div className="pm-top-links"><button className="pm-handover-link" onClick={onHandover}><BookOpen size={15}/>L사 실무 인수인계</button><button onClick={()=>go('print')}><Printer size={16}/>전체 문서</button><button onClick={onDemo}>화면 체험<ArrowUpRight size={14}/></button><button onClick={onOld}>Old <ArrowUpRight size={14}/></button></div></nav>
+  <nav className="pm-topbar"><button className="pm-brand" onClick={()=>go()}><BookOpen size={21}/><span><strong>POLARION 2606</strong><small>OPERATIONS HANDBOOK</small></span></button><div className="pm-top-links"><button className="pm-handover-link" onClick={onHandover}><BookOpen size={15}/>L사 실무 인수인계</button><button onClick={()=>go('print')}><Printer size={16}/>전체 문서</button><button onClick={onDemo}>화면 체험<ArrowUpRight size={14}/></button></div></nav>
   <div className="pm-search-bar"><Search size={21}/><input ref={inputRef} id="polarion-ops-search" aria-label="전체 운영 문서 검색" placeholder="증상, 설정명, 메뉴, 오류 코드 검색 (예: maxPoolSize, Access File)" value={query} onChange={e=>{setQuery(e.target.value);setSearchScope('all')}} onKeyDown={e=>{if(e.key==='Enter'&&results[0])go(results[0].g.id);if(e.key==='Escape')setQuery('')}}/>{query&&<button onClick={()=>setQuery('')} aria-label="검색 초기화"><X size={17}/></button>}<span className="pm-search-hint">{allGuides.length}개 문서</span></div>
   <nav className="pm-notebook-tabs" aria-label="OneNote 방식 섹션"><button className={isHome&&!searching?'active':''} onClick={()=>go()}>전체 개요</button>{chapters.map((c,i)=><button key={c.id} className={activeChapter?.id===c.id&&!searching?'active':''} style={{'--section-color':['#367d85','#68839a','#4c8c68','#7864a3','#a07949','#a85e54','#47848c','#627996','#8a789d','#647e60','#82878a'][i]} as React.CSSProperties} onClick={()=>go('chapter-'+c.id)}>{c.title}</button>)}</nav>
   <button className="pm-mobile-nav" aria-expanded={mobileOpen} onClick={()=>setMobileOpen(v=>!v)}><Menu size={18}/>매뉴얼 목차<ChevronDown size={17}/></button>
