@@ -1,3 +1,4 @@
+import { Files, MonitorPlay, History } from 'lucide-react'
 import SiteHandover from './SiteHandover'
 import type { HandoverConfig } from './SiteHandover'
 import { groups, topics } from './polarion-handover-data'
@@ -26,6 +27,6 @@ const config: HandoverConfig = {
   report: polarionReport,
 }
 
-export default function PolarionHandover({ id, onNavigate, onOps }: { id?: string; onNavigate: (id?: string) => void; onOps: () => void }) {
-  return <SiteHandover config={config} id={id} onNavigate={onNavigate} onBack={onOps} />
+export default function PolarionHandover({ id, onNavigate, onOps, onFullManual, onDemo, onOld }: { id?: string; onNavigate: (id?: string) => void; onOps: () => void; onFullManual: () => void; onDemo: () => void; onOld: () => void }) {
+  return <SiteHandover config={config} id={id} onNavigate={onNavigate} onBack={onOps} navItems={[{ label: '전체 문서', icon: Files, onClick: onFullManual }, { label: '화면 체험', icon: MonitorPlay, onClick: onDemo }, { label: 'Old', icon: History, onClick: onOld }]} />
 }

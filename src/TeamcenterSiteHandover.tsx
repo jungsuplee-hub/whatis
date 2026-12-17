@@ -1,3 +1,4 @@
+import { Network, MonitorPlay } from 'lucide-react'
 import SiteHandover from './SiteHandover'
 import type { HandoverConfig } from './SiteHandover'
 import { groups, topics } from './teamcenter-site-handover-data'
@@ -26,6 +27,6 @@ const config: HandoverConfig = {
   report: teamcenterReport,
 }
 
-export default function TeamcenterSiteHandover({ id, onNavigate, onBack }: { id?: string; onNavigate: (id?: string) => void; onBack: () => void }) {
-  return <SiteHandover config={config} id={id} onNavigate={onNavigate} onBack={onBack} />
+export default function TeamcenterSiteHandover({ id, onNavigate, onBack, onArchitecture, onDemo }: { id?: string; onNavigate: (id?: string) => void; onBack: () => void; onArchitecture: () => void; onDemo: () => void }) {
+  return <SiteHandover config={config} id={id} onNavigate={onNavigate} onBack={onBack} navItems={[{ label: '아키텍처 상세', icon: Network, onClick: onArchitecture }, { label: '사용자 실습', icon: MonitorPlay, onClick: onDemo }]} />
 }

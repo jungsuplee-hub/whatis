@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, ArrowRight, BookOpen, ClipboardList, ChevronRight, Copy, Check, Menu, Printer, Search, X, AlertTriangle, Lightbulb, FileText, Clock } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import type { Block, HandoverReport, Topic } from './handover-types'
 import './polarion-handover.css'
 
@@ -65,7 +66,9 @@ function ReportView({ report, onHome }: { report: HandoverReport; onHome: () => 
   </article>
 }
 
-export default function SiteHandover({ config, id, onNavigate, onBack }: { config: HandoverConfig; id?: string; onNavigate: (id?: string) => void; onBack: () => void }) {
+export type HandoverNavItem = { label: string; icon: LucideIcon; onClick: () => void }
+
+export default function SiteHandover({ config, id, onNavigate, onBack, navItems = [] }: { config: HandoverConfig; id?: string; onNavigate: (id?: string) => void; onBack: () => void; navItems?: HandoverNavItem[] }) {
   const { topics, groups } = config
   const [q, setQ] = useState('')
   const [menu, setMenu] = useState(false)
@@ -80,6 +83,10 @@ export default function SiteHandover({ config, id, onNavigate, onBack }: { confi
     <div className="ph-top">
       <button type="button" className="ph-brand" onClick={() => go()}><BookOpen size={20} /><span><strong>{config.brand}</strong><small>{config.brandSub}</small></span></button>
       <div className="ph-actions">
+        <nav className="ph-product-nav" aria-label={config.brand + " 이동 메뉴"}>
+          <button type="button" className="active" aria-current="page" onClick={() => go()}><BookOpen size={15} />L사 실무 인수인계</button>
+          {navItems.map(({ label, icon: Icon, onClick }) => <button type="button" key={label} onClick={onClick}><Icon size={15} />{label}</button>)}
+        </nav>
         <button type="button" onClick={onBack}><ArrowLeft size={15} />{config.backLabel}</button>
         <button type="button" onClick={() => window.print()} aria-label="인쇄"><Printer size={15} />인쇄</button>
       </div>
