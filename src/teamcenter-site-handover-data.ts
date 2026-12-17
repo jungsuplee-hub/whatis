@@ -97,8 +97,8 @@ export const topics: Topic[] = [
     blocks: [
       { type: 'table', head: ['시기', '대상', '내용'], rows: [
         ['2025-07', 'PRD (테넌트1 표 기준)', '최근 14일 최대 CPU·메모리 사용량을 보고 사양을 약 절반으로 축소. 월 비용 약 44% 절감. 고객 비용 절감 요청'],
-        ['2025-08-04~', 'STG 3개 테넌트 (테넌트별 약 1주, 작업 중 STG 사용 불가)', '12대(DIS×2·ENT·EWEB·IDE×3·IDX·RES·RWEB·SQL·VOL) → 4대(DIS1·ENT1·SQL1·VOL1)'],
-        ['2026-06-06', 'PRD 테넌트3', 'EWEB → ENT, RWEB → RES 통합, tcserver 수 50% 축소'],
+        ['2025-08-04~', 'STG 3개 테넌트 (테넌트별 약 1주, 작업 중 STG 사용 불가)', '12대(DIS×2·ENT·EWEB·IDE×3·IDX·RES·RWEB·SQL·VOL) → 4대(DIS1·ENT1·SQL1·VOL1). 비용 절감'],
+        ['2026-06-06', 'PRD 테넌트3', 'EWEB → ENT, RWEB → RES 통합, tcserver 수 50% 축소. 비용 절감'],
         ['2026-06-27', 'PRD 테넌트1', '같은 런북'],
         ['2026-07-25', 'PRD 테넌트2', '같은 런북 (EWEB 1·2번을 묶어서 진행)'],
       ] },
@@ -263,12 +263,12 @@ export const topics: Topic[] = [
     id: 'monitoring',
     group: '02 매일 운영',
     title: '모니터링 도구',
-    summary: '자체 개발 TSMS, Nagios·JMX, Scouter APM, GCP 알림 등 이 현장에서 쓰는 감시 도구와 설정 위치입니다.',
+    summary: '자체 개발 TSMS, Scouter APM, GCP 알림 등 이 현장의 감시 도구와 설정 위치입니다. Nagios는 지금 쓰지 않습니다.',
     when: '성능 문의·알림이 왔을 때, 서버 비밀번호나 구성이 바뀌어 모니터링 설정을 고칠 때',
     blocks: [
       { type: 'table', head: ['도구', '무엇을 보나', '위치·설정'], rows: [
         ['TSMS (자체 개발 웹)', '서버별 서비스·프로세스·Docker 상태, 로그 조회, 서비스 기동·중지, Git 연동', '빌드 서버 /teamcenter/build/mgmt_console_new(Node Express 백엔드 8080), /teamcenter/build/mgmt_sm(프런트 3000). forever로 매일 08:05 자동 기동(forever list / forever stop 0)'],
-        ['Nagios + JMX (TSMA)', 'Tomcat·Pool Manager·FSC·Solr·Dispatcher의 힙·쿼리 시간 등', 'check_tc_jmx_composite.pl. 각 프로세스에 JMX 원격 설정(포트는 “접속 경로와 포트” 참고), 비밀번호 파일 java/jre/lib/management/jmxremote.password'],
+        ['Nagios + JMX (TSMA) — 현재 사용 안 함', 'Tomcat·Pool Manager·FSC·Solr·Dispatcher의 힙·쿼리 시간 등', 'check_tc_jmx_composite.pl. Nagios는 쓰지 않지만 각 프로세스의 JMX 원격 설정과 비밀번호 파일(java/jre/lib/management/jmxremote.password)은 남아 있어 Java 교체 때 옮겨야 함'],
         ['Scouter APM', 'Tomcat·Pool Manager(TECS) 응답 시간', 'setenv.sh·mgrenv·tecsstart에 -javaagent. 수집 서버 3대(DEV·STG용 / PRD용 / ALM 전용), 포트 6100'],
         ['Prometheus exporter', 'Tomcat JVM 지표', '웹 Tomcat setenv.sh의 jmx_prometheus javaagent (8081)'],
         ['GCP 콘솔', 'VM CPU·디스크 알림', 'PRD 점검 업무의 “GCP 알림 대응”. 예: 인덱서 디스크 81% → 87% 알림'],
@@ -276,7 +276,7 @@ export const topics: Topic[] = [
       ] },
       { type: 'list', items: [
         'TSMS 설정은 JSON 세 가지입니다: 서버 목록(호스트·계정·암호화된 비밀번호·서버 유형), 서버 유형별 감시 대상(서비스·프로세스·도커), 서비스별 표시 이름·로그 경로·기동/중지 명령.',
-        '업무 리스트 비고에 “TSMA 서비스 중지”, 전임자 메모에 “방화벽 이슈로 Nagios 로그인 안 됨, 오픈 요청 필요”가 있습니다. 지금 Nagios를 쓰는지 먼저 확인하세요.',
+        'Nagios(TSMA)는 현재 사용하지 않습니다(담당자 확인). 업무 리스트 비고의 “TSMA 서비스 중지”와 같은 내용입니다.',
         'JMX 매뉴얼: ConfigureTcProcessesForJMX_Linux_v3.1.pdf / _Windows_v3.1.pdf (원본 첨부).',
       ] },
       { type: 'steps', items: [
@@ -378,7 +378,7 @@ export const topics: Topic[] = [
         ['사용 중인 Author 라이선스', '246', '356', '428', '1,030'],
       ] },
       { type: 'list', items: [
-        'Teamcenter Author 라이선스 총량은 14,056입니다. 2026-05-12 한 테넌트 PRD 시점의 동시 사용은 92였습니다(lmstat 스냅샷, 최대치 아님).',
+        'Teamcenter Author 라이선스 총량은 14,056입니다. 2026-05-12 한 테넌트 PRD 시점의 동시 사용은 92였습니다(lmstat 스냅샷). 담당자 기준으로는 사용자 1천 명 이상, 동시접속 약 100명입니다(2026-12).',
         '예시: 한 테넌트 볼륨 파일 약 4.6만 개, 약 119GB (2026-04).',
       ] },
       { type: 'note', tone: 'tip', text: '업무 리스트상 시스템 현황 리포트는 “요청 시” 작성해 테넌트 담당자에게 주는 일입니다. 정기 보고 주기는 원본에 없습니다.' },
@@ -673,7 +673,7 @@ export const topics: Topic[] = [
       ] },
       { type: 'code', title: '자주 쓰는 명령', code: 'docker service ls\ndocker service logs -f --tail 500 tc_gateway\n\n# 서비스 하나 내렸다 올리기\ndocker service scale tc_gateway=0\ndocker service scale tc_gateway=1\n# 이미지만 다시 띄우기 (config는 다시 읽지 않음)\ndocker service update --force tc_gateway\n\n# Gateway config.json을 바꾼 뒤 (실행 중 config는 못 지우므로 서비스 먼저)\ncd $TC_ROOT/container\ndocker service rm tc_gateway\ndocker config rm tc_config.json\ndocker stack deploy -c gateway.yml tc\n\n# 전체 재배포\ndocker stack rm tc\nfor y in tc_microservice_framework file-repo gateway darsi commandprediction microserviceparameterstore req_compare_service req_export_service req_import_service tcgql; do docker stack deploy -c $y.yml tc; done' },
       { type: 'list', items: [
-        '레지스트리: STG·PRD는 GCP Artifact Registry(예전 GCR에서 전환), DEV는 ENT의 내부 registry(5000). 2026-12에 새 서비스 계정으로 바꾸고 3개 테넌트 STG에서 Push/Pull 검증을 마쳤습니다. PRD 적용 기록은 없습니다(확인 후 기입).',
+        '레지스트리: STG·PRD는 GCP Artifact Registry(예전 GCR에서 전환), DEV는 ENT의 내부 registry(5000). 2026-12에 새 서비스 계정으로 바꾸고 3개 테넌트 STG에서 Push/Pull 검증을 마쳤습니다. PRD는 2026-12-21 주에 적용 예정입니다.',
         '내부 registry 인증서 만료 확인: openssl x509 -dates -in /etc/docker/certs.d/<호스트>:5000/ca.crt (10년짜리로 발급).',
         '업그레이드 뒤에는 yml의 extra_hosts에 모든 서버·로드밸런서 호스트가 들어 있는지 확인합니다(컨테이너가 호스트명을 해석).',
       ] },
@@ -1001,7 +1001,7 @@ export const topics: Topic[] = [
         'Tomcat 교체: “웹 티어·Tomcat”의 9.0.88 → 9.0.99 절차.',
         '서버 계정 비밀번호 변경: TSMS 설정(암호화 저장), Jenkins Credentials, 배포 대상 서버를 함께 바꿉니다.',
         'SMTP 비밀번호 변경: “메일 (SMTP)”의 email.pwf 재생성.',
-        'Docker 레지스트리 서비스 계정 교체: 새 계정 등록 후 테스트 이미지로 Push/Pull 검증(기존 서비스 재시작·이미지·태그 변경 없음). 2026-12 STG 완료, PRD 확인 후 기입.',
+        'Docker 레지스트리 서비스 계정 교체: 새 계정 등록 후 테스트 이미지로 Push/Pull 검증(기존 서비스 재시작·이미지·태그 변경 없음). 2026-12 STG 완료, PRD는 2026-12-21 주 적용 예정.',
         '내부 Docker registry 인증서, TcRA 라이선스, 별도 사업 라이선스(2027-06) 만료일을 관리합니다.',
         '모의해킹 대응 예: Tomcat 오류 페이지로 서버 정보 숨김, server.xml server="TEXT", 테넌트2 세션 30분.',
       ] },
@@ -1168,7 +1168,7 @@ export const topics: Topic[] = [
         ['“Cannot find module lodash”', 'aws2\\stage의 node_modules와 package-lock.json 삭제 후 다시 빌드 (KB000191710)'],
         ['로그인 때 “License Server \"\" already exists” (Error 26033)', 'PFND0LICENSESERVER 테이블 확인'],
       ] },
-      { type: 'note', tone: 'warn', text: '이 검증은 Windows 테스트 환경 기준입니다. 운영 업그레이드 목표 버전과 일정은 원본에 없습니다(확인 후 기입). 업무 리스트상 Teamcenter AI는 TC2412 이상, Teams 연동은 TC2312 이상이 필요합니다.' },
+      { type: 'note', tone: 'warn', text: '이 검증은 Windows 테스트 환경 기준입니다. 운영 업그레이드는 2027년 하반기 예정입니다(담당자 확인). 업무 리스트상 Teamcenter AI는 TC2412 이상, Teams 연동은 TC2312 이상이 필요합니다.' },
     ],
     source: ['OneNote › 업그레이드,패치 › 2. Trouble Shooting (14.3.6→2506·2512, 2026-03~04), 14. 설치에러'],
   },
@@ -1203,7 +1203,7 @@ export const topics: Topic[] = [
     id: 'os-upgrade',
     group: '06 설치·업그레이드',
     title: 'OS 교체 (RHEL 7.9 → 8.9)',
-    summary: '인프라가 RHEL 8.9 이미지로 디스크를 바꾸고, 이쪽은 서비스·마이크로서비스·crontab을 다시 올리는 하루짜리 작업표입니다.',
+    summary: 'OS 메인터넌스 종료로 2025년에 진행한 작업입니다. 인프라가 RHEL 8.9 이미지로 디스크를 바꾸고, 이쪽은 서비스·마이크로서비스·crontab을 다시 올리는 하루짜리 작업표입니다.',
     when: 'OS 업그레이드·디스크 교체 작업 때',
     blocks: [
       { type: 'table', head: ['단계', '내용', '담당'], rows: [
@@ -1222,7 +1222,7 @@ export const topics: Topic[] = [
         { title: '웹', body: '서비스 등록 → Gateway 이미지 load → 레지스트리 인증(gcloud auth configure-docker) → tag·push·pull → docker stack deploy -c $TC_ROOT/container/gateway.yml tc → Management Console 서비스(TC_MgmtConsole-service를 /etc/init.d/mgmt_console로, RUN_AS_USER 수정).' },
         { title: 'RES·REST 웹·IDE·IDX', body: '서비스 등록, TcIdSortPath, crontab(“서비스 스크립트와 crontab”의 서버별 표).' },
       ] },
-      { type: 'note', tone: 'warn', text: '시점 확인 필요: 작업표 페이지 날짜는 2025-05와 2026-03 두 가지인데, 2025-04 기록에 이미 “RHEL 8.9 업그레이드 이후 glibc 관련 오류가 자주 발생”이 나옵니다. 실제 교체 일자와 요청 배경은 확인 후 기입.' },
+      { type: 'note', tone: 'tip', text: '2025년에 진행했습니다(담당자 확인). 배경은 OS(RHEL 7) 서비스 메인터넌스 기간 종료입니다. 원본 작업표 페이지에는 2025-05와 2026-03 두 날짜가 붙어 있습니다.' },
       { type: 'note', tone: 'tip', text: 'OS 교체 뒤 가장 흔한 문제는 TC 실행 파일 glibc 오류입니다(“Pool Manager·tcserver”의 TcIdSortPath).' },
     ],
     source: ['OneNote › 업그레이드,패치 › 10. OS 업그레이드 (Common, 서버별)', 'OneNote › 운영 › OS 업그레이드 Task (2025-05), TcIdSortPath 관련 (2025-04)'],
@@ -1359,7 +1359,7 @@ export const topics: Topic[] = [
         ['자주쓰는 기능 (1)', '운영 명령 치트시트', '서비스 기동·종료 순서, Pool Manager'],
         ['AI (2) · 개발 (1) · 제안서 (2)', 'AI 검증, TC2606 개발환경, 타사 제안(비공개)', 'Teamcenter AI, 개발 환경'],
       ] },
-      { type: 'note', tone: 'tip', text: 'Old 섹션은 열람 범위에서 뺐습니다. 원본은 회사 계정 OneDrive에 있으니 후임자에게 필기장 공유 권한을 넘겨야 캡처·동영상·첨부를 볼 수 있습니다.' },
+      { type: 'note', tone: 'warn', text: 'Old 섹션은 열람 범위에서 뺐습니다. OneNote 원본은 후임자에게 따로 공유하지 않으므로, 이 지도는 원본이 무엇을 담고 있었는지 기록한 것입니다. 원본에만 있는 캡처·동영상·첨부가 필요하면 인계 기간에 직접 전달하세요.' },
     ],
     source: ['OneNote “Teamcenter(NEW)” 섹션 목록 (2026-12-16~17 열람)'],
   },
@@ -1373,7 +1373,7 @@ export const topics: Topic[] = [
       { type: 'list', items: [
         'Old 섹션을 뺀 16개 섹션, 약 920쪽을 한 쪽씩 열람한 메모를 바탕으로 처음부터 다시 썼습니다(2026-12-17).',
         '공개 사이트라 IP·호스트명·도메인·계정·비밀번호·키·암호화 문자열·라이선스 키, 담당자 실명, 고객 환경 코드, 외부 고객사 이름은 넣지 않았습니다. 고객사는 L사, 계열사는 테넌트1~3으로 적었습니다.',
-        '원본에 없는 값은 “확인 후 기입”으로 남겼고, 원본끼리 어긋나는 곳(OS 교체 시점, DB 백업 시간 등)은 그대로 적었습니다.',
+        '원본에 없는 값은 담당자에게 확인해 채웠고(아래 표), 그래도 모르는 값은 “확인 후 기입”으로 남겼습니다. 원본끼리 어긋나는 곳(DB 백업 시간 등)은 그대로 적었습니다.',
       ] },
       { type: 'table', head: ['열어 봤지만 제목·요지만 옮긴 것', '이유'], rows: [
         ['설치 섹션 1~62쪽 (Windows·Linux 설치 실습)', '개인 랩·프리세일즈 기록이라 L사 운영과 관계가 적음'],
@@ -1384,12 +1384,17 @@ export const topics: Topic[] = [
         ['업그레이드 섹션 113~127쪽', '4장을 그대로 복사한 페이지'],
         ['기타 섹션의 개인 페이지', '인수인계와 무관한 개인 정보라 열람·기록하지 않음'],
       ] },
-      { type: 'table', head: ['원본에도 없어 확인이 필요한 것', '관련 주제'], rows: [
-        ['축소 후 PRD 전체 서버 수량(TCR 서버 유지 여부 등)과 후속 점검 결과', '시스템과 서버 구성, 서버 축소'],
-        ['OS 교체 실제 일자와 요청 배경', 'OS 교체'],
-        ['다음 Teamcenter 버전 업그레이드 목표와 일정', '2506·2512 업그레이드 오류'],
-        ['레지스트리 새 서비스 계정의 PRD 적용 여부', 'Microservice·Docker'],
-        ['Nagios(TSMA) 현재 사용 여부', '모니터링 도구'],
+      { type: 'table', head: ['원본에 없어 담당자에게 확인한 것 (2026-12-17)', '답'], rows: [
+        ['서버 축소·사양 조정 배경', '비용 절감'],
+        ['OS 교체 시점·배경', '2025년, OS 서비스 메인터넌스 기간 종료'],
+        ['다음 운영 업그레이드', '2027년 하반기 예정'],
+        ['레지스트리 새 서비스 계정 PRD 적용', '2026-12-21 주 적용 예정'],
+        ['Nagios(TSMA)', '사용 안 함'],
+        ['사용자 수·동시접속', '1천 명 이상, 동시접속 약 100명'],
+        ['OneNote 원본 공유', '별도 공유 안 함'],
+      ] },
+      { type: 'table', head: ['아직 확인이 필요한 것', '관련 주제'], rows: [
+        ['축소 후 PRD 서버 수량(DIS·TCR 서버 유지 여부)과 후속 점검 결과', '시스템과 서버 구성, 서버 축소'],
         ['해결 기록이 없는 오류 5건', '증상별 장애 목차'],
       ] },
     ],

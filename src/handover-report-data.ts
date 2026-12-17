@@ -15,7 +15,7 @@ export const teamcenterReport: HandoverReport = {
     ['대상 시스템', 'L사 PLM (Teamcenter 기반 PMS·FMEA·QMS, 3개 테넌트)'],
     ['담당 역할', '공통 아키텍트 (Teamcenter·ALM 아키텍처 운영)'],
     ['기록 기간', '2023.08 – 2026.12'],
-    ['작성 기준', '2026-12-17 OneNote 원본 전체 재열람'],
+    ['작성 기준', '2026-12-17 OneNote 원본 전체 재열람 + 담당자 확인'],
   ],
   sections: [
     {
@@ -24,7 +24,7 @@ export const teamcenterReport: HandoverReport = {
       asks: ['공식적인 담당 업무 명칭 및 역할', '운영 조직의 인원 현황 및 고객 보고 체계', '시스템: 시스템 명, 적용 솔루션, 시스템 구성(서버 수량·역할), 사용 고객(사용자 수·동시접속 수)'],
       blocks: [
         { type: 'table', head: ['항목', '내용'], rows: [
-          ['업무 명칭', `L사 PLM 운영 — 공통 아키텍트(Architecture) / 공식 직무명: ${FILL}`],
+          ['업무 명칭', '팀센터 폴라리온 솔루션 인프라 운영 (L사 PLM 공통 아키텍트)'],
           ['역할 요약', 'Teamcenter 아키텍처 운영: DEV·STG·PRD·TcRA 서비스 점검, 격주 운영 배포 지원(Jenkins CI/CD), Teamcenter·TcRA·모니터링 Configuration, 솔루션 패치, 장애·DR 모의훈련, 모의해킹·보안점검 대응, 솔루션·아키텍처·인프라·성능 기술 지원. ALM(Polarion) 아키텍처 운영을 함께 맡음'],
         ] },
         { type: 'p', text: '운영 조직 인원 현황 (OneNote “운영인력”, 2025-05 기준)' },
@@ -42,7 +42,7 @@ export const teamcenterReport: HandoverReport = {
           ['시스템 현황 리포트', '활성 사용자·접속·라이선스 현황을 요청 시 작성해 운영팀 → 테넌트(계열사) 담당자에게 제공. 월간 로그인·Active 사용자 리포트는 매월 1일 메일 자동 발송'],
           ['배포', '격주 STG → 운영(22시) 정기 배포. 운영 반영은 지정 리뷰어 2명 이상 리뷰와 분과 PM 승인 후'],
           ['장애·재해', 'DR 시나리오 기준: 비상대책위원장 보고·소집 → 재해 발생 SMS → 메신저로 DR 전환 선언 → 복구 중·복구 완료 SMS'],
-          ['정기 보고 주기·대상', FILL],
+          ['정기 보고', '매주 화요일 15:00 Teamcenter 정기회의 (Polarion은 매주 화요일 09:30)'],
         ] },
         { type: 'p', text: '시스템 개요' },
         { type: 'table', head: ['항목', '내용'], rows: [
@@ -50,8 +50,8 @@ export const teamcenterReport: HandoverReport = {
           ['적용 솔루션', 'Siemens Teamcenter 14.3 계열(웹 티어 기록 14.3.0.11), Active Workspace 6.3.11 계열, Microservice Framework(Docker Swarm), Teamcenter Reporting & Analytics 14.3.1, Dispatcher, Solr Cloud 8.11.1 + TcFTSIndexer, Teamcenter Security Services(SAML SSO), MSSQL, Deployment Center. 자체 REST(Spring Boot)·인터페이스 배치 6종'],
           ['인프라', 'GCP 서울 리전, 가용 영역 2곳 이중화, WAF·로드밸런서. Linux 서버 RHEL 8.9(이전 7.9), 라이선스·DB·Dispatcher Windows. Tomcat 9.0.99, Java 11.0.33.1'],
           ['환경', 'DEV(공통 자산화 DEV + 온보딩 DEV, 매일 기동·중지) · STG · PRD. DR은 훈련 때 운영 VM 복제로 구성'],
-          ['사용자 수', 'Active User 4,848명 (테넌트1 1,219 / 테넌트2 1,413 / 테넌트3 2,216, 2025-05 Siemens 내부 보고 기준). Author 라이선스 총량 14,056, 사용 중 1,030. 현재 값은 운영 쿼리로 다시 산출'],
-          ['동시접속 수', `${FILL} — 원본에는 한 테넌트 PRD 시점 스냅샷(2026-05-12, 92)만 있음. lmstat·접속자 쿼리로 산출`],
+          ['사용자 수', '1천 명 이상 (담당자 확인, 2026-12). 참고: 2025-05 Siemens 내부 보고 기준 Active User 4,848 (테넌트1 1,219 / 테넌트2 1,413 / 테넌트3 2,216), Author 라이선스 총량 14,056 중 사용 1,030'],
+          ['동시접속 수', '약 100명 (담당자 확인, 2026-12)'],
           ['TcRA 사용자', '라이선스 PRD 600 / 600 / 350, STG 테넌트별 45 (2025-12)'],
         ] },
         { type: 'p', text: '서버 구성 (PRD, 테넌트 1개 기준). 설계는 2023-11 Hardware Information, 축소 후는 2026-06~07 런북 기준입니다.' },
@@ -82,7 +82,7 @@ export const teamcenterReport: HandoverReport = {
           ['DEV·STG 서비스 점검', '서비스 기동 후·배포 후 14개 항목 점검 (DEV는 매일 재기동 VM)', '일', '서비스 점검표'],
           ['PRD 서비스 점검', '서비스 정상 점검, GCP 알림 대응, 예방 점검', '일', '서비스 점검표, 모니터링 도구'],
           ['TcRA 서비스 점검', '기동 후·배포 후·정상 점검', '일', 'TcRA'],
-          ['모니터링 (TSMS·TSMA)', '자체 모니터링 웹(TSMS)으로 서버·서비스 상태 확인, 성능 지표 모니터링과 대응', '일', '업무 리스트에 “TSMA 서비스 중지” 비고 — Nagios 현재 사용 여부 확인'],
+          ['모니터링 (TSMS)', '자체 모니터링 웹(TSMS)으로 서버·서비스 상태 확인, 성능 지표 모니터링과 대응', '일', 'Nagios(TSMA)는 현재 사용하지 않음'],
           ['자동 작업 확인', 'crontab(로그 정리, 서비스 점검·재기동, clearlocks, 로그인 이력, 월간 리포트 메일, 인터페이스·FMEA 스케줄러) 정상 동작 확인', '일', '정기·자동 작업 달력'],
           ['운영 배포', 'STG 브랜치 생성·배포 항목 취합·PR 검토(테넌트 소스 혼입 확인)·Jenkins 실행 → 운영 22시 배포, 배포 전후 작업', '격주', '운영팀과 함께. STG·운영 정기 배포 진행'],
           ['핫픽스 배포', '온보딩 stg·master 핫픽스 브랜치 생성·병합·배포, master 복원', '수시', '브랜치·태그·핫픽스 전략'],
@@ -100,7 +100,7 @@ export const teamcenterReport: HandoverReport = {
           ['Jenkins CI/CD 구성', '배포 환경 변경(서버·비밀번호 변경 시 Credentials 포함), 배포 오류 조치·개선, 신규 배포 환경', '운영팀과 함께'],
           ['Teamcenter Configuration', '이슈 조치·개선을 위한 설정 변경 (Pool·웹·마이크로서비스·FMS·검색·Dispatcher·SSO·메일)', '공통 Arch'],
           ['TcRA Configuration', '사용자 등록, 라이선스 교체, 설정 변경', '공통 Arch'],
-          ['모니터링(TSMA) Configuration', 'Nagios·TSMS 설정, 신규 환경·변경 반영', '공통 Arch'],
+          ['모니터링(TSMS) Configuration', 'TSMS 서버·서비스 설정, 신규 환경·비밀번호 변경 반영 (Nagios는 사용 안 함)', '공통 Arch'],
           ['Bitbucket 형상 관리', 'Branch 구성, 권한, 구성원 관리', '운영팀'],
           ['아키텍처 기술 자료 관리', '시스템 구성도, Configuration 자료, 접속 정보 관리', '공통 Arch'],
           ['Admin Script 관리', '사용자 현황·라이선스 현황 리포트 스크립트', '운영팀'],
@@ -116,10 +116,10 @@ export const teamcenterReport: HandoverReport = {
         { type: 'table', head: ['업무명', '업무 설명', '업무 요청 배경'], rows: [
           ['실제 재해 시 DR 전환', '훈련 절차대로 선언 → 운영 AP 중지 → DR 기동 → DB failover·임시 라이선스(TcRA 포함) → DB·Preference 변경 → 서비스 기동·인덱스 동기화 → 사용자 확인', '재해 발생'],
           ['Dispatcher 수동 Active-Standby 전환', 'Dispatcher는 이중화가 안 돼 Active 복구 실패 시 Standby VM을 켜고 캐시 정리·기동·밀린 작업 재요청(약 35분)', 'DIS 서버 장애'],
-          ['서버 축소 (완료)', 'STG 12대 → 4대(2025-08), PRD EWEB→ENT·RWEB→RES 통합과 tcserver 50% 축소(2026-06~07, 테넌트별 런북)', FILL],
+          ['서버 축소 (완료)', 'STG 12대 → 4대(2025-08), PRD EWEB→ENT·RWEB→RES 통합과 tcserver 50% 축소(2026-06~07, 테넌트별 런북)', '비용 절감'],
           ['PRD 서버 사양 조정 (완료)', '14일 최대 사용량 기준 사양 약 50% 축소, Java 힙 조정(2025-07, 월 비용 약 44% 절감)', '고객 비용 절감 요청'],
-          ['OS 교체 (RHEL 7.9 → 8.9)', '인프라 디스크 교체 후 서비스·마이크로서비스·crontab 재등록(하루 작업표). 이후 glibc 문제로 TcIdSortPath 적용', `시점(작업표 2025-05·2026-03 표기, 2025-04에 이미 8.9 언급)과 배경 ${FILL}`],
-          ['Teamcenter 버전 업그레이드 검증', '14.3.6 → 2506·2512 Deployment Center 검증(2026-03~04, 오류 11건 기록), TC2606 STG 신규 환경·ITK 개발환경(2026-09)', `다음 버전 업그레이드 대비. 목표 버전·일정 ${FILL}`],
+          ['OS 교체 (RHEL 7.9 → 8.9, 2025년)', '인프라 디스크 교체 후 서비스·마이크로서비스·crontab 재등록(하루 작업표). 이후 glibc 문제로 TcIdSortPath 적용', 'OS(RHEL 7) 서비스 메인터넌스 기간 종료'],
+          ['Teamcenter 버전 업그레이드 검증', '14.3.6 → 2506·2512 Deployment Center 검증(2026-03~04, 오류 11건 기록), TC2606 STG 신규 환경·ITK 개발환경(2026-09)', '다음 버전 업그레이드 대비. 운영 업그레이드는 2027년 하반기 예정'],
           ['신규 환경 구성', '신규 서버 환경, 업그레이드·패치 검증 환경, Bitbucket 저장소·브랜치, CI/CD', '계열사 온보딩, 사전 검증'],
           ['신규 Dashboard CI/CD 구성 (완료)', '고객 SI사가 구축한 신규 Dashboard 인터페이스 배포 구성', '신규 Dashboard 도입. 인터페이스 영향도·추가 리소스 검증 필요'],
           ['SSO 도메인 WAF 제거', 'TCP LB → HTTP LB 전환. 테넌트1 완료(4/10), 나머지는 계열사 사내 SSO https 전환 후(일정 미정)', '보안 구성 변경'],
@@ -127,7 +127,7 @@ export const teamcenterReport: HandoverReport = {
           ['운영 라이선스 교체·재발급', '외부 사업 라이선스 분리 후 신규 운영 라이선스 교체(2025-04), 3중화 서버 교체 순서, 서버 변경 시 CID 재발급, 미사용 라이선스 보관용 재발급(2026-12)', '라이선스 분리·서버 변경'],
           ['TcRA 업그레이드·재설치', '14.3.1 업그레이드(2024-09), PRD는 메타데이터 업그레이드 20시간 소요로 신규 설치 전환, 커스텀 JSP·jar 재적용', 'TcRA 버전 업'],
           ['보안 버전 교체', 'Tomcat 9.0.88 → 9.0.99(2025-11), Java 11.0.7 → 11.0.33.1(2026-12)', '보안점검·취약점 조치'],
-          ['자격 증명 교체', 'SMTP email.pwf 재생성(2026-09), 빌드 서버·TSMS 비밀번호(2026-12), Docker 레지스트리 서비스 계정(2026-12 STG 검증, PRD 확인 필요)', '계정 정책·만료'],
+          ['자격 증명 교체', 'SMTP email.pwf 재생성(2026-09), 빌드 서버·TSMS 비밀번호(2026-12), Docker 레지스트리 서비스 계정(2026-12 STG 검증, PRD는 2026-12-21 주 적용 예정)', '계정 정책·만료'],
           ['긴급 패치·핫패치', 'SSO 무한 로그인(Gateway 패치), Typed Global Search(.so 핫패치), darsi·tcgql 버전 업', '특정 장애·결함'],
           ['Teamcenter AI 검증 환경', 'AWS GPU 서버에 Ollama·OpenSearch를 올려 문서 Q&A 시험(2026-09)', 'TC AI 도입 검토. 운영 적용은 TC2412 이상 업그레이드·커스텀 소스 선행·추가 인프라·Indexing 필요'],
           ['기술 검증 요청 (예정·검토)', 'Mendix PoC, UI/UX 개선, Office Online, Teams 연동, File Contents Indexing 환경', '고객 VOC·신규 기능 검토 (Teams 연동은 TC2312 이상)'],
@@ -149,8 +149,7 @@ export const teamcenterReport: HandoverReport = {
           ['OneNote › 기타 · 교육 · 개발 · AI · 자주쓰는 기능', '같은 필기장', '전임자 메모·명령 모음, 교육 자료, TC2606 개발환경, AI 검증, 명령 치트시트'],
           ['고객 SI사 문서', '고객 SI사 SharePoint', 'Jenkins 설정 가이드, 테넌트별 Credential, 자주 쓰는 스크립트'],
         ] },
-        { type: 'note', tone: 'tip', text: `OneNote 원본은 회사 계정 OneDrive에 있습니다. 캡처·동영상·첨부는 원본에만 있으니 후임자에게 필기장 공유 권한을 넘겨야 합니다. 이관 방법과 시점: ${FILL}` },
-        { type: 'note', tone: 'warn', text: '원본 필기장에는 서버 계정·서비스 비밀번호가 평문으로 들어 있는 페이지가 있습니다. 공유 전에 해당 페이지를 정리하거나 고객 보안 대장으로 옮기는 것을 권합니다.' },
+        { type: 'note', tone: 'warn', text: 'OneNote 원본은 후임자에게 따로 공유하지 않습니다. 이 사이트와 인수인계서가 인계 자료이고, 원본에만 있는 캡처·동영상·첨부(단계별 동영상, Siemens 가이드 PDF 등)는 넘어가지 않으니 필요한 것은 인계 기간에 직접 보여 주거나 따로 전달하세요.' },
       ],
     },
     {
@@ -171,22 +170,14 @@ export const teamcenterReport: HandoverReport = {
           ['커스터마이징', 'BMIDE(a2sp)·코드 생성·패키징, ITK, SOA, 자체 REST·인터페이스', '배포 영향도 판단'],
           ['인프라', 'GCP(VM·LB·알림), RHEL·systemd·init.d, glibc(TcIdSortPath), crontab, Windows 서비스, 접근제어', '서버 작업, DR, OS 교체'],
           ['설치·업그레이드 도구', 'TEM(Updates Manager·Configuration Manager), Deployment Center, insweb·warPackager, bmide_manage_templates', '패치·업그레이드, 서버 이전·축소'],
-          ['모니터링·분석', 'TSMS, Nagios·JMX, Scouter, Management Console, syslog·저널(PJL)', '상시 점검, 성능 분석'],
+          ['모니터링·분석', 'TSMS, Scouter, JMX, Management Console, syslog·저널(PJL)', '상시 점검, 성능 분석'],
           ['Teamcenter AI', 'Ollama, OpenSearch, Knowledge Base와 embed', 'AI 도입 검토'],
         ] },
       ],
     },
   ],
   blanks: [
-    '공식 직무명 (계약·조직 기준 업무 명칭)',
-    '정기 보고 주기와 보고 대상',
-    '현재 사용자 수와 최대 동시접속 수 (운영 쿼리로 산출)',
-    '축소 후 PRD 전체 서버 수량 (DIS·TCR 유지 여부)과 축소 요청 배경',
-    'OS 교체 실제 일자와 요청 배경',
-    '다음 Teamcenter 버전 업그레이드 목표 버전과 일정',
-    'Docker 레지스트리 새 서비스 계정의 PRD 적용 여부',
-    'Nagios(TSMA) 현재 사용 여부',
-    'OneNote 원본 공유 권한 이관 방법',
+    '축소 후 PRD 서버 수량 (DIS·TCR 서버 유지 여부)',
   ],
 }
 
@@ -207,7 +198,7 @@ export const polarionReport: HandoverReport = {
       asks: ['공식적인 담당 업무 명칭 및 역할', '운영 조직의 인원 현황 및 고객 보고 체계', '시스템: 시스템 명, 적용 솔루션, 시스템 구성(서버 수량·역할), 사용 고객(사용자 수·동시접속 수)'],
       blocks: [
         { type: 'table', head: ['항목', '내용'], rows: [
-          ['업무 명칭', `L사 ALM 운영 — 공통 아키텍트(Architecture) / 공식 직무명: ${FILL}`],
+          ['업무 명칭', '팀센터 폴라리온 솔루션 인프라 운영 (L사 ALM 공통 아키텍트)'],
           ['역할 요약 (R&R)', '① 모니터링·분석 ② Support Center 문의·관리(R&D 포함) ③ 라이선스 관리·교체 ④ 배포 작업(정기 배포 인프라 작업, 수동 배포 지원, 배포 서버·Jenkins 소스 관리) ⑤ 패치·업그레이드(핫픽스 포함) ⑥ 아키텍처 문서 관리(고객 협업툴) ⑦ 이미지·문서 변환 서버 관리'],
         ] },
         { type: 'p', text: '운영 조직 인원 현황 (Teamcenter 필기장 “운영인력”, 2025-05 기준 — ALM과 Teamcenter를 같은 조직이 운영)' },
@@ -220,7 +211,7 @@ export const polarionReport: HandoverReport = {
         { type: 'table', head: ['고객 보고 체계', '내용'], rows: [
           ['이슈·결함', 'Siemens Support Center 케이스와 IR로 관리하고, 고객 협업툴에서 상태를 갱신 (PR·ER 상태는 종결 불가)'],
           ['사용량', '노드별 named 라이선스 로그인 기록을 매일 집계해 GCP DB에 적재 (과금·사용량 근거)'],
-          ['정기 보고 주기·대상', FILL],
+          ['정기 보고', '매주 화요일 09:30 Polarion 정기회의 (Teamcenter는 매주 화요일 15:00)'],
         ] },
         { type: 'p', text: '시스템 개요' },
         { type: 'table', head: ['항목', '내용'], rows: [
@@ -292,7 +283,7 @@ export const polarionReport: HandoverReport = {
           ['OneNote › 06. Trouble Shooting (54쪽)', '같은 필기장', 'Polarion·SVN·PostgreSQL·라이선스·업그레이드 후 오류 사례'],
           ['OneNote › 01.Architecture 2 (75쪽)', '같은 필기장', '폴더 구조, 라이선스 정책, 클러스터, 포트, 사이징, SSO, 업그레이드 계획'],
         ] },
-        { type: 'note', tone: 'tip', text: `OneNote 원본 공유 권한 이관 방법과 시점: ${FILL}` },
+        { type: 'note', tone: 'warn', text: 'OneNote 원본은 후임자에게 따로 공유하지 않습니다. 이 사이트와 인수인계서가 인계 자료입니다.' },
       ],
     },
     {
@@ -316,12 +307,9 @@ export const polarionReport: HandoverReport = {
     },
   ],
   blanks: [
-    '공식 직무명 (계약·조직 기준 업무 명칭)',
-    '정기 보고 주기와 보고 대상',
     '사용자 수와 동시접속 수',
     'ALM 정기 배포 주기',
     'Codebeamer 마이그레이션 검토의 요청 배경',
     'ALM 장애·DR 훈련 주기',
-    'OneNote 원본 공유 권한 이관 방법',
   ],
 }
