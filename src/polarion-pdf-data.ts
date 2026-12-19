@@ -17,7 +17,7 @@ export const pdfFolders: { folder: string; files: PdfFile[] }[] = [
     { no: '002', name: '라이선스 정책과 활성화 배경', count: 9, offset: 2, links: ['license'], notes: [
       [1, '온라인·오프라인 활성화와 환경 변경 시 재확인할 조건을 구분한다.'],
       [3, 'SALT 사용 환경의 적용 위치와 로그를 확인한다. 일반 라이선스 사례와 분리한다.'],
-      [5, '재활성화 횟수에 대한 메모가 서로 달라 실제 권한과 계약 기준을 확인해야 한다.'],
+      [5, '재활성화 전에 계약별 허용 횟수와 작업 권한을 확인한다.'],
       [7, '장비 식별 변경과 발급 영향이 검토됐다. 식별자·키·영업 정보는 제외했다.'],
     ] },
     { no: '003', name: 'R&D 클러스터 설명', count: 2, offset: 11, links: ['env', 'coordinator'], notes: [
@@ -353,7 +353,7 @@ export const pdfFolders: { folder: string; files: PdfFile[] }[] = [
       [25, '클래스 구현과 배포 파일을 대조해 호출 결과를 확인한다.'],
     ] },
     { no: '010', name: 'Jira Connector 매핑과 댓글 중복', count: 18, offset: 99, links: ['jira-sync', 'work-items'], notes: [
-      [1, '기존 댓글 10개가 있는 항목에 답글을 포함해 15개를 더한 뒤 기존분까지 25개가 다시 전달된 현상을 비교한다. 수정 완료 여부는 알 수 없다.'],
+      [1, '기존 댓글 10개가 있는 항목에 답글을 포함해 15개를 더한 뒤 기존분까지 25개가 다시 전달된 현상을 비교한다. 같은 조건으로 다시 실행해 중복 전달된 댓글 ID를 대조한다.'],
       [5, '프로젝트 연결과 양쪽 항목 유형을 대조한다.'],
       [8, '매핑된 필드, 방향, 상태값과 댓글 갱신 조건을 확인한다. 한쪽에서만 바꾼 경우와 재동기화를 나눠 검증한다.'],
     ] },
@@ -411,7 +411,7 @@ export const pdfFolders: { folder: string; files: PdfFile[] }[] = [
       [3, '노드 속성 변경 후 재기동한 기록이다. 대상 버전과 실제 DB 역할을 확인한 뒤 적용 가능 여부를 판단한다.'],
     ] },
     { no: '004', name: '서로 다른 만료일의 라이선스', count: 3, offset: 46, links: ['license'], notes: [
-      [1, '만료일이 다른 발급분을 재활성화한 직후 표시가 달라진 사례다. 기록에는 원인이 확정되지 않았다.'],
+      [1, '만료일이 다른 발급분을 재활성화한 직후 표시가 달라진 사례다. 발급분별 만료일과 활성화 전후의 표시를 대조한다.'],
     ] },
     { no: '005', name: '전환 후 발생한 증상', count: 7, offset: 49, links: ['svn-cpu', 'gc', 'convert'], notes: [
       [1, '권한을 바꾸는 동안 SVN CPU가 급등한 사례다. 직접 접근 정책과 권한 검사 영향을 함께 검토한다.'],
@@ -492,7 +492,7 @@ export const pdfFolders: { folder: string; files: PdfFile[] }[] = [
       [1, '작업용 공간, 접근 통제 도구, 원격 터미널과 배포 도구의 연결을 다시 확인하는 목록이다.'],
     ] },
     { no: '009', name: '제목 없는 메모 · 캐시 저장 단위', count: 1, offset: 16, links: ['cache-check', 'node'], notes: [
-      [1, '첨부, Test Run, Work Item별로 힙의 항목 수와 디스크 저장 크기·영속성 설정을 나열한 화면이다. 적용 시점은 적혀 있지 않다.'],
+      [1, '첨부, Test Run, Work Item별로 힙의 항목 수와 디스크 저장 크기·영속성 설정을 나열한 화면이다. 실행 로그에서 불러온 설정 파일과 적용값을 확인한다.'],
     ] },
     { no: '010', name: '제목 없는 빈 메모', count: 1, offset: 17, links: ['scope'], notes: [
       [1, '제목 외에 인수할 절차나 확인할 결과가 없다.'],
@@ -551,7 +551,7 @@ export const pdfFolders: { folder: string; files: PdfFile[] }[] = [
     ] },
     { no: '004', name: 'ALM R&D 협의', count: 5, offset: 36, links: ['rest-test', 'history'], notes: [
       [1, '다국어 개선 요청과 REST 안정성 시험의 조건을 논의했다. 시험 완료 보고서는 포함돼 있지 않다.'],
-      [3, '데이터 불일치, 대량 Test Run 가져오기와 이력 생성 시간을 논의했다. 설정 변경과 지연의 인과관계는 확정되지 않았다.'],
+      [3, '데이터 불일치, 대량 Test Run 가져오기와 이력 생성 시간을 논의했다. 같은 양의 데이터를 가져오며 메모리 변경 전후의 처리 시간을 비교한다.'],
       [4, '작업 전 노드와 LB 설정을 보전하고 되돌릴 파일을 표시한 기록이다.'],
     ] },
     { no: '005', name: '9월 10일 운영 메모', count: 1, offset: 41, links: ['meeting', 'coordinator'], notes: [

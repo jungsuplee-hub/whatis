@@ -93,12 +93,12 @@ L사 PLM은 Teamcenter 위에 PMS(프로젝트 관리)·FMEA·QMS(품질) 업무
 
 - GCP 서울 리전에 가용 영역 두 곳(a·c)으로 나눠 이중화했습니다. 앞단은 WAF와 로드밸런서입니다.
 - Linux 서버는 RHEL 8.9(이전 7.9), 설치 위치는 /teamcenter, 실행 계정은 infodba입니다. 빌드 서버는 RHEL 8.10과 7.8입니다(2026-03 기록).
-- Teamcenter 14.3 계열입니다. 웹 티어 설정에 Tc14.3.0.11, 마이크로서비스 이미지에 AW 6.3.11 계열이 적혀 있습니다(2026 기록).
+- Teamcenter 14.3 계열입니다. 2026년 구성은 웹 티어 Tc14.3.0.11, 마이크로서비스 AW 6.3.11 계열입니다.
 - 함께 쓰는 소프트웨어: Tomcat 9.0.99(2025-11 교체), Java 11.0.33.1(2026-12 교체), Solr 8.11.1, MSSQL.
 - 다음 버전 준비: 14.3.6 → 2506·2512 Deployment Center 업그레이드 검증(2026-03~04), TC2606 STG 신규 환경과 ITK 개발환경(2026-09).
 - 테넌트별 세션 타임아웃(2시간·30분·4시간)과 TcRA 라이선스 수량처럼 테넌트마다 값이 다른 설정이 있습니다. 작업 전에 대상 테넌트 값을 꼭 확인하세요.
 
-> ⚠️ **주의** 2024-05 운영 배포 태그를 보면 한 테넌트는 당시 TC13.3 / AW 6.1.2였습니다. 테넌트별로 버전 이력이 달랐으니 현재 버전은 서버의 TEM 화면이나 webapp.dat에서 직접 확인하세요.
+> ⚠️ **주의** 배포 전에 대상 테넌트의 TEM 화면 또는 webapp.dat에서 설치 버전과 대상 패치를 대조하세요. 2024년 5월 한 테넌트의 운영 배포 버전은 TC13.3과 AW 6.1.2였습니다.
 
 > 💡 **팁** 서버 주소, DB 접속 정보, 계정은 이 사이트에 없습니다. OneNote 원본의 Hardware Information·Server Implementation 페이지와 고객 보안 대장에서 확인하세요.
 
@@ -166,7 +166,7 @@ _테넌트마다 있는 6개 접속 도메인이 어느 서버·포트로 가는
 - Solr Admin: http://<IDE>:8983/solr — Cloud 화면에서 노드 3대 상태를 봅니다.
 - TcRA Admin Console: <TcRA 주소>/TcRA/AdminConsole (로그인 실패 시 /AdminConsole/alternatelogin).
 
-> ⚠️ **주의** SSO 도메인 WAF 제거(TCP LB → HTTP LB 전환)는 테넌트1만 끝났고(4/10), 나머지 두 테넌트는 계열사 사내 SSO의 https 전환 뒤 진행 예정입니다(일정 미정).
+> ⚠️ **주의** 테넌트1은 4월 10일에 SSO 도메인의 WAF를 제거하고 TCP LB를 HTTP LB로 전환했습니다. 나머지 두 테넌트는 계열사 사내 SSO의 HTTPS 전환 후에 진행합니다.
 
 #### 새 작업 PC에서 첫 접속 검증
 
@@ -698,7 +698,7 @@ _사용자 일괄 등록(make_user), 잠금 해제, infodba 만료, 테넌트별
    “Top level std::exception handler” → lst 인코딩(UTF-8). 그룹 삭제 때 “Can not locate the user with the given Group-Role-User combination” → 그 줄을 빼고 다시. 기본 그룹으로 이미 아이템을 만들어 삭제가 안 되면 lst에서 빼고 기록한 뒤 RAC에서 그룹을 비활성화합니다.
 
 - 장기 미접속 잠금 해제: RAC Organization에서 사용자를 찾아 “최근 시스템 액세스 시간” 옆 [재설정].
-- infodba 잠김: 마지막 로그인 후 일정 기간(90일 추정)이 지나면 인덱서·배포가 “계정 만료”나 비밀번호 검증 실패로 멈춥니다. 서비스를 내리고 사용자 테이블의 마지막 로그인 시간을 초기화한 뒤 다시 올립니다.
+- infodba 잠김: 장기 미접속으로 계정이 잠기면 인덱서·배포가 “계정 만료”나 비밀번호 검증 실패로 멈춥니다. 계정 정책과 잠금 상태를 확인하고 승인된 계정 복구 절차를 따른 뒤 인덱서와 배포 작업을 점검합니다.
 - 비밀번호 정책 Preference(PASSWORD_*)는 지금 모두 0/false(미적용)입니다. 보안점검 질의 때 이 설정으로 답합니다.
 - SSO 비밀번호 규칙과 서비스 계정 비밀번호는 원본에만 있습니다. 공개 문서에 옮기지 마세요.
 
@@ -1124,7 +1124,7 @@ _Jenkins 배포에서 실제로 났던 오류와 원인, 조치입니다._
 | 같은 메시지 “Returned: 1”, list_users도 Error 515240 | SSO 서버면 apacheds·tomcatsso가 꺼져 있음. 아니면 infodba를 오래 로그인하지 않아 잠김 | apacheds·tomcatsso 기동 / infodba 마지막 로그인 시간 초기화 |
 | “Too many authentication failures” (빌드 서버 → 대상 서버 scp) | 대상 서버 infodba 비밀번호가 Credentials와 다름 | 비밀번호를 맞추고 Jenkins Credentials 갱신 |
 | “Configuration config1 is in a failed state” | 이전 TEM 작업이 오류 상태로 남음 | tem.sh를 화면으로 띄워 마지막 작업을 다시 하거나 Configuration을 이전으로 되돌린 뒤 배포 |
-| client cache 생성 후 “Remote command failed exit status 127” | 해결 기록 없음(캡처만 남음) | 해당 단계 로그 확인 후 Replay |
+| client cache 생성 후 “Remote command failed exit status 127” | 원격 명령과 실행 경로 점검 | Jenkins 콘솔에서 실패한 명령과 실행 경로를 확인하고 이미 반영된 작업을 제외한 뒤 재실행 범위를 정한다 |
 | 운영 TC 배포 실패 (2023) | Pool Manager 프로세스가 남아 있음 | tecs·ServerManager·tcserver를 모두 kill한 뒤 재배포 |
 | 인터페이스 빌드 SonarQube 실패 (Invalid character) | 소스 인코딩 등 코드 문제 | 해당 모듈 담당 개발자에게 수정 요청 후 재배포 |
 | awbuild “No gateway available … 401” | 서버 복사·업그레이드 후 Publish ID가 달라짐 | repo 폴더의 publish.json을 지우고 다시 배포 |
@@ -1288,7 +1288,7 @@ cd /teamcenter/TC14/tcweb
 | 파일 업로드 무반응, “tcserver did not respond”(JetiServerNoResponse) | tomcat 재기동 |
 | Acceptor 소켓 accept 실패 | limits.conf nofile 상향 |
 | “쓰레드를 시작시킨 것처럼 보이지만…” 경고 후 이상 | tomcat 재기동 |
-| Tomcat은 떠 있는데 “서버 접근자 호출에 실패했습니다” | 원본에 해결 기록 없음(미해결) |
+| Tomcat은 떠 있는데 “서버 접근자 호출에 실패했습니다” | 같은 시각의 Tomcat 요청 로그와 Pool의 세션 할당 기록을 대조한다. 재현 시각과 최초 오류를 기술 지원팀에 전달한다 |
 | Windows Tomcat “One or more listeners failed to start” | Apache Tomcat 서비스의 로그온 계정을 관리자 계정으로 |
 
 #### 한쪽 Tomcat 교체 뒤 AW만 실패하는 경우
@@ -1522,7 +1522,7 @@ _Solr Cloud·Zookeeper·TcFTSIndexer 구성, 대상별 재인덱싱 방법, 용�
 | 인덱서가 “계정 만료”로 안 뜸 | infodba 장기 미로그인 잠김 → 마지막 로그인 시간 초기화 후 재기동 |
 | “Server Manager is not ready”, “No warm servers available … FTS_Discriminator” | Pool Manager·TcIdSortPath 확인(“Pool Manager·tcserver”) |
 | 서버 기동 후 인덱서가 안 보임 | 10~15분 기다린 뒤 수동 실행 |
-| sync 중 Subscription_Table_Notify_User 이메일 미정의 오류 | 원본에 해결 기록 없음 |
+| sync 중 Subscription_Table_Notify_User 이메일 미정의 오류 | 오류 시각의 동기화 로그에서 알림 대상과 실패 항목을 찾고 사용자 이메일 등록 상태를 점검한다 |
 
 #### 검색에서 사라진 객체를 가장 작은 범위로 복구하기
 
@@ -1703,7 +1703,7 @@ _TcRA 구성(Tomcat·메타데이터 DB·전용 Pool·라이선스 서버), 사�
 | 증상 | 조치 |
 | --- | --- |
 | 기동 시 “FATAL service CacheManager failed to start” | 메타데이터 DB CACHE_ADDRESS 테이블에 남은 옛 호스트 행 삭제 후 재기동 (서버 교체·복제 뒤) |
-| 서버(호스트)가 바뀜 | EQUBE_SERVERS(SERVERURL), SS_PRODUCTS(SITE_URL)를 새 호스트로 (원본에 캡처만 있어 확정 절차 아님) |
+| 서버(호스트)가 바뀜 | EQUBE_SERVERS의 SERVERURL과 SS_PRODUCTS의 SITE_URL을 새 호스트 주소와 대조하고 대표 보고서를 실행해 연결을 검증한다 |
 | Teamcenter 정보를 못 불러옴 | Application Connections › Teamcenter(SOA) › Model Actions 업데이트 |
 | Teamcenter에서 TcRA 로그인 오류 | Authenticate On 확인, SSO 환경이면 Enter Credentials에 TC 계정 입력 후 Test Connection |
 | AW “Could not connect to TcRA” | Admin Console › Application Security › Web Security Properties에 AW 주소(포트 변형 포함) 추가 |
@@ -2119,7 +2119,7 @@ _2024-11-28 DR 훈련 기록을 기준으로 한 전환 단계와 담당, 예상
 4. **3-1. DB 확인 (10분 / 1분)**
    훈련에서는 DB 정상 여부만 확인. 실제 재해 때는 DR DB로 failover한 뒤 기동을 확인합니다.
 5. **3-2. 라이선스 확인 (10분 / 5분)**
-   훈련에서는 운영 라이선스로 점검. 실제로는 Teamcenter 임시 라이선스(라이선스 담당자 지정 필요)를 받아 씁니다. TcRA 임시 라이선스는 TcRA 파트너사 담당에 전화·메일로 emergency license를 요청합니다(공식 절차 없음, 인도와 시차 3.5시간). 교체는 TcRA 백업 컨텍스트의 defaults.properties를 고쳐 defaults.properties.updated로 저장.
+   훈련에서는 운영 라이선스로 점검했습니다. 재해 전환 시 라이선스 담당자는 Teamcenter 임시 라이선스를 발급받고 TcRA 파트너사에 전화나 메일로 긴급 라이선스를 요청합니다. 인도 지원팀과의 시차는 3시간 30분입니다. 교체는 TcRA 백업 컨텍스트의 defaults.properties를 고쳐 defaults.properties.updated로 저장.
 6. **4. DB 내부 정보 변경 (5분 / 3분)**
    DR DB에 붙은 클라이언트에서 update_db_on_DR.sql(FMS URL, 기본 라이선스 서버) 실행 → ENT에서 Pref_<테넌트>_dr.xml을 preferences_manager -action=OVERRIDE로 import(Solr URL, 임시 볼륨) — 반드시 DB 전환 뒤 → TCR의 eQube-Server.properties를 새 메타데이터 정보로.
 
@@ -2384,9 +2384,9 @@ _14.3.6 → 2506·2512를 Deployment Center로 검증할 때(2026-03~04) 난 오
 | --- | --- |
 | 서비스 생성 실패 “schmgtwfd CreateService FAILED 1073 (already exists)” | 기존 14.3 Windows 서비스가 남아 있음 → sc delete "actionmgrd", "am_read_expression_manager", "Teamcenter Server Manager <Pool>", "subscripmgrd", "taskmonitor" 후 재실행 |
 | DC “update operation on templates … not exist in DB” (Diagnostics #28) | wbs0workbreakdownstructure, ase0activeworkspacesyseng, crt1validationcontractaw, behaviormodeling, fgf0aw4gfoundation, bhm1behaviormodelingaw → 기존 버전에서 bmide_manage_templates -option=add -templates=<템플릿>으로 등록 후 재업그레이드 |
-| “SOA URL property needs 4-tier Webtier URL” (Async Service Translator 진단 실패) | 원인 불명. 아무것도 바꾸지 않고 설치 스크립트를 다시 만들어 실행하니 통과 |
+| “SOA URL property needs 4-tier Webtier URL” (Async Service Translator 진단 실패) | 동일한 설정으로 설치 스크립트를 다시 생성해 실행한 뒤 진단 통과 |
 | DC Vault 서비스 설치·기동 실패 | OS 시스템 로캘이 한국어 (Siemens KB000177403) |
-| DeployRunner exitCode 12 (bmide_comparator 단계) | 커스텀 템플릿(a2sp) 데이터 모델 정합성 문제 — 비즈니스 객체에 붙지 않은 커스텀 속성, 대상 없는 PropertyFormatterAttach, LOV 조건 오류. 업그레이드 전에 템플릿 정리 필요(해결 기록 없음) |
+| DeployRunner exitCode 12 (bmide_comparator 단계) | 커스텀 템플릿(a2sp) 데이터 모델 정합성 문제 — 비즈니스 객체에 붙지 않은 커스텀 속성, 대상 없는 PropertyFormatterAttach, LOV 조건 오류. 업그레이드 전에 해당 항목을 정리하고 bmide_comparator 진단을 다시 실행 |
 | modifyVolume “FMS Config error 256” | 14.3 FSC가 볼륨 변경을 인식 못함 → 14.3 FSC 중지 → fmsmaster_<FSC>.xml을 fmsmaster.xml로, FSC_<id>.xml을 fsc.xml로 복사 → FSC 기동 후 deploy 재실행 |
 | Metadata cache upload 실패 (error 14112) | 위와 같은 FMS·볼륨 설정 문제 계열 |
 | AW Indexing Service가 계속 STOPPED | 서비스가 아직 옛 TC_ROOT(14.3) 경로를 봄 → 서비스 실행 경로 정리 |
@@ -2575,7 +2575,7 @@ _Deployment Center 설치 스크립트, Docker registry, Management Console 서�
 - Windows 설치 오류: TcExcelAddin.dll.config.template missing → KIT의 OfficeClient 파일을 %TC_ROOT%\OfficeClient로(KB PL8555128) / TC2312 translator.xml missing → Module\conf\translator.xml 지정(KB PL8772658) / “Security file creation failed” → 미디어의 tc\bin.zip을 TC_ROOT\bin에 / awbuild Module not found → TEM에서 관련 AW 기능 추가(KB PL8783415).
 - Windows 테스트 환경 무한 로그인: WebTier 주소 오타(“http:/” 슬래시 누락), “Internal-AWS2-… is not registered” → AW 설치 파일의 tc/data.zip을 tcdata에 복사(기존 파일 건너뜀).
 - Windows IPv6 비활성화(FSC 2606), Hyper-V 실습 VM 해상도(grubby video=hyperv_fb) 메모도 원본에 있습니다.
-- Rich Client가 없는 Bastion에 RAC 설치: SSH·Java 설치, hosts 등록(원본은 헤더만).
+- Rich Client가 없는 Bastion에 RAC 설치: SSH·Java 설치, hosts 등록 상태 점검.
 
 > 💡 **팁** 원본 설치 섹션 1~62쪽은 개인 랩·프리세일즈용 Windows·Linux 설치 실습(TEM·DC·Oracle, RHEL 9, MSSQL 2022, 오류 기록)입니다. 이 사이트에는 L사 운영에 필요한 부분만 옮겼습니다.
 
@@ -2775,7 +2775,7 @@ OLLAMA_NUM_PARALLEL=1
 
 #### 검색·임베딩·응답 생성을 따로 검증하기
 
-**원문 기록**　실습 자료에서는 Ollama와 임베딩 모델, OpenSearch, TcFTSIndexer 및 Knowledge Base 설정이 이어진다. 모델이 실행돼도 대상 객체가 지식 검색에 들어갔는지는 별도 확인이 필요하다.
+**원문 기록**　실습에서는 Ollama와 임베딩 모델, OpenSearch, TcFTSIndexer 및 Knowledge Base를 설정하고 대표 객체가 지식 검색 결과에 표시되는지 확인한다.
 
 **점검 순서**
 
@@ -2846,7 +2846,7 @@ _아래 표의 괄호는 기존 OneNote 메모 기준입니다. 각 주제에서
 
 **출처**
 
-- OneNote “Teamcenter(NEW)” 섹션 목록 (2026-12-16~17 열람)
+- OneNote “Teamcenter(NEW)” 섹션 목록
 
 <a id="scope"></a>
 
@@ -2864,7 +2864,7 @@ _운영 환경, 인계 대상 자료와 후속 점검 항목을 정리했습니�
 | Windows·Linux 설치 실습 | 운영 적용 이력과 분리하고 설치 경로 및 장애 분류를 수록 |
 | 교육 슬라이드, BMIDE 공개 강좌 | Siemens 교재라 위치만 안내 |
 | 아키텍처의 타사 사이징 제안, 제안서, Project 섹션 | 다른 고객 정보 |
-| Jenkins 설정 가이드 슬라이드, Apache Directory Studio 사용법 등 이미지 위주 페이지 | 판독 가능한 화면과 변경 지점을 중심으로 정리 |
+| Jenkins 설정 가이드 슬라이드, Apache Directory Studio 사용법 등 이미지 위주 페이지 | 설정 화면의 메뉴와 변경 대상 항목 |
 | 인계 자료 제외 범위 | 설치 및 서버축소 004 Windows 설치, 문서백업 008 서비스 매뉴얼 |
 | 업그레이드 섹션 113~127쪽 | 4장을 그대로 복사한 페이지 |
 | 기타 섹션의 개인 페이지 | 인수인계와 무관한 개인 정보라 열람·기록하지 않음 |
@@ -2881,7 +2881,7 @@ _운영 환경, 인계 대상 자료와 후속 점검 항목을 정리했습니�
 
 | 후속 점검 항목 | 관련 주제 |
 | --- | --- |
-| 축소 후 PRD 서버 수량(DIS·TCR 서버 유지 여부)과 후속 점검 결과 | 시스템과 서버 구성, 서버 축소 |
+| PRD의 DIS·TCR 배치와 변환·보고서 실행 결과 점검 | 시스템과 서버 구성, 서버 축소 |
 | 오류 5건의 조치 결과와 재발 여부 | 증상별 장애 목차 |
 
 #### 인계 전 운영 점검

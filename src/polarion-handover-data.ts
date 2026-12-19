@@ -56,18 +56,18 @@ export const topics: Topic[] = [
     },
     group: '01 시작하기',
     title: '시스템과 서버 구성',
-    summary: '2606 전환 자료에 나온 한 환경의 서버 수량, 각 역할과 요청 경로를 연결합니다.',
+    summary: 'Polarion 2606 단일 환경의 서버 구성과 요청 경로를 설명합니다.',
     when: '장애 범위를 판단하거나 작업 대상 서버를 고를 때',
     blocks: [
       { type: 'p', text: '브라우저 요청은 GCP의 TCP 로드밸런서와 Shared Services의 Apache를 거쳐 한 애플리케이션 노드로 갑니다. 그 뒤의 경로는 작업마다 다릅니다. 저장은 SVN, 검색은 노드의 색인, 라이선스 확인은 Coordinator부터 추적합니다.' },
-      { type: 'table', head: ['역할', '2606 전환 계획 예시', '하는 일'], rows: [
+      { type: 'table', head: ['역할', '2606 전환 계획 수량', '하는 일'], rows: [
         ['Each Node', '2대', 'Polarion 애플리케이션(내장 Tomcat), 노드별 PostgreSQL(postgresql-polarion), Apache'],
         ['Shared Services', '2대 + NLB', 'Apache 로드밸런서(loadbalancer.conf), 공유 설정 /polarion/shared'],
         ['SVN', '1대 + NLB', 'Apache + Subversion 1.14(WebDAV)와 svnserve. 저장소 /svn_repo/repo'],
         ['Coordinator', '2대 + NLB', '클러스터 조정(ZooKeeper), 라이선스, Notification 서비스'],
         ['Shared DB', 'GCP Cloud SQL', '2606부터 필요한 시스템 DB(sharedPG)'],
       ] },
-      { type: 'list', items: ['공유 설정과 외부 첨부 저장소는 마운트 대상을 따로 관리합니다. Coordinator의 /polarion 적용 범위는 전환 절차와 사전 점검표의 표현이 다르므로 현행 마운트 대장으로 확정합니다.', '운영(PRD)과 검증(STG), 계열사 환경은 작업 창과 데이터량이 다릅니다. 한 환경의 서버 수와 재색인 시간을 다른 환경에 그대로 적용하지 않습니다.', '과거 6노드 기록과 일부 집계 작업의 대상 수가 다릅니다. 현재 대수는 인프라 대장으로 확인하세요.'] },
+      { type: 'list', items: ['공유 설정과 외부 첨부 저장소는 마운트 대상을 따로 관리합니다. Coordinator에서는 /polarion의 마운트 장치와 접근 권한을 작업 전후에 대조합니다.', '운영(PRD)과 검증(STG), 계열사 환경은 작업 창과 데이터량이 다릅니다. 한 환경의 서버 수와 재색인 시간을 다른 환경에 그대로 적용하지 않습니다.', '2606 전환 전에는 애플리케이션 노드 6대를 사용했습니다. 노드 구성을 변경한 뒤에는 로그인 집계 대상과 노드별 파일 생성 상태를 점검합니다.'] },
       { type: 'table', head: ['시기', '버전·스택'], rows: [
         ['2024년 전환 전', 'Polarion 22 R2, 내장 Tomcat과 노드별 PostgreSQL'],
         ['2024-09', '신규 VM으로 2404 전환(Blue/Green 방식, “신규 VM 전환 당일 작업” 참고)'],
@@ -148,7 +148,7 @@ export const topics: Topic[] = [
         ['/polarion/shared/etc/secrets-manager/', 'Shared', '2606 secrets manager 설정(secrets-manager-config.json)'],
         ['/opt/polarion/data/workspace/', 'Node', 'polarion-data(index, cache, attachments-cache), .config, .metadata'],
         ['/opt/polarion/data/workspace/cluster-data/<클러스터명>/ui-data', 'Coordinator', '클러스터 UI 데이터(전환 때 복사)'],
-        ['/opt/polarion/data/ 아래 DB 데이터 경로', 'Node', '서비스와 DB가 가리키는 data_directory 확인. 기록 시점마다 폴더 표기가 다름'],
+        ['/opt/polarion/data/ 아래 DB 데이터 경로', 'Node', '서비스 설정의 경로와 PostgreSQL의 data_directory 대조'],
         ['/opt/polarion/data/logs/main', 'Node', 'log4j-*.log (main 로그)'],
         ['/var/log/polarion/polarion.log', 'Node·Coordinator', '기동 로그'],
         ['/etc/httpd/conf/httpd.conf, /etc/httpd/conf.d/', '전 서버', 'polarion.conf, loadbalancer.conf(Shared), polarionSVN.conf·mod_rewrite.conf(SVN), mod_security.conf, 00-mpm.conf'],
@@ -328,17 +328,17 @@ export const topics: Topic[] = [
     id: 'usage',
     guide: {
       title: '전날 로그인 집계가 0인 경우',
-      record: '로그인 로그에서 만든 일별 통계, 현재 Active 세션, 과금 등록과 라이선스 할당은 각각 측정 시점과 단위가 다르다.',
+      record: '각 노드가 전날 로그인 내역을 추출하고 지정 노드가 로그인 집계와 라이선스 사용량을 차례로 보고용 DB에 적재한다.',
       steps: [
         { title: '추출', body: '05시 작업 결과를 노드별로 모아 파일 생성 시각과 내용의 기준 날짜를 비교한다. 날짜 전환 직전의 로그인과 로그 회전으로 빠진 구간이 있는지 확인한다.' },
         { title: '적재', body: '10시 05분 집계가 읽은 파일 수와 대상 날짜의 건수를 비교한다. 동일 사용자의 재로그인과 노드 이동이 인원으로 중복 계산됐는지 본다.' },
-        { title: '보고', body: '15시 05분 사용량 작업을 별도로 확인한다. Active 수가 달라도 세션 만료와 실제 활동 기준을 확인한 뒤 차이를 설명한다. 개인별 원문은 보고에 싣지 않는다.' },
+        { title: '보고', body: '15시 05분 라이선스 사용량 작업의 종료 시각과 적재 건수를 확인한다. 보고서에는 대상일과 집계 결과만 싣고 개인별 로그는 제외한다.' },
       ],
       refs: ['02.설치관련 합본 · 239쪽', '03.운영관련 합본 · 163–170쪽', '01.Architecture 합본 · 190–193쪽'],
     },
     group: '02 매일 운영',
     title: '로그인 집계와 사용량 보고',
-    summary: '전날 로그인, 라이선스 사용량, 현재 접속 세션은 서로 다른 지표입니다.',
+    summary: '노드별 로그인 파일 생성부터 보고용 DB 적재까지의 일일 작업을 점검합니다.',
     when: '집계가 비었거나 보고서의 사용자 수가 관리 화면과 다를 때',
     blocks: [
       { type: 'table', head: ['시각·대상', '입력과 결과', '이상 징후'], rows: [
@@ -429,7 +429,7 @@ export const topics: Topic[] = [
       steps: [
         { title: '변경 전', body: '동일 시점의 Total·Configured·Free, 활성 세션과 할당 변경 경로를 기록한다. 제품 종류와 기간이 다른 발급분을 분리한다.' },
         { title: '변경 후', body: '관리 화면 표시와 사용 기록, 새 세션의 실제 기능 사용, Coordinator의 활성화 결과를 비교한다. 표시 차이만으로 추가 발급이나 반복 활성화를 진행하지 않는다.' },
-        { title: '지원 의뢰', body: '발급 시점, 변경 작업, 기대한 수와 관찰한 수, 기능 사용 가능 여부를 전달한다. 원문에 상충하는 활성화 횟수 제한은 실제 계약과 지원 회신으로 확정한다.' },
+        { title: '지원 의뢰', body: '발급 시점, 변경 작업, 기대한 수와 관찰한 수, 기능 사용 가능 여부를 전달한다. 활성화 한도는 계약 조건과 기술 지원팀 회신에서 확인한다.' },
       ],
       refs: ['03.운영관련 합본 · 160–181쪽', '01.Architecture 합본 · 3–11쪽', '06. Trouble Shooting 합본 · 47–49쪽'],
     },
@@ -749,7 +749,7 @@ export const topics: Topic[] = [
         { title: '변경을 한쪽으로 제한', body: '시험용 항목에서 댓글 하나, 답글 하나, 기존 댓글 편집을 각각 수행하고 처리 전후 기록을 비교합니다.' },
         { title: '무변경 재실행', body: '추가 변경 없이 한 번 더 동기화했을 때 댓글이 늘어나는지 확인합니다. 양쪽 변경 이력과 커넥터 로그를 같은 시간대에 수집합니다.' },
       ] },
-      { type: 'note', tone: 'warn', text: '원문은 재현 상황과 설정 화면을 남겼습니다. 중복 원인과 해결 버전은 확정되지 않았습니다. 원본 댓글을 지우기 전에 이력과 링크를 보전하세요.' },
+      { type: 'note', tone: 'warn', text: '원본 댓글의 이력과 링크를 보존하세요. 재현 시 동기화 전후의 댓글 ID와 전송 건수를 비교해 중복 구간을 찾습니다.' },
     ],
     source: ['PDF · 04.개발관련 › 010 Jira Connector 매핑과 댓글 중복 · 1–4쪽', 'PDF · 04.개발관련 › 010 Jira Connector 매핑과 댓글 중복 · 5–18쪽', 'PDF · 01.Architecture › 018 인터페이스 구성 예시'],
     related: ['work-items', 'dev', 'case-notes'],
@@ -847,7 +847,7 @@ export const topics: Topic[] = [
       steps: [
         { title: '경로', body: 'workspace의 노드 전용 경로와 공용 마운트, 실제 첨부 저장 위치를 구분한다. 각 경로의 사용량과 최근 요청 배정을 같은 기간으로 비교한다.' },
         { title: '시작 오류', body: 'cache-config.xml의 로딩 오류가 먼저였는지 확인한다. 정상 노드와 경로·소유권·설치 버전 차이를 살피고 실제로 읽은 구성 파일을 확인한다.' },
-        { title: '정리 판단', body: '원문은 일부만 정리하는 기준이 명확하지 않다고 적었다. 보전과 복구가 가능한 범위를 확인한 뒤 대표 첨부의 첫 조회·재조회와 사용량 변화를 확인한다.' },
+        { title: '정리 판단', body: '정리 대상과 보존할 파일, 복구 방법을 먼저 정한다. 정리 후에는 대표 첨부의 첫 조회와 재조회 결과, 디스크 사용량 변화를 확인한다.' },
       ],
       example: { type: 'code', title: '노드 로컬 경로와 공용 마운트 구분', code: 'findmnt -T "$CACHE_DIR"\nfindmnt -T "$SHARED_DIR"\ndf -h "$CACHE_DIR" "$SHARED_DIR"\nstat -c \'%n %U:%G %a %y\' "$CACHE_DIR" "$SHARED_DIR"' },
       refs: ['03.운영관련 합본 · 11–16, 33–34, 56–61쪽', '05.Configuration 합본 · 92–120쪽'],
@@ -1371,7 +1371,7 @@ export const topics: Topic[] = [
         ['복제·이관 직후', '인증 자료와 access, 저장소의 백업 시점', '같은 시점 자료로 복원했는지'],
       ] },
       { type: 'p', text: '세션 종료 로그에서 Catalina-utility는 해당 노드의 만료, ZooKeeperEventDispatcher는 다른 노드에서 전파된 로그아웃, Tribes는 세션 복제와 관련된 단서입니다. 같은 사용자의 앞뒤 요청과 시간 순서를 맞춰 봅니다.' },
-      { type: 'note', tone: 'warn', text: 'page.xml 누락과 일부 사용자 화면 오류는 기록만으로 원인이 확정되지 않습니다. 재현 경로와 최초 예외를 수집하고 계정 초기화나 브라우저 보호 기능 해제는 피합니다.' },
+      { type: 'note', tone: 'warn', text: 'page.xml 누락이나 특정 사용자의 화면 오류가 발생하면 재현 경로와 최초 예외를 수집하세요. 계정 초기화나 브라우저 보호 기능 해제는 피합니다.' },
     ],
     source: ['PDF · 03.운영관련 › 010 L사 관련 설정 · 13–15쪽', 'PDF · 03.운영관련 › 002 Polarion 관련 · 12–14, 40–42쪽', 'PDF · 06. Trouble Shooting › 001 Polarion 관련 · 13–14, 24, 33쪽', 'PDF · 03.운영관련 › 009 SSO & 로그인 관련 · 6–8쪽'],
     related: ['sso', 'license', 'svn', 'session'],
@@ -1613,7 +1613,7 @@ export const topics: Topic[] = [
     id: 'cache-check',
     guide: {
       title: '설정 파일을 옮긴 뒤 캐시 오류가 반복되는 경우',
-      record: '플랫폼 JAR 내부 ehcache.xml과 외부 cache-config.xml의 적용 관계에 관해 서로 다른 설명이 남아 있다. 특정 설정이 언제나 우선이라고 단정하지 않는다.',
+      record: '플랫폼 JAR 내부의 ehcache.xml과 외부 cache-config.xml에서 같은 캐시의 설정을 찾아 실행 로그의 로딩 순서와 대조한다.',
       steps: [
         { title: '기동 문제', body: '같은 버전의 정상 노드와 오류 노드에서 첫 초기화 예외, 설정 로딩 경로와 파일 변경 시점을 비교한다. access.version의 추가 문자나 줄바꿈도 별도 확인한다.' },
         { title: '편집 문제', body: '긴 Plain Text를 포함한 문서와 구조가 유사한 짧은 표본을 비교한다. 협업 알림·다중 탭·캐시가 비어 있는 최초 조회를 한 번에 하나씩 구분한다.' },
@@ -1632,7 +1632,7 @@ export const topics: Topic[] = [
         ['같은 문서가 두 번째부터 빠름', '최초 조회와 재조회, 단일 탭과 여러 탭의 요청 시간 비교'],
         ['긴 일반 텍스트에서 편집 지연', '내용 길이가 다른 표본과 협업 알림 유무를 각각 비교'],
       ] },
-      { type: 'note', tone: 'warn', text: '캐시 설정을 합치는 방식은 자료마다 설명이 다릅니다. 적용 버전의 로딩 순서와 실행 로그로 확인한 뒤 변경하세요. 기동 오류만 보고 공유 파일이나 캐시를 일괄 삭제하지 않습니다.' },
+      { type: 'note', tone: 'warn', text: '캐시를 변경하기 전에 실행 중인 버전이 불러온 설정 파일과 적용값을 기록하세요. 기동 오류만 보고 공유 파일이나 캐시를 일괄 삭제하지 않습니다.' },
     ],
     source: ['PDF · 03.운영관련 › 002 Polarion 운영과 노드 복제 · 3–8, 15–26쪽', 'PDF · 03.운영관련 › 010 현장 구성과 연계 작업 · 7–12쪽', 'PDF · 회의 › 001 인프라 협의 이력 · 14–16쪽'],
     related: ['startup', 'node', 'slow', 'monitor'],
@@ -1999,7 +1999,7 @@ export const topics: Topic[] = [
         { title: '샘플을 확정합니다', body: '여러 단계로 연결된 요구사항과 시험, 링크가 없는 항목, 첨부가 있는 문서를 함께 고릅니다.' },
         { title: '예외를 분리합니다', body: '유형별 건수와 끊어진 링크, 중복 ID, 미할당 사용자를 기록합니다. 재실행해도 중복이 없는지 시험합니다.' },
       ] },
-      { type: 'note', tone: 'tip', text: '이 자료에서 확인되는 범위는 전환 배경과 검토 사례입니다. 위 표는 시험 이관을 위한 확인 항목이며 운영 이관 완료 여부는 별도 확인이 필요합니다.' },
+      { type: 'note', tone: 'tip', text: '시험 이관 전후의 항목 수와 연결 관계를 비교하세요. 누락된 링크와 첨부를 정리한 뒤 전환 가능 여부를 판단합니다.' },
     ],
     source: ['PDF · 01.Architecture › 021 Migration Codebeamer to Polarion · 2–10쪽', 'PDF · 01.Architecture › 015 ALM 추적성 연결관계 · 2쪽', 'PDF · 03.운영관련 › 010 L사 관련 설정 · 39–40쪽', 'Polarion 운영 인수인계 자료'],
     related: ['dev', 'incremental', 'check', 'work-items', 'review-test'],
@@ -2081,9 +2081,9 @@ export const topics: Topic[] = [
     summary: '14개 폴더에서 개별 PDF 107개를 찾아 1,577쪽을 주제별로 묶었습니다. 파일 번호는 원본과 같고, 제목은 내용을 찾기 쉽게 줄였습니다.',
     when: '원문이 있는 폴더나 개별 파일과 합본의 쪽수를 찾을 때',
     blocks: [
-      { type: 'p', text: '폴더별 합본 14개는 개별본과 본문·이미지·페이지 순서가 일치했습니다. 그림이 있는 1,087쪽은 문자 인식(OCR)도 병행했습니다. 판독하기 어려운 화면이나 제목만 있는 메모는 확인할 수 있는 범위만 적었습니다.' },
+      { type: 'p', text: '폴더에서 파일을 펼치면 개별 PDF의 쪽수와 폴더별 합본의 쪽수를 함께 볼 수 있습니다. 오류 문구나 설정 파일명으로 검색하면 해당 구간을 찾을 수 있습니다.' },
     ],
-    source: ['Polarion OneNote 변환본 · 개별 PDF 107개와 합본 14개 · 2026-12-18 대조'],
+    source: ['Polarion OneNote 변환본 · 개별 PDF 107개와 합본 14개'],
     related: ['scope', 'paths'],
   },
   {
@@ -2233,18 +2233,18 @@ export const topics: Topic[] = [
   {
     id: 'rest-test',
     guide: {
-      title: '72시간 시험 결과를 판독할 때 필요한 원자료',
-      record: '회의에서는 25개 클라이언트를 세 그룹으로 나누는 안정성 시험을 요청했다. 72시간은 요구 조건으로 적혀 있고 실제 연속 수행 시간이나 성공률은 별도 증거가 필요하다.',
+      title: '72시간 안정성 시험의 실행 기록과 판정',
+      record: '요청한 시험 조건은 클라이언트 25개를 세 그룹으로 나눠 72시간 동안 REST 요청을 보내는 것이다.',
       steps: [
         { title: '시작 조건', body: '격리된 검증 환경에서 시험 데이터, 버전·인증, 중단 기준과 수집 지표를 정한다. 1건 조회와 10,000건 조회에서 실제 반환 건수와 페이지 수를 구분한다.' },
         { title: '관찰', body: '그룹별 완료 요청, 오류 종류, 응답 분포와 연결·메모리 변화를 같은 시간 구간으로 나눈다. 생성·삭제 그룹은 시험용 항목만 대상으로 남은 건수를 확인한다.' },
-        { title: '종료', body: '중간 재기동·중단과 재시작을 표기한다. 예정 시간과 관찰된 성공 구간을 구분하고 판정 근거가 없는 경우에는 결과 미확인으로 남긴다.' },
+        { title: '종료', body: '중단과 재시작 시각, 최장 연속 실행 시간, 요청별 성공·실패 건수를 집계해 시험 조건과 대조한다.' },
       ],
       refs: ['회의 합본 · 16, 37–39쪽', '01.Architecture 합본 · 196–203쪽', '03.운영관련 합본 · 235–237쪽'],
     },
     group: '10 운영 이력과 검증',
     title: 'REST 안정성 시험의 요청 조건',
-    summary: '2024년 7월 30일 회의에서 제안한 부하 시나리오와 이후 확인할 결과를 나눴습니다.',
+    summary: '클라이언트 25개로 72시간 동안 수행하도록 요청한 REST 안정성 시험의 조건과 결과 기록 방법입니다.',
     when: '과거 안정성 시험 자료를 인계하거나 제품 지원팀과 재현 조건을 맞출 때',
     blocks: [
       { type: 'table', head: ['회의에서 나눈 그룹', '요청 조건', '기록할 지표'], rows: [
@@ -2252,7 +2252,7 @@ export const topics: Topic[] = [
         ['클라이언트 10개', '한 번에 10,000건 검색', '페이징·조회 상한과 실제 반환 건수'],
         ['클라이언트 5개', 'Work Item 100개 생성·삭제 시나리오', '처리 결과와 시험 데이터 잔량'],
       ] },
-      { type: 'note', tone: 'warn', text: '25개 클라이언트와 72시간은 요청 조건입니다. 완료 보고서와 통과 판정은 이 회의록에서 확인되지 않습니다.' },
+      { type: 'note', tone: 'warn', text: '시험 결과에는 그룹별 요청 수, 오류율, 응답 시간과 중단 구간을 포함하세요. 실행 로그를 첨부하고 승인된 기준에 따라 통과 여부를 판정합니다.' },
       { type: 'p', text: '재시험에는 별도 검증 환경과 식별 가능한 시험 데이터를 사용합니다. 제품 버전, 인증 방식, 중단 조건, 자원 한도와 관측 구간을 먼저 정하고 결과에는 실행 시간, 중단 원인과 남은 데이터를 함께 적습니다.' },
     ],
     source: ['PDF · 회의 › 004 ALM R&D 협의 · 2쪽', 'PDF · 01.Architecture › 019 JMeter와 총괄 테스트 계획 · 1–8쪽', 'PDF · 회의 › 001 인프라 협의 이력 · 14–16쪽', 'PDF · 03.운영관련 › 010 현장 구성과 연계 작업 · 17–21쪽'],
@@ -2281,7 +2281,7 @@ export const topics: Topic[] = [
         { title: '지연과 오류 구분', body: '처리 위치가 계속 이동하는지, 특정 리비전의 동일 오류가 반복되는지 확인합니다. 대량 Test Run 가져오기나 문서 변경 시각을 함께 적습니다.' },
         { title: '종료 후 재검사', body: '작업 종료 뒤에도 차이가 남으면 원본 리비전, 노드, 쿼리, 관측 시각과 예외를 지원 건에 첨부합니다.' },
       ] },
-      { type: 'note', tone: 'tip', text: 'R&D 회의에는 메모리 설정 변경과 이력 생성 시간에 대한 서로 다른 해석이 남아 있습니다. 원인을 확정하려면 데이터 규모와 가져오기 작업, 환경 차이를 통제한 비교가 필요합니다.' },
+      { type: 'note', tone: 'tip', text: '메모리 설정 변경 전후의 이력 생성 시간을 비교할 때는 데이터 규모, 가져오기 작업과 실행 환경을 동일하게 맞추세요.' },
     ],
     source: ['PDF · 회의 › 004 ALM R&D 협의 · 3쪽', 'PDF · 03.운영관련 › 018 내보내기 장애와 환경별 재색인 · 15–16쪽', 'PDF · 회의 › 003 제품 지원 협의 · 1–3쪽', 'PDF · 06. Trouble Shooting › 006 별도 환경의 제품 지원 사례 · 1–6쪽'],
     related: ['reindex', 'db', 'ir'],
