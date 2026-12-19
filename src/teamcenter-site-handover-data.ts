@@ -10,6 +10,16 @@ export const groups = ['01 시작하기', '02 매일 운영', '03 배포', '04 �
 export const topics: Topic[] = [
   {
     id: 'env',
+    guide: {
+      title: '사용자 요청 하나로 서버 역할 구분하기',
+      record: '업무 화면이 떠도 상세 조회·첨부·보고서는 각기 다른 서비스에서 처리한다. 예전 자료의 EWEB·RWEB 이름은 서버 축소 후에도 로그와 작업표에 남아 있다.',
+      steps: [
+        { title: '화면과 데이터 분리', body: 'AW 접속 시각과 처리 노드를 기록한다. 정적 화면은 열리지만 객체 상세가 비면 Gateway에서 웹 티어로 전달된 요청과 Enterprise의 tcserver 할당을 대조한다.' },
+        { title: '파일과 검색 분리', body: '같은 객체를 ID로 열어 첨부를 내려받고 키워드로 다시 찾는다. 파일만 실패하면 FMS로, 목록에만 없으면 IDX·IDE로 범위를 좁힌다.' },
+        { title: '외부 연계 구분', body: '동일 객체를 사용하는 REST와 TcRA의 최종 정상 시각을 각각 기록한다. 양쪽까지 실패하면 공용 DB와 라이선스 등 공유 구간을 우선 확인한다.' },
+      ],
+      refs: ['아키텍처 합본 · 67–75쪽', 'Configuration 합본 · 61–105쪽', '운영 합본 · 408–411쪽'],
+    },
     group: '01 시작하기',
     title: '시스템과 서버 구성',
     summary: 'L사 PLM이 어떤 업무와 환경, 어떤 서버로 이뤄져 있는지 한 장에 모았습니다. 2026년 서버 축소 뒤 구조 기준입니다.',
@@ -30,7 +40,7 @@ export const topics: Topic[] = [
         ['VOL ×2', 'Linux', '파일 볼륨 (FSC 마스터)', 'fsc 4544'],
         ['IDE ×3', 'Linux', '검색 엔진', 'Solr Cloud 8983 + Zookeeper 2181'],
         ['IDX ×2', 'Linux', '인덱서', 'TcFTSIndexer (1번 서버에서만 실행)'],
-        ['DIS ×3', 'Windows', 'Dispatcher', '1번 Scheduler·Module·Client, 2·3번 Module·Client. 번역기를 서버별로 나눠 맡음'],
+        ['DIS · 설계 3대', 'Windows', 'Dispatcher', '설계상 1번 Scheduler·Module·Client, 2·3번 Module·Client. 축소 후 실제 대수와 번역기 배정은 운영 대장 확인'],
         ['TCR', 'Linux', 'TcRA용 4-tier (별도 Pool 클러스터 TcClusterTCR)', '축소 후 TcRA 웹(tcra)은 ENT로 옮겨졌습니다. TCR 서버 유지 여부는 확인 후 기입'],
         ['AD ×2', 'Windows', '도메인 서버', '2025-07 사양 조정 표에만 나옴. 용도 확인 후 기입'],
         ['빌드 서버 ×2', 'Linux', '공용 Build·Deployment', 'AW 빌드용 1대, TC·REST·인터페이스·Admin 빌드용 1대 (“Jenkins 파이프라인” 참고)'],
@@ -50,6 +60,16 @@ export const topics: Topic[] = [
   },
   {
     id: 'access',
+    guide: {
+      title: '새 작업 PC에서 첫 접속 검증',
+      record: 'Bastion의 Rich Client 설치, 접속 대상 선택, 접근 통제 도구와 TEM의 빈 화면 현상은 별도 기록이다. 원격 접속이 가능해도 올바른 업무 환경을 보고 있는지 확인해야 한다.',
+      steps: [
+        { title: '대상 식별', body: '고객의 승인된 접속 경로에서 테넌트·환경·역할을 확인한다. 로컬에 저장된 이전 접속 대상과 현재 작업 지시의 환경이 다른 경우 진행하지 않는다.' },
+        { title: '읽기 시험', body: 'RAC에서 대표 품목의 리비전을 열고 AW에서 같은 개정의 속성을 확인한다. 한쪽만 실패할 때는 접속 프로파일과 SSO 경로를 먼저 비교한다.' },
+        { title: '도구별 인계', body: '쉘은 열리는데 TEM 화면만 비면 원격 그래픽 세션과 실행 환경을 확인한다. 화면을 공유할 때 연결 주소와 사용자 정보는 가린다.' },
+      ],
+      refs: ['운영 합본 · 253–270, 412–415쪽', '기타 합본 · 43–45쪽'],
+    },
     group: '01 시작하기',
     title: '접속 경로와 포트',
     summary: '테넌트마다 있는 6개 접속 도메인이 어느 서버·포트로 가는지, 서버끼리 쓰는 포트, 운영자가 서버와 콘솔에 들어가는 방법입니다.',
@@ -90,6 +110,16 @@ export const topics: Topic[] = [
   },
   {
     id: 'reduction',
+    guide: {
+      title: '웹 티어 통합 뒤 예전 서버로 가는 요청 찾기',
+      record: 'STG 작업표는 VOL·ENT·DIS의 역할 통합과 Jenkins 변경을 다룬다. 운영 작업표에는 EWEB·RWEB 설정 보전, ENT와 RES의 실제 작업 및 DIS3의 TEM 화면이 따로 남아 있다.',
+      steps: [
+        { title: '이동 전', body: '서비스 이름별로 기존 호스트 역할과 새 역할, 외부 주소와 내부 대상, 인증 복귀 주소, 배포 대상과 자동 기동 여부를 한 줄에 연결한다.' },
+        { title: '전환 직후', body: 'AW와 TcRA는 ENT, REST와 인터페이스는 RES에서 요청 로그가 생기는지 확인한다. 옛 서버에 요청이 계속되면 LB 멤버, 작업 스케줄러, Jenkins 변수와 관리 대상 이름을 비교한다.' },
+        { title: '잔여 역할', body: 'DIS 번역기별로 실제 수신하는 Module을 확인한다. TcRA의 웹 서비스 이전과 4-tier Pool 유지 여부는 별개다. 사용 중인 역할을 확인하기 전에는 서버 폐기를 완료로 처리하지 않는다.' },
+      ],
+      refs: ['설치 및 서버축소 006 · 111–118, 154–155, 257–259, 288–289쪽', '설치 및 서버축소 007 · 1–15, 96–113쪽', '설치 및 서버축소 009 · 1–10, 85–86, 109쪽'],
+    },
     group: '01 시작하기',
     title: '서버 축소·사양 조정 이력',
     summary: '2025-07 운영 서버 사양 조정, 2025-08 STG 12대 → 4대, 2026-06~07 PRD 웹 서버 통합을 런북 순서대로 정리했습니다.',
@@ -129,6 +159,16 @@ export const topics: Topic[] = [
   },
   {
     id: 'paths',
+    guide: {
+      title: '설정 파일을 복사하기 전 실행 주체 찾기',
+      record: '같은 이름의 server.xml과 setenv.sh가 웹 서비스별로 반복된다. 디렉터리를 찾은 뒤 실행 중인 프로세스가 실제로 참조하는 파일인지 대조해야 한다.',
+      steps: [
+        { title: '웹·엔터프라이즈', body: '서비스 정의에서 실행 경로와 CATALINA_BASE를 찾는다. 해당 인스턴스의 Connector와 webapp.dat, 대상 Pool을 함께 적어 두면 다른 웹 서비스에 변경하는 실수를 줄일 수 있다.' },
+        { title: '검색·변환', body: 'IDE는 solr.in.sh·zoo.cfg와 기동 스크립트, IDX는 작업 속성, DIS는 Service.properties·transmodule.properties·translator.xml·transscheduler.properties를 역할별로 묶는다.' },
+        { title: '전후 차이', body: '수정 대상의 실제 경로, 소유자와 변경 시각을 남긴다. 정상 노드와 비교할 때 호스트명·포트·클러스터 이름처럼 달라야 하는 값도 별도 열에 표시한다.' },
+      ],
+      refs: ['Configuration 합본 · 2–27, 57–59, 98–113쪽', '운영 합본 · 148–154쪽'],
+    },
     group: '01 시작하기',
     title: '경로·설정 파일 지도',
     summary: '환경 변수와 서버별 주요 설정 파일, 스크립트·백업·로그 폴더 위치를 한 표로 모았습니다.',
@@ -162,6 +202,16 @@ export const topics: Topic[] = [
   },
   {
     id: 'calendar',
+    guide: {
+      title: '정기 작업 겹침을 찾는 방법',
+      record: '일별 점검과 월별 사용량 보고에는 대상 기간이 다르다. 배포나 VM 재기동으로 예정 시각을 지나친 경우 스케줄 등록 내역만으로 실행 여부를 판단하기 어렵다.',
+      steps: [
+        { title: '달력 작성', body: '노드별 기동, 모니터링 시작, 검색 점검, 사용량 집계와 정기 배포를 한 시간축에 나열한다. 같은 작업이 양쪽 노드에 있으면 실제 활성 주체를 표시한다.' },
+        { title: '누락 구분', body: '실행 예정 시각의 VM 가동 여부, 스크립트 시작·종료 시각과 출력 파일의 기준일을 대조한다. 메일 전송 성공과 보고서 내용의 최신성을 별도로 확인한다.' },
+        { title: '인수인계', body: '재처리한 날짜와 건수, 격주 배포 때문에 미룬 작업, 다음 검증 시각을 남긴다. 복제 서버의 동일 스케줄은 중복 실행 여부를 점검한다.' },
+      ],
+      refs: ['운영 합본 · 159–175, 302–308, 370–375쪽', '할일 합본 · 11–20쪽'],
+    },
     group: '01 시작하기',
     title: '정기·자동 작업 달력',
     summary: '매일 자동으로 도는 crontab 작업부터 격주 배포, 연간 훈련까지 주기별로 모았습니다. 자동 작업이 실제로 돌았는지 확인하는 것도 업무입니다.',
@@ -191,6 +241,16 @@ export const topics: Topic[] = [
   },
   {
     id: 'startstop',
+    guide: {
+      title: '기동 중 다음 서비스로 넘어갈 판단 기준',
+      record: 'Indexer는 서버 기동 뒤 10~15분이 지나서야 올라온 사례가 있고, Dispatcher Client가 먼저 떠서 연결이 실패한 기록도 있다. 고정 대기 시간만으로 정상 여부를 결정하기 어렵다.',
+      steps: [
+        { title: '선행 서비스', body: 'DB 응답과 라이선스 가용성, VOL의 FSC와 파일 접근을 확인한다. Pool 기동 로그에서 Server Manager 준비와 할당 가능한 tcserver가 생기는 시점을 확인한다.' },
+        { title: '웹과 후속 작업', body: '웹 티어가 응답하면 시험 세션으로 객체 상세까지 확인한다. REST용 연결도 따로 확인한 뒤 Dispatcher Client 연결 및 Indexer의 마지막 처리 시각을 확인한다.' },
+        { title: '종료 시 역순 확인', body: '신규 요청과 배치를 통제하고 진행 중인 변환·색인과 사용 세션을 기록한다. 서비스 종료 표시와 JVM·tcserver 잔류 여부를 대조한 뒤 하위 자원을 중지한다.' },
+      ],
+      refs: ['운영 합본 · 18–30쪽', '에러_장애 합본 · 7, 37–44, 61쪽'],
+    },
     group: '02 매일 운영',
     title: '서비스 기동·종료 순서',
     summary: 'Jenkins 배포 스크립트에 들어 있는 공식 순서와 서버별 명령, 로그 위치입니다.',
@@ -231,6 +291,16 @@ export const topics: Topic[] = [
   },
   {
     id: 'check',
+    guide: {
+      title: '아침 점검에서 빠지기 쉬운 실제 업무 시험',
+      record: '모니터링에서 여러 항목이 함께 비는 경우 수집 측 장애가 원인일 수 있다. Docker를 찾는 동안 모니터링 화면의 연결이 지연된 사례도 있다.',
+      steps: [
+        { title: '접속 표본', body: '테넌트별 검증 계정으로 로그인한 뒤 전날 확인한 품목과 개정을 연다. 조회 성공 시각과 응답이 늦은 구간을 기록한다.' },
+        { title: '데이터 표본', body: '작은 첨부 하나를 열고 같은 품목을 검색한다. 검색 목록, 상세, 다운로드 가운데 처음 실패한 지점을 기준으로 서비스 담당을 정한다.' },
+        { title: '비동기 표본', body: '직전 변환 결과가 등록됐는지, 색인 작업 시각과 인터페이스 입력·출력 건수가 갱신됐는지 확인한다. 휴일의 무입력은 실행 실패와 구분한다.' },
+      ],
+      refs: ['운영 합본 · 25–30, 302–308쪽', '에러_장애 합본 · 42–45, 57, 61, 80–81쪽'],
+    },
     group: '02 매일 운영',
     title: '서비스 점검표',
     summary: '기동 후·배포 후에 위에서부터 차례로 확인하는 14개 점검 항목과 이상할 때 할 일입니다.',
@@ -238,7 +308,7 @@ export const topics: Topic[] = [
     blocks: [
       { type: 'table', head: ['#', '대상', '확인', '이상하면'], rows: [
         ['1', 'Active Workspace', '로그인', '아래 항목을 차례로 확인'],
-        ['2', 'ENT Management Console', 'Server Manager가 Available인지', 'pool_manager는 떠 있는데 tcserver가 안 뜨면 TECS를 강제 종료하고, mgradmin -clean으로 TcClusterDB를 정리한 뒤 pool_manager 기동'],
+        ['2', 'ENT Management Console', 'Server Manager가 Available인지', 'mgr.output과 가용 tcserver 수, 복제 VM의 클러스터 참가 여부 확인'],
         ['3', 'ENT Tomcat', 'catalina.out', 'tomcat 재기동'],
         ['4·5', 'ENT·웹 Docker', '로그인 화면이 뜨고 로그인되면 통과', 'docker service ls, 서비스 로그'],
         ['6·7', 'RES Management Console·Tomcat', 'ENT와 같음', 'ENT와 같음'],
@@ -261,6 +331,16 @@ export const topics: Topic[] = [
   },
   {
     id: 'monitoring',
+    guide: {
+      title: 'TSMS 경고와 실제 장애 대조',
+      record: 'TSMS 자료에는 서버 등록, 서비스 목록, 개별 서비스의 감시 설정이 나뉘어 있다. Scouter와 Management Console은 각각 요청 시간과 Pool 할당 상태를 설명하는 데 쓸 수 있다.',
+      steps: [
+        { title: '한 화면에 여러 경고', body: '마지막 수집 시각을 대조한다. 동시에 갱신이 멈췄다면 수집 프로세스와 연결 경로를 확인하고 대상 서버에서 직접 상태를 조회한다.' },
+        { title: '노드 하나의 경고', body: 'VM 복제 직후라면 관리 대상 이름과 JMX 대상, 에이전트 식별자가 원본과 겹치는지 확인한다. 해당 노드의 로컬 기록과 경고 시각을 맞춘다.' },
+        { title: '사용자 지연 재현', body: '느린 거래 하나를 골라 Scouter 응답 분포와 Console의 가용 tcserver 수를 같은 분 단위로 비교한다. 처리 노드와 화면 동작을 지원 건에 남긴다.' },
+      ],
+      refs: ['운영 합본 · 34–46, 301–321, 346–358, 420–424쪽', '에러_장애 합본 · 57쪽'],
+    },
     group: '02 매일 운영',
     title: '모니터링 도구',
     summary: '자체 개발 TSMS, Scouter APM, GCP 알림 등 이 현장의 감시 도구와 설정 위치입니다. Nagios는 지금 쓰지 않습니다.',
@@ -288,6 +368,17 @@ export const topics: Topic[] = [
   },
   {
     id: 'services',
+    guide: {
+      title: '부팅 직후에만 실패하는 자동 작업',
+      record: 'Windows 부팅 때 Dispatcher Module의 예약 작업이 사용자 세션 조건 때문에 실행되지 않은 기록이 있다. Linux에서도 서비스 등록과 부팅 후 준비 완료는 따로 검증한다.',
+      steps: [
+        { title: '목록 대조', body: '서비스 이름, 시작 방식, 실행 주체, 마지막 종료 코드, 재시도 횟수와 다음 실행 시각을 적는다. 동일 프로그램이 서비스와 작업 스케줄러 양쪽에 있는지도 본다.' },
+        { title: '무인 기동 확인', body: '운영자 로그인 전에 생성된 로그가 있는지 확인한다. 수동 시작만 되면 실행 디렉터리, 환경 변수와 공유 폴더 접근을 예약 작업 조건과 비교한다.' },
+        { title: '재현 종료', body: '다음 정상 부팅에서 수동 개입 없이 서비스가 준비되는지 확인한다. 기동 시각과 첫 업무 처리 시각을 함께 기록한다.' },
+      ],
+      example: { type: 'code', title: 'Windows PowerShell · 예약 작업의 성공 코드와 시각', code: 'Get-ScheduledTask -TaskName $TaskName |\n  Get-ScheduledTaskInfo |\n  Select-Object LastRunTime,LastTaskResult,NextRunTime' },
+      refs: ['운영 합본 · 18–30, 302–320쪽', '에러_장애 합본 · 35–38, 42, 57쪽'],
+    },
     group: '02 매일 운영',
     title: '서비스 스크립트와 crontab',
     summary: '자동 재기동·점검·로그 정리 스크립트와 서버별 crontab, OS를 새로 깔았을 때 서비스를 한 번에 등록하는 스크립트입니다.',
@@ -322,6 +413,16 @@ export const topics: Topic[] = [
   },
   {
     id: 'user-admin',
+    guide: {
+      title: '대량 등록에서 일부 사용자만 실패한 경우',
+      record: '사용자 등록 예제와 엑셀 양식, 장기 미접속 잠금, 연계 사용자와 테넌트별 ACL 기록이 분리돼 있다. 등록 성공과 실제 업무 권한은 서로 다른 결과다.',
+      steps: [
+        { title: '입력 검사', body: '요청서와 양식의 사용자 키, 조직·그룹·역할, 테넌트와 상태를 비교한다. 신규·기존·잠금 상태를 먼저 나눠 중복 생성을 막는다.' },
+        { title: '행별 결과 판독', body: '성공·실패 목록을 원래 행 번호로 맞춘다. 사용자 생성은 됐지만 그룹 배정에 실패한 경우 이미 성공한 생성 단계는 재실행하지 않는다.' },
+        { title: '업무 확인', body: '본인 테넌트의 허용된 품목 조회와 타 테넌트의 접근 제한을 함께 검증한다. 보고서에는 처리 건수와 미결 사유만 남긴다.' },
+      ],
+      refs: ['운영 합본 · 175–191, 417–418쪽'],
+    },
     group: '02 매일 운영',
     title: '사용자·계정·세션',
     summary: '사용자 일괄 등록(make_user), 잠금 해제, infodba 만료, 테넌트별 세션 타임아웃과 바꾸는 곳입니다.',
@@ -359,6 +460,16 @@ export const topics: Topic[] = [
   },
   {
     id: 'reports',
+    guide: {
+      title: '월간 사용량과 현재 접속 수가 다른 이유',
+      record: '자료에는 최근 9시간의 접속, 로그인 이력, Active 사용자와 라이선스 현황을 따로 조회한 기록이 있다. 같은 사용자가 여러 번 로그인할 수 있고 활성 상태여도 당월에 로그인하지 않을 수 있다.',
+      steps: [
+        { title: '집계 기준', body: '조회 시작과 종료 시각, 시간대, 기간 내 고유 사용자 수와 전체 로그인 횟수를 따로 적는다. 테넌트별 숫자를 합칠 때는 동일 사용자의 중복 여부를 확인한다.' },
+        { title: '숫자 검산', body: '월초 자동 보고와 수동 결과가 다르면 추출 기준일, 누락된 노드, 상태 변경일과 배치 종료 시각을 비교한다.' },
+        { title: 'TcRA 구분', body: 'TcRA 자료의 계산 예는 SYSTEM_USER를 제외하고 여러 테넌트에 같은 ID가 있으면 한 번 계산한다. 현행 계약과 제품별 산정 규칙을 각각 확인한다.' },
+      ],
+      refs: ['운영 합본 · 160–174, 186–191, 194–200쪽', 'TCRA 합본 · 249–257, 278쪽'],
+    },
     group: '02 매일 운영',
     title: '현황 리포트 (사용자·접속·라이선스·볼륨)',
     summary: '테넌트 담당자나 Siemens 내부에서 현황을 물을 때 쓰는 쿼리·스크립트와, 원본에 남은 기준 수치입니다.',
@@ -387,6 +498,16 @@ export const topics: Topic[] = [
   },
   {
     id: 'license',
+    guide: {
+      title: '발급 파일 교체 뒤 검증을 세 단계로 나누기',
+      record: '운영 자료는 Teamcenter의 월간 Named 사용 기록, SALT의 동시 사용 확인과 TcRA의 계정 집계를 나눈다. 관리 화면의 숫자를 같은 종류의 사용량으로 보고 합산하면 안 된다.',
+      steps: [
+        { title: '발급 범위', body: '기존 만료일, 제품 기능, 적용 테넌트, 서버 식별 변경 이력을 정리한다. 3중화 구성은 세 서버 각각의 서비스와 참조 순서를 확인한다.' },
+        { title: '전환 결과', body: '각 서버의 라이선스 서비스 로그에서 적용 시각과 오류를 비교한다. 기존 세션 외에 새 세션으로 필요한 모듈을 열어 기능 할당도 확인한다.' },
+        { title: '차이 처리', body: '기본 로그인만 되고 특정 기능이 열리지 않을 때는 해당 기능의 만료·사용량·할당 실패 메시지를 수집한다. TcRA 포트·호스트 변경은 별도 확인한다.' },
+      ],
+      refs: ['운영 합본 · 193–211쪽', 'TCRA 합본 · 258–278쪽'],
+    },
     group: '02 매일 운영',
     title: '라이선스',
     summary: 'Siemens 라이선스(SALT) 동작 방식, 운영 라이선스 파일 두 종류, 3중화 서버 교체 순서와 CID 재발급 절차입니다.',
@@ -419,6 +540,16 @@ export const topics: Topic[] = [
   },
   {
     id: 'deploy-strategy',
+    guide: {
+      title: '정기 배포와 긴급 수정이 만날 때',
+      record: '배포전략 자료에는 일반 변경과 hotfix의 경로가 분리돼 있다. 두 흐름이 같은 파일이나 Admin 항목을 바꾸면 마지막 반영분이 이전 수정을 덮을 수 있다.',
+      steps: [
+        { title: '기준 고정', body: '운영 태그와 STG에서 검증한 커밋, 요청 번호를 대응시킨다. 긴급 수정은 시작한 운영 기준점과 다음 정기 브랜치에 되반영할 변경을 표시한다.' },
+        { title: '충돌 분리', body: '공통 BMIDE와 테넌트별 Admin 데이터, AW 패키지의 의존 관계를 나눈다. 같은 정의를 두 작업이 바꿨다면 병합 결과에 양쪽 변경이 남았는지 확인한다.' },
+        { title: '종료 증거', body: '검증한 산출물과 실제 반영된 태그를 대조한다. 다음 정기 빌드에서도 긴급 수정 재현 항목을 한 번 더 시험한다.' },
+      ],
+      refs: ['배포 합본 · 19–31쪽', '할일 합본 · 16–20, 44–50쪽'],
+    },
     group: '03 배포',
     title: '브랜치·태그·핫픽스 전략',
     summary: 'Git 저장소 4개, 환경별 브랜치, 배포 태그 규칙, 핫픽스 세 가지 경우의 진행 순서입니다.',
@@ -452,6 +583,16 @@ export const topics: Topic[] = [
   },
   {
     id: 'deploy-run',
+    guide: {
+      title: '배포 중단 지점과 재개 범위 정하기',
+      record: '배포 기록은 TC·AW·REST·Interface·Admin의 로그를 따로 남긴다. 파이프라인 마지막 실패 메시지만 보면 어느 서버에 변경이 이미 적용됐는지 알기 어렵다.',
+      steps: [
+        { title: '변경 전', body: '태그, 대상 테넌트, 반영 서버, 중단 서비스와 직전 정상 산출물을 기록한다. 진행 중인 변환·검색 배치를 확인하고 서비스 종료 검증이 끝나기 전에는 파일을 바꾸지 않는다.' },
+        { title: '중간 실패', body: '마지막 성공 단계, 처음 실패한 대상과 남은 대상을 표로 남긴다. 스키마나 Admin 데이터 변경이 이미 반영됐으면 바이너리 원복만으로 일치하는지 별도 판단한다.' },
+        { title: '재개·종료', body: '대표 사용자로 AW 조회, 같은 품목의 REST 응답, 첨부 열기, 검색 및 변경한 업무 기능을 시험한다. 미처리 배치와 원복 대상이 없는지 확인한다.' },
+      ],
+      refs: ['배포 합본 · 60–62, 97–121쪽', 'Configuration 합본 · 171–204쪽'],
+    },
     group: '03 배포',
     title: 'STG·운영 정기 배포 진행',
     summary: '격주 정기 배포를 실제로 진행하는 순서입니다. STG 배포 당일 오후부터 운영 22시 배포까지.',
@@ -482,6 +623,16 @@ export const topics: Topic[] = [
   },
   {
     id: 'jenkins',
+    guide: {
+      title: 'Job에서 실제 실행 XML까지 따라가기',
+      record: 'TC 예제는 Jenkinsfile 다음에 property.xml과 build.xml을 거쳐 준비·제품·색인·Dispatcher·후처리 XML로 나뉜다. 같은 빌드 번호라도 작업 공간과 실행 대상이 다를 수 있다.',
+      steps: [
+        { title: '입력값 해석', body: '콘솔 첫 부분에서 체크아웃한 리비전, 에이전트와 선택한 환경을 찾는다. property.xml에서 경로가 어떻게 결정되는지 보고 최종 Ant 타깃과 맞춘다.' },
+        { title: '실행 파일 추적', body: 'deploy_prep.xml 다음에 deploy_tc.xml이 실행됐는지, deploy_index.xml·deploy_dispatcher.xml·deploy_post_tc.xml 중 실제 선택된 분기가 무엇인지 확인한다.' },
+        { title: '다른 산출물', body: 'AW는 build_aw.xml과 deploy_aw.xml, Admin은 deploy_admin.xml과 property_admin.xml을 본다. 실행 로그와 실제 배포 시각이 불일치하면 전송 대상부터 확인한다.' },
+      ],
+      refs: ['Configuration 합본 · 134–204, 205–245, 262–275쪽', '운영 합본 · 370–397쪽'],
+    },
     group: '03 배포',
     title: 'Jenkins 파이프라인 구조',
     summary: 'GKE 위 Jenkins가 빌드 서버를 거쳐 각 서버에 배포하는 구조, 파이프라인별 단계와 파라미터, 실패 때 다시 돌리는 법입니다.',
@@ -518,6 +669,16 @@ export const topics: Topic[] = [
   },
   {
     id: 'deploy-internals',
+    guide: {
+      title: 'Admin 데이터 11종의 반영 결과 확인',
+      record: '원문은 ACL, Preference, Stylesheet, Workflow, Saved Query, Report, Dataset, Revision Rule, Relation Browser, UIConfig, WSConfig를 구분한다. 파일을 복사해도 기존 객체를 갱신하는 방식은 유형마다 다르다.',
+      steps: [
+        { title: '권한·환경', body: 'ACL은 대표 역할별 허용과 거절을 모두 확인한다. Preference는 사이트·그룹·사용자 범위에서 실제 적용되는 값을 대조한다.' },
+        { title: '정의와 실행', body: 'Workflow는 신규 프로세스의 첫 작업, Saved Query는 검색 조건과 결과 건수, Revision Rule은 같은 구조에서 선택된 개정으로 검증한다. 기존 프로세스와 신규 실행을 구분한다.' },
+        { title: '화면·파일', body: 'Stylesheet와 UIConfig·WSConfig는 대상 유형과 역할별 화면을 확인한다. Report와 Dataset은 내용이 열리는지, Relation Browser는 연결 방향이 맞는지 확인하고 이전 정의를 보전한다.' },
+      ],
+      refs: ['배포 합본 · 41–59쪽', 'Configuration 합본 · 245–275쪽'],
+    },
     group: '03 배포',
     title: '배포가 서버에서 하는 일',
     summary: 'Jenkins 배포가 각 서버에서 실제로 실행하는 명령 순서입니다. Jenkins가 멈췄을 때 수동으로 이어 가는 기준이기도 합니다.',
@@ -558,6 +719,16 @@ export const topics: Topic[] = [
   },
   {
     id: 'deploy-errors',
+    guide: {
+      title: '실패한 배포를 그대로 Replay하기 전',
+      record: 'AW 빌드의 401, 원격 전송 인증 실패, TEM의 Configuration config1 is in a failed state는 각각 다른 단계의 실패다. 마지막 메시지보다 처음 실패한 도구를 찾아야 한다.',
+      steps: [
+        { title: '빌드·전송', body: '401이 패키지 조회 중인지 실제 배포 중인지 구분한다. 산출물 생성 시각과 대상 서버의 파일 도착 여부를 대조하고 승인된 연결 설정의 유효 기간을 확인한다.' },
+        { title: 'TEM 상태', body: '실패 상태가 남아 있으면 기존 설치 세션과 마지막 성공 작업, TEM 로그를 보전한다. 진행 중인 구성 작업 위에 두 번째 작업을 시작하지 않는다.' },
+        { title: '재개 판단', body: '이미 반영한 Admin 항목과 저장소 변경이 있는지 확인한다. 승인된 복구 순서에 따라 중단한 단계부터 재개할 수 있을 때만 다시 실행한다.' },
+      ],
+      refs: ['에러_장애 합본 · 87–97쪽', '운영 합본 · 372–375, 397–398쪽', '배포 합본 · 31–41쪽'],
+    },
     group: '03 배포',
     title: '배포 오류 모음',
     summary: 'Jenkins 배포에서 실제로 났던 오류와 원인, 조치입니다.',
@@ -580,6 +751,17 @@ export const topics: Topic[] = [
   },
   {
     id: 'pool',
+    guide: {
+      title: '프로세스가 떠 있는데 새 세션을 못 받는 경우',
+      record: '기록에는 프로세스가 사라졌는데 Pool이 실행 중으로 보이는 경우와 Server Manager가 뜬 뒤에도 No warm servers available, Total: 0이 찍힌 경우가 따로 있다.',
+      steps: [
+        { title: '먼저 구분', body: 'mgr.output의 시작 시각, ServerManager.log의 첫 거절과 Console의 가용 수를 맞춘다. 실제 프로세스가 없다면 복제 VM이 동일한 MANAGER_CLUSTER_ID와 클러스터 DB에 참가했는지도 확인한다.' },
+        { title: '실행 파일과 의존성', body: '자식 프로세스가 생성 직후 사라지면 tcserver syslog, OS 교체 뒤의 glibc·TcIdSortPath, 라이선스와 DB 접속을 확인한다. 70108처럼 로그인 단계에서 난 오류는 서버 생성 실패와 분리한다.' },
+        { title: '회복 판정', body: '가용 수가 회복된 뒤 새 세션이 배정되고 반납되는 것을 확인한다. 클러스터 등록 정리는 살아 있는 다른 노드와 진행 중인 작업을 확인한 뒤 별도 작업으로 승인받는다.' },
+      ],
+      example: { type: 'code', title: '재시작 전 조회 · 서비스명은 대상 서버 기준', code: 'systemctl show pool_manager -p ActiveState -p SubState -p MainPID\nps -eo pid,ppid,etime,comm | grep -Ei \'tecs|ServerManager|tcserver\'\njournalctl -u pool_manager -b -n 80 --no-pager' },
+      refs: ['운영 합본 · 31–41, 219–225쪽', '에러_장애 합본 · 4–13쪽', 'Configuration 합본 · 61–67쪽'],
+    },
     group: '04 서버별 구성',
     title: 'Pool Manager·tcserver',
     summary: 'Pool Manager 설정값, 재기동 절차, tcserver가 안 만들어질 때(RHEL 8.9 glibc 포함) 조치입니다.',
@@ -594,10 +776,10 @@ export const topics: Topic[] = [
         ['mgrenv', '-Xmx4096m -Xms1024m -Xss256k, JAXB jar 경로, JMX 8088'],
         ['jetty-mgr·jetty-mux maxThreads', 'ENT 800 / RES 600 / TCR 200~400 (테넌트1 PRD는 300/250으로 낮게 둔 기록)'],
       ] },
-      { type: 'code', title: 'Pool Manager 깨끗하게 재기동', code: 'sudo systemctl stop pool_manager\nps -efwwwww | grep -v grep | grep -E "tecs|ServerManager|tcserver"\n# 남은 프로세스 정리\nkill -9 `ps -efwwwww | grep -v grep | grep -w tecs | awk \'{print $2}\'`   # ServerManager, tcserver도 같은 방식\n# "already running" 이면 클러스터 DB 정리\n$TC_ROOT/pool_manager/confs/config1/mgradmin -clean\nsudo systemctl start pool_manager\ntail -100f $TC_ROOT/pool_manager/confs/config1/mgr.output' },
+      { type: 'note', tone: 'warn', text: '원본과 복제본이 같은 클러스터에 참가했는지 확인합니다. 강제 종료와 등록 정보 정리는 진행 중 작업과 타 노드 영향, 복원 절차를 확인한 후 별도 변경으로 진행합니다.' },
       { type: 'table', head: ['증상', '원인', '조치'], rows: [
         ['“TcServer did not enter ready state”, ColdServers, 인덱서 쪽 “No warm servers available”', 'RHEL 8.9 이후 glibc 문제로 TC 실행 파일이 안 돎 (매일 재기동되는 DEV·STG에서 자주)', 'list_users·clearlocks가 “Exec format error”나 문법 오류를 내면 이 경우. 아래 TcIdSortPath 조치'],
-        ['프로세스는 다 내려갔는데 “Server pool PoolA is already running”', '클러스터 DB(mgr.tmp)에 기록이 남음', 'mgradmin -clean 후 기동'],
+        ['프로세스는 다 내려갔는데 “Server pool PoolA is already running”', '클러스터 DB(mgr.tmp)에 기록이 남음', '다른 노드와 복제 VM의 실제 참가 상태를 먼저 확인. 등록 정보 정리가 필요한 경우 승인된 절차로 복구'],
         ['clearlocks “error exception #65”, syslog ODBC 9002', 'DB 트랜잭션 로그가 가득(LOG_BACKUP), SQL 데이터 디스크 부족', '고객 DB 담당에 로그 백업·디스크 확보 요청'],
         ['다른 호스트의 tcserver가 Pool에 섞임, 로그인 오류', '복제 VM의 ENT가 운영 클러스터에 붙음', '복제 서버의 pool_manager를 모두 내리고 원래 서버 pool_manager 재기동'],
         ['Login failed (70108), tcserver not listening', '라이선스 문제일 가능성이 높음', '라이선스 서버·lmstat 확인'],
@@ -611,6 +793,16 @@ export const topics: Topic[] = [
   },
   {
     id: 'web',
+    guide: {
+      title: '한쪽 Tomcat 교체 뒤 AW만 실패하는 경우',
+      record: '신규 Tomcat으로 이관할 파일에 setenv.sh, ldap.config, server.xml과 web.xml이 보인다. 재빌드와 데이터 덮어쓰기를 시도한 AW 로그인 사례에는 기존 환경 초기화 파일이 바뀐 기록도 있다.',
+      steps: [
+        { title: '인스턴스 선택', body: '요청을 처리한 Tomcat의 PID와 시작 시각, CATALINA_BASE와 배포 컨텍스트를 찾는다. 오래된 PID 파일이 있더라도 같은 번호의 실제 프로세스가 무엇인지 확인한다.' },
+        { title: '파일별 대조', body: '기동 JVM과 메모리는 setenv.sh, Connector는 server.xml, 웹 세션은 배포된 애플리케이션의 web.xml과 webapp.dat에서 확인한다. 교체 대상에 기존 디렉터리를 통째로 덮지 않는다.' },
+        { title: '경로별 검증', body: '정적 AW, 인증 복귀, 객체를 여는 첫 SOA 호출과 REST를 나눠 시험한다. 특정 노드에서만 실패하면 같은 요청의 상태 코드와 해당 노드 설정 차이를 함께 보전한다.' },
+      ],
+      refs: ['운영 합본 · 147–154, 283–290쪽', '에러_장애 합본 · 15–21, 64–75쪽', 'Configuration 합본 · 68–79, 94–96쪽'],
+    },
     group: '04 서버별 구성',
     title: '웹 티어·Tomcat',
     summary: 'Tomcat 4개 인스턴스의 역할과 설정, war 재생성, Tomcat 보안 버전 교체 절차, 자주 나는 오류입니다.',
@@ -654,6 +846,17 @@ export const topics: Topic[] = [
   },
   {
     id: 'microservice',
+    guide: {
+      title: 'Gateway 오류를 컨테이너까지 추적하기',
+      record: '자료는 이미지 등록·태그·전송, Stack 배포와 개별 서비스 갱신을 나눈다. SSO 화면이 멈춘 사례에서는 Gateway 로그와 배포 YAML의 도메인 정의가 연결됐다.',
+      steps: [
+        { title: '노드부터', body: '엔진 응답, Swarm 참가 상태, 해당 서비스의 목표 복제 수와 실제 실행 수를 비교한다. 작업이 반복 교체되면 최근 종료한 태스크의 오류와 시간도 남긴다.' },
+        { title: '이미지와 설정', body: '서비스에 지정한 태그와 배포 시점의 digest, 실제 실행 노드와 레지스트리 접근을 확인한다. 다른 노드에서도 이미지를 내려받을 수 있는지와 공통 설정 마운트를 대조한다.' },
+        { title: '기능 판정', body: 'Gateway 첫 요청에서 실패하는지, 인증 후 호출한 특정 서비스만 실패하는지 구분한다. 의존 서비스의 등록 상태와 해당 요청 로그를 확인하고 변경한 서비스의 이전 이미지와 설정을 보전한다.' },
+      ],
+      example: { type: 'code', title: 'Swarm 관리 노드에서 서비스와 실패 태스크 확인', code: 'docker node ls\ndocker stack ls\ndocker service ls\ndocker service ps "$SERVICE" --no-trunc\ndocker service inspect "$SERVICE" --format \'{{.Spec.TaskTemplate.ContainerSpec.Image}}\'' },
+      refs: ['운영 합본 · 90–119, 130–146, 214–218쪽', '에러_장애 합본 · 55–58, 109–111쪽'],
+    },
     group: '04 서버별 구성',
     title: 'Microservice·Docker',
     summary: 'AW를 받치는 마이크로서비스 11개, Docker Swarm·Stack 명령, 이미지 레지스트리, Gateway 설정 변경과 오류 조치입니다.',
@@ -671,7 +874,7 @@ export const topics: Topic[] = [
         ['tc_service_dispatcher', 'Eureka를 보고 요청을 라우팅 (9090)'],
         ['tc_tcgql', 'Teamcenter GraphQL'],
       ] },
-      { type: 'code', title: '자주 쓰는 명령', code: 'docker service ls\ndocker service logs -f --tail 500 tc_gateway\n\n# 서비스 하나 내렸다 올리기\ndocker service scale tc_gateway=0\ndocker service scale tc_gateway=1\n# 이미지만 다시 띄우기 (config는 다시 읽지 않음)\ndocker service update --force tc_gateway\n\n# Gateway config.json을 바꾼 뒤 (실행 중 config는 못 지우므로 서비스 먼저)\ncd $TC_ROOT/container\ndocker service rm tc_gateway\ndocker config rm tc_config.json\ndocker stack deploy -c gateway.yml tc\n\n# 전체 재배포\ndocker stack rm tc\nfor y in tc_microservice_framework file-repo gateway darsi commandprediction microserviceparameterstore req_compare_service req_export_service req_import_service tcgql; do docker stack deploy -c $y.yml tc; done' },
+      { type: 'p', text: '이미지 교체와 Gateway config.json 변경을 구분합니다. 서비스가 참조한 config 버전과 Stack 선언, 현재 실행된 이미지 식별자를 먼저 기록합니다. 배포 시 목표 복제 수와 이전 버전으로의 복귀 가능성을 확인합니다.' },
       { type: 'list', items: [
         '레지스트리: STG·PRD는 GCP Artifact Registry(예전 GCR에서 전환), DEV는 ENT의 내부 registry(5000). 2026-12에 새 서비스 계정으로 바꾸고 3개 테넌트 STG에서 Push/Pull 검증을 마쳤습니다. PRD는 2026-12-21 주에 적용 예정입니다.',
         '내부 registry 인증서 만료 확인: openssl x509 -dates -in /etc/docker/certs.d/<호스트>:5000/ca.crt (10년짜리로 발급).',
@@ -688,7 +891,7 @@ export const topics: Topic[] = [
       ] },
       { type: 'table', head: ['증상', '조치'], rows: [
         ['서버는 떴는데 Docker가 안 떠 서비스가 없음', 'sudo systemctl start docker, 원인은 sudo journalctl -u docker'],
-        ['Swarm 설정이 꼬임', 'docker swarm leave --force → rm -rf /var/lib/docker/swarm → systemctl restart docker → docker swarm init → stack 재배포'],
+        ['Swarm 구성 불일치', '관리 노드 정족수와 참가 상태, 서비스 정의와 복구 가능 사본을 확인한다. 클러스터 재구성은 별도 복구 계획으로 진행한다.'],
         ['darsi·tcgql 컨테이너가 안 뜸', '상위 마이크로서비스 이미지로 버전 업(2023-12 사례)'],
         ['SSO 무한 로그인', 'Gateway 패치(1.7.6 → 1.7.9, 2023-09 사례)'],
         ['commandprediction 설치 때 “server principal PredictiveDB is not able to access database”', 'PredictiveDB 테이블·인덱스 수동 생성, 계정에 db_owner. 두 번째 ENT는 이미지 pull, yml·secrets 복사 후 배포'],
@@ -698,6 +901,17 @@ export const topics: Topic[] = [
   },
   {
     id: 'fms',
+    guide: {
+      title: 'FSC 할당·라우팅·파일 쓰기를 분리하는 시험',
+      record: 'FSC 기동 직후에는 정상이었다가 수 분 뒤 Unable to find assigned FSCs for client가 반복된 사례가 있다. All routes down과 Invalid Ticket도 각기 다른 단계의 단서다.',
+      steps: [
+        { title: '할당', body: '클라이언트가 참조한 Fms_Bootstrap_Urls와 반환된 FSC, mapClientIPToFSCs 규칙이 실제 접속망에 맞는지 확인한다. 처음 성공한 시각과 다시 실패한 시각을 적는다.' },
+        { title: '경로', body: '파일의 Volume ID와 해당 볼륨을 담당하는 FSC를 찾는다. 특정 볼륨만 실패하면 마운트와 접근 권한을, 전체 경로가 끊기면 마스터와 하위 FSC의 라우팅을 대조한다.' },
+        { title: '표본 검증', body: '기존 파일 조회와 새 파일 저장, 저장 후 다시 열기를 나눠 시험한다. 티켓 오류는 발급·사용 시점과 요청 출발 주소를 비교한다. 등록 없이 전송만 끝난 파일도 별도 표시한다.' },
+      ],
+      example: { type: 'code', title: 'Linux 볼륨 서버에서 마운트와 리스너 확인', code: 'findmnt -T "$VOLUME_PATH"\ndf -h "$VOLUME_PATH"\ndf -i "$VOLUME_PATH"\nss -lnt | grep \':4544 \'' },
+      refs: ['운영 합본 · 87–89, 155–156, 192, 231–237쪽', '에러_장애 합본 · 45, 78–82쪽'],
+    },
     group: '04 서버별 구성',
     title: 'FMS·볼륨',
     summary: 'FSC 구성(마스터·로드밸런서·임시 볼륨), 볼륨 정보 확인, Bootstrap URL 변경과 파일 장애 조치입니다.',
@@ -729,6 +943,17 @@ export const topics: Topic[] = [
   },
   {
     id: 'search',
+    guide: {
+      title: '검색에서 사라진 객체를 가장 작은 범위로 복구하기',
+      record: '원문은 특정 UID 목록, 특정 날짜 구간과 유형 전체를 별도 작업으로 구분한다. 색인 데이터의 원천과 Solr의 조회 상태를 분리해 조사한다.',
+      steps: [
+        { title: '개별 객체', body: '직접 열리는 개정과 권한을 확인한다. 원문 예는 유형별 객체 수와 UID를 대조하고 update_id.txt를 준비했다. 같은 UID로 작업 로그와 검색 결과를 확인한다.' },
+        { title: '기간 누락', body: 'objdata:index 설정의 querytimesslicestep.startTime과 endTime을 확인한다. 시작·종료 시각과 시간대를 기록하고 데이터가 몰린 기간을 나눌 때는 경계 양쪽 객체를 표본으로 둔다.' },
+        { title: '범위 확대', body: '유형 전체가 빠졌다면 병합된 schema.xml, Solr Cloud의 리더와 복제본 상태, Indexer의 실행 주체와 마지막 성공 위치를 확인한다. 작업 폴더의 제어 XML은 정리 대상에서 분리한다.' },
+      ],
+      example: { type: 'code', title: '작업 디렉터리 용량과 남은 제어 파일 조회', code: 'WORK="$TC_ROOT/TcFTSIndexer/working/TcFtsIndexer_objdata"\ndu -sh "$WORK"\nfind "$WORK" -maxdepth 1 -type f -name \'*.xml\' -print\nfind "$WORK" -maxdepth 1 -type d -name \'U1*\' -mtime +3 -print | head -20' },
+      refs: ['운영 합본 · 49–65, 80–86, 227–241쪽', '에러_장애 합본 · 59–62쪽'],
+    },
     group: '04 서버별 구성',
     title: '검색 (Solr·인덱서)',
     summary: 'Solr Cloud·Zookeeper·TcFTSIndexer 구성, 대상별 재인덱싱 방법, 용량 정리와 최적화, 인덱싱이 멈췄을 때 조치입니다.',
@@ -745,7 +970,7 @@ export const topics: Topic[] = [
         ['특정 타입 전체', 'Solr Admin에서 q=TC_0Y0_WorkspaceObject_0Y0_object_type:<타입>로 건수 확인 → /update에 <delete><query>…</query></delete> → 0건 확인 → 해당 타입 UID로 indexuids → AW에서 건수 확인'],
         ['전부 다시', 'runTcFTSIndexer.sh -shutdown → -task=objdata:clear → -task=objdata:index → runTcFTSIndexerBG.sh -service → objdata:sync -interval=30, structure:sync -interval=60 (모든 서비스가 정상일 때)'],
       ] },
-      { type: 'code', title: '관리 명령', code: '# 인덱서 작업 폴더 정리 (작업 xml이 쌓여 343G까지 찬 사례)\nfind $TC_ROOT/TcFTSIndexer/working/TcFtsIndexer_objdata/ -type d -mtime +3 -name "U1*" -exec rm -Rf {} \\;\n\n# Solr 최적화 (계정은 원본 참고)\ncurl -u <계정>:<암호> "http://localhost:8983/solr/collection1/update?commit=true&optimize=true"\ncurl -u <계정>:<암호> "http://localhost:8983/solr/admin/cores?action=RELOAD&core=collection1_shard1_replica_n1"\ncurl -u <계정>:<암호> "http://localhost:8983/solr/collection1/select?q=*:*&rows=0"   # 건수 확인' },
+      { type: 'note', tone: 'warn', text: '작업 XML이 343GB까지 쌓였던 사례입니다. 진행 중 작업과 제어 XML을 확인하고 보전 범위를 정합니다. 디렉터리 정리와 Solr 최적화·코어 재로딩은 서로 다른 변경 작업입니다.' },
       { type: 'list', items: [
         '정리 중에도 working 폴더의 LLTCXML.xsd, TcToSolr.xslt는 지우면 안 됩니다.',
         '머지된 schema.xml 확인: Solr Admin Files 메뉴, 또는 http://<IDE>:8983/solr/collection1/admin/file?file=schema.xml. 기본 스키마 파일은 ~infodba/solr_schema_files.',
@@ -765,6 +990,17 @@ export const topics: Topic[] = [
   },
   {
     id: 'dispatcher',
+    guide: {
+      title: '대용량 파일이 뒤늦게 PDF로 생성되는 경우',
+      record: '복잡한 엑셀에서 약 10분 뒤 No files generated로 종료됐는데 실제 PDF는 이후에 생긴 기록이 있다. 별도 사례에서는 변환 파일이 만들어져도 볼륨 접근 문제로 Client 등록이 실패했다.',
+      steps: [
+        { title: '요청 하나 추적', body: '요청 ID, 번역기, Scheduler 접수, Module 시작과 출력 파일 생성, Client의 결과 등록 시각을 나란히 적는다. 작은 파일과 문제 파일의 첫 차이를 찾는다.' },
+        { title: '대기 시간 대조', body: '해당 사례는 vvcp.ini의 FileCheckPause=10 및 FileCheckWait=1800과 previewservice.bat의 NOGUI_TIMEOUT=1800을 함께 검토했다. 이 수치는 당시 조치 예다. 실제 종료 주체와 버전을 확인한다.' },
+        { title: '결과 확인', body: '출력이 제때 생겼다면 Client의 TC 연결, FSC와 볼륨 쓰기 및 결과 Dataset 연결을 확인한다. 기존 요청이 살아 있거나 늦게 완료된 때에는 중복 변환을 방지한다.' },
+      ],
+      example: { type: 'code', title: 'Windows PowerShell · 변환 작업과 출력 시각 대조', code: 'Get-Service | Where-Object DisplayName -Match \'Dispatcher\'\nGet-Item -LiteralPath $OutputFile | Select-Object Length,LastWriteTime\nSelect-String -LiteralPath $ModuleLog,$ClientLog -Pattern $RequestId -SimpleMatch' },
+      refs: ['에러_장애 합본 · 35–54쪽', 'Configuration 합본 · 101–105쪽', '운영 합본 · 66–79쪽'],
+    },
     group: '04 서버별 구성',
     title: 'Dispatcher',
     summary: '번역기를 3대에 나눈 방식, 설정 파일, Admin Script, 수동 Active-Standby 전환, 변환 실패 조치입니다.',
@@ -817,6 +1053,16 @@ export const topics: Topic[] = [
   },
   {
     id: 'tcra',
+    guide: {
+      title: '보고서가 열리지 않을 때 복구 순서',
+      record: 'TcRA 관련 기록에는 업그레이드 후 신규 설치로 방향을 바꾼 항목, 만료로 관리 화면에 접근하지 못한 사례, 서버 이전 뒤 CacheManager 시작이 실패한 사례가 함께 있다.',
+      steps: [
+        { title: '기동 전 실패', body: 'CacheManager 초기화 메시지가 있으면 메타데이터에 이전 호스트 참조가 남았는지 확인한다. 현재 등록된 인스턴스와 직전 정상 참조값을 대조하고 DB를 직접 수정하지 않는다.' },
+        { title: '인증과 할당', body: '관리 화면 접근 실패 시 라이선스 유효 기간과 defaults.properties에서 참조하는 서버·포트를 확인한다. 특정 사용자만 실패하면 등록 상태, SSO 및 할당 수를 분리한다.' },
+        { title: '데이터 검증', body: '화면이 열려도 업무 데이터가 없으면 연결 대상이 Teamcenter인지, 별도 Pool과 연결 라이브러리 버전이 맞는지 확인한다. 기준 보고서의 조회 조건과 행 수를 원 업무 화면과 비교한다.' },
+      ],
+      refs: ['TCRA 합본 · 15–21, 57–60, 238–251, 269–286쪽'],
+    },
     group: '04 서버별 구성',
     title: 'TcRA (Reporting & Analytics)',
     summary: 'TcRA 구성(Tomcat·메타데이터 DB·전용 Pool·라이선스 서버), 사용자 등록, 라이선스 교체, 트러블슈팅입니다.',
@@ -865,6 +1111,16 @@ export const topics: Topic[] = [
   },
   {
     id: 'sso',
+    guide: {
+      title: '인증 성공 뒤 다시 로그인 화면으로 돌아오는 경우',
+      record: '문서에는 AW의 첫 요청, TcSS 위임, 인증 제공자의 응답과 서비스 복귀가 분리돼 있다. 로그인 반복과 장시간 사용 후의 세션 종료는 각각 다른 시험이 필요하다.',
+      steps: [
+        { title: '최초 실패 지점', body: '요청 시각·서비스 경로·리디렉션 상태만 남기고 인증 메시지 원문은 공유하지 않는다. 첫 위임 이전에 멈추면 Gateway 도메인과 대상 서비스 등록부터 확인한다.' },
+        { title: '인증 복귀', body: '발급자, 수신 주소, 인증서 유효 기간과 양쪽 메타데이터 갱신 시점을 대조한다. 서명용·복호화용 저장소의 역할을 구분하고 노드 간 서비스 시간이 일치하는지 본다.' },
+        { title: '시간 제한', body: '웹의 분 단위 설정과 Enterprise의 초 단위 값을 같은 단위로 환산한다. 예를 들어 4시간은 240분과 14,400초다. 승인된 테넌트 기준으로 유휴·사용 중·노드 전환을 나눠 재현한다.' },
+      ],
+      refs: ['Configuration 합본 · 117–129쪽', '운영 합본 · 271–300쪽', '에러_장애 합본 · 109–111쪽'],
+    },
     group: '04 서버별 구성',
     title: 'SSO (TcSS + SAML)',
     summary: 'SSO 구성 요소와 로그인 흐름, SSO를 임시로 끄는 법, 예외 계정, 인증서 검증 런북과 오류 유형입니다.',
@@ -904,6 +1160,16 @@ export const topics: Topic[] = [
   },
   {
     id: 'interface',
+    guide: {
+      title: 'REST 요청과 배치 실행을 구별하는 인계',
+      record: 'Jenkins의 REST와 Interface는 별도 빌드·설정 파일을 사용한다. 화면에서 같은 업무로 보이더라도 즉시 응답과 예약 처리의 완료 시점은 다르다.',
+      steps: [
+        { title: '경로 구분', body: '호출 시각, 업무 키, 처리 경로와 응답 코드를 남긴다. REST는 RES의 웹 요청과 애플리케이션 로그를 맞추고 배치는 실제 실행 노드와 스케줄을 확인한다.' },
+        { title: '지연 또는 중복', body: '호출자가 시간 초과를 받은 경우 저장과 외부 전달이 이미 끝났는지 확인한다. 접수, 성공, 거부, 처리 중인 수를 나눠 합계가 맞는지 본다.' },
+        { title: '재처리', body: '같은 업무 키의 수신 결과를 확인하고 반영되지 않은 대상만 분리한다. 양쪽 건수와 대표 객체의 최종 필드가 일치하면 종료한다.' },
+      ],
+      refs: ['배포 합본 · 39–40, 97–103쪽', 'Configuration 합본 · 220–244쪽', '운영 합본 · 408–415, 428–429쪽'],
+    },
     group: '04 서버별 구성',
     title: 'REST·인터페이스',
     summary: '자체 REST 서비스와 인터페이스 배치 모듈 6종, 스케줄, 로그 위치, 외부 연동이 막혔을 때 조치입니다.',
@@ -940,6 +1206,17 @@ export const topics: Topic[] = [
   },
   {
     id: 'db',
+    guide: {
+      title: 'DB 이름이 비슷해도 복구 범위가 다른 이유',
+      record: '업그레이드 후 인덱스 정비, POM 스키마, TcFTSIndexer 성능, FMS 환경설정과 TcRA 메타데이터가 각각 별도 문제로 기록돼 있다.',
+      steps: [
+        { title: '증상으로 대상 선택', body: '품목 조회는 업무 DB, Pool 참가와 잔류 등록은 클러스터 DB, 보고 도구의 인스턴스 참조는 TcRA 메타데이터를 우선 확인한다. 실제 연결 대상과 시각을 DBA에게 전달한다.' },
+        { title: '성능 근거', body: '조회 한 건과 배치 시작 시각을 맞추고 대기 중인 세션, 잠금, 실행 계획 변경과 저장 영역을 확인한다. 색인 지연을 이유로 전체 DB를 일괄 정비하지 않는다.' },
+        { title: '변경 통제', body: '테이블 수정 예제는 데이터 관계를 파악하는 참고로만 사용한다. 제품 관리 도구에서 변경 가능한지 확인하고 기준 객체 조회와 Pool 신규 세션, 색인 진행을 재검증한다.' },
+      ],
+      example: { type: 'code', title: 'MSSQL · 현재 DB의 요청과 대기 집계', code: 'SELECT DB_NAME(database_id) AS db_name, status, wait_type, COUNT(*) AS requests\nFROM sys.dm_exec_requests\nWHERE database_id = DB_ID() AND session_id <> @@SPID\nGROUP BY database_id, status, wait_type' },
+      refs: ['운영 합본 · 226–241쪽', '에러_장애 합본 · 4–10쪽', 'TCRA 합본 · 26–33, 280–282쪽'],
+    },
     group: '04 서버별 구성',
     title: 'DB (MSSQL)',
     summary: 'DB 백업 정책과 SQL Agent 잡, 성능 점검 쿼리, 업그레이드 뒤 할 일, 작업 전 수동 백업 명령입니다.',
@@ -967,6 +1244,16 @@ export const topics: Topic[] = [
   },
   {
     id: 'mail',
+    guide: {
+      title: '메일 한 건으로 발송 구간 좁히기',
+      record: '메일 시험 자료에는 tc_mail_smtp, UTF-8 본문과 인증 설정 교체 기록이 있다. 수신자 주소가 정의되지 않은 오류는 서버 연결 실패와 별개다.',
+      steps: [
+        { title: '사용자와 이벤트', body: '사용자 메일 주소와 업무 알림 조건을 확인한다. Workflow Task가 실제 생성됐는지와 수신자가 해당 작업의 대상인지 확인한다.' },
+        { title: '발송 노드', body: '승인된 시험 수신함으로 일반 텍스트와 한글 본문을 비교한다. 당시 도구를 실행한 환경과 실제 서비스의 설정 경로, 실행 권한과 인증 자료 갱신 시점을 맞춘다.' },
+        { title: '종단 확인', body: '메일 서버 수락과 실제 수신을 나눠 기록한다. 단독 발송은 성공하는데 업무 알림만 실패하면 Workflow와 대기 중인 작업으로 돌아간다.' },
+      ],
+      refs: ['운영 합본 · 359–368쪽', '에러_장애 합본 · 62쪽'],
+    },
     group: '04 서버별 구성',
     title: '메일 (SMTP)',
     summary: '메일 Preference, 발송 테스트, SMTP 비밀번호 파일 재생성, 구독(Follow) 메일이 안 올 때 조치입니다.',
@@ -987,6 +1274,17 @@ export const topics: Topic[] = [
   },
   {
     id: 'security-ops',
+    guide: {
+      title: 'Java 교체 뒤 서비스마다 다른 버전이 뜰 때',
+      record: '자바 교체 기록과 Tomcat 설정 이관 기록을 함께 보면 사용자 쉘에서 확인한 버전만으로 각 서비스의 실행 환경을 설명할 수 없다.',
+      steps: [
+        { title: '변경표', body: '웹·SSO·TcRA와 검색 서비스별로 기동 스크립트, JAVA_HOME의 정의 위치, JVM 옵션과 별도 신뢰 저장소 사용 여부를 기록한다.' },
+        { title: '적용 범위', body: '기존 런타임과 설정 사본을 유지한다. 검증 환경에서 서비스 기동 로그의 버전과 실제 프로세스가 사용하는 경로를 대조한다. 이미 실행 중인 JVM에는 새 설정이 반영되지 않는다.' },
+        { title: '기능 검증', body: '재기동 후 SSO 복귀, 검색 요청과 TcRA 연결을 차례로 시험한다. 인증서 오류가 새로 생기면 이전·신규 런타임의 신뢰 설정 차이를 확인한다.' },
+      ],
+      example: { type: 'code', title: '실행 중인 Linux JVM 경로 확인', code: 'systemctl show "$UNIT" -p MainPID -p ActiveEnterTimestamp\nreadlink -f "/proc/$JAVA_PID/exe"\n"$JAVA_HOME/bin/java" -version' },
+      refs: ['운영 합본 · 148–158, 219–225쪽', 'Configuration 합본 · 107–113쪽'],
+    },
     group: '04 서버별 구성',
     title: '보안 조치 작업 (Java·Tomcat·계정·인증서)',
     summary: '보안점검·취약점 조치로 반복되는 Java·Tomcat 버전 교체, 비밀번호·서비스 계정 교체, 인증서 만료 관리입니다.',
@@ -995,7 +1293,7 @@ export const topics: Topic[] = [
       { type: 'steps', items: [
         { title: 'Java minor 교체 (11.0.7 → 11.0.33.1, 2026-12)', body: '새 JDK를 /teamcenter/java-11.0.33.1에 풀고 chmod 755 -R, 기존 java를 java-11.0.7_old로 복사해 둡니다.' },
         { title: 'JMX 비밀번호 파일 옮기기 (중요)', body: 'java/jre/lib/management/jmxremote.password를 새 jre/lib/management로 복사합니다. 없으면 기동하지 않는 서비스가 많습니다.' },
-        { title: '바꿔치기', body: '서비스를 내리고 rm -rf java; mv java-11.0.33.1 java (경로 고정) → java -version → 서비스 기동(“서비스 기동·종료 순서”의 통합 서버 순서).' },
+        { title: '바꿔치기', body: '서비스를 내리고 기존 java 디렉터리를 백업하고 검증된 java-11.0.33.1로 참조 전환 → java -version → 서비스 기동(“서비스 기동·종료 순서”의 통합 서버 순서).' },
       ] },
       { type: 'list', items: [
         'Tomcat 교체: “웹 티어·Tomcat”의 9.0.88 → 9.0.99 절차.',
@@ -1010,6 +1308,16 @@ export const topics: Topic[] = [
   },
   {
     id: 'error-map',
+    guide: {
+      title: '하나의 장애가 여러 서비스 오류로 보이는 경우',
+      record: '같은 시간대에 Indexer와 Dispatcher가 모두 로그인 오류를 남겼다면 공통 선행 서비스의 불가용이 원인일 수 있다. Client가 먼저 기동된 사례와 Pool의 가용 서버가 0인 사례를 함께 본다.',
+      steps: [
+        { title: '발생순 정렬', body: '사용자 최초 실패, Pool 거절, 웹 오류, Client 재시도와 색인 실패를 같은 시간대로 정렬한다. 각 장비 시각의 오차가 있으면 표시한다.' },
+        { title: '공통점 찾기', body: '동일 테넌트와 Pool을 쓰는지, 다른 노드에서도 신규 로그인이 실패하는지 본다. 웹 조회는 성공하고 파일만 실패하면 FSC와 볼륨으로 분기한다.' },
+        { title: '복구 검증', body: '선행 서비스 복구 후에도 대기 작업은 자동 회복되지 않을 수 있다. 처리 대기와 실패 건수를 대조해 중복 없이 남은 업무를 재처리하고 사용자 확인을 남긴다.' },
+      ],
+      refs: ['에러_장애 합본 · 7–13, 42–54, 59–62, 78–82쪽'],
+    },
     group: '05 장애 대응',
     title: '증상별 장애 목차',
     summary: '신고 받은 증상에서 시작해 먼저 볼 곳과 조치, 자세한 주제를 찾아가는 표입니다. 원본 에러_장애 81쪽과 운영 기록을 합쳤습니다.',
@@ -1042,6 +1350,16 @@ export const topics: Topic[] = [
   },
   {
     id: 'dr',
+    guide: {
+      title: '복구 완료 보고에 필요한 업무 증거',
+      record: '과거 DR 표에는 PMS와 FMEA의 점검 표본 사전 선정, 전환 선언, 운영 AP 중단, DR 기동과 DB 확인이 따로 적혀 있다. 당시 상시 가동에 해당한 SQL·AD의 조건을 복제 훈련에 그대로 적용하지 않는다.',
+      steps: [
+        { title: '시작 전', body: '표본별 최종 개정과 변경 시각, 첨부 버전, 검색 결과를 적는다. 원본 쓰기 통제 시각과 복제 기준 시각을 따로 남기고 훈련 대상과 실제 운영을 표시한다.' },
+        { title: '전환 중', body: '서비스 준비 시각과 업무 성공 시각을 구분한다. 로그인, PMS·FMEA 대표 데이터, 첨부 다운로드, 검색과 보고서를 확인하고 외부 발송과 배치가 양쪽에서 실행되지 않도록 확인한다.' },
+        { title: '종료 판단', body: '복구본의 마지막 반영 시각과 원본을 대조한다. 복귀 과정에서 새로 생긴 데이터와 미처리 요청, 복제본 종료와 정상 배치 재개 시각을 보고한다.' },
+      ],
+      refs: ['운영 합본 · 435–439쪽', 'TCRA 합본 · 21–23쪽', '할일 합본 · 3–7쪽'],
+    },
     group: '05 장애 대응',
     title: 'DR 전환',
     summary: '2024-11-28 DR 훈련 기록을 기준으로 한 전환 단계와 담당, 예상·실제 시간입니다. 실제 재해 때도 같은 순서를 씁니다.',
@@ -1068,6 +1386,16 @@ export const topics: Topic[] = [
   },
   {
     id: 'vm-clone',
+    guide: {
+      title: '복제 VM이 원본 클러스터에 참가하지 않게 확인하기',
+      record: '복제한 Pool이 원본 서비스에 영향을 준 사례가 있다. 정상화 자료는 VOL, ENT·RES, 웹과 검색 설정을 차례로 분리했다.',
+      steps: [
+        { title: '최초 기동 전', body: '원본과 통신하는 자동 서비스, 스케줄러, 발송 작업을 점검한다. DB 참조, 공유 마운트 대상, FSC 마스터와 Pool 클러스터 식별자를 원본·복제본 두 열로 비교한다.' },
+        { title: '역할별 확인', body: 'VOL에서 읽히는 볼륨, IDE가 참가하는 ZooKeeper, IDX의 대상, 웹 티어가 가리키는 Pool과 TcRA 인스턴스를 확인한다. 원본에 복제 노드가 보이면 연결을 통제한다.' },
+        { title: '검증 마감', body: '사본의 대표 객체와 첨부를 확인하고 같은 시각에 원본에서 의도하지 않은 신규 접속·작업이 생기지 않았는지 확인한다. 원본과 사본의 점검 증거를 구분한다.' },
+      ],
+      refs: ['업그레이드와패치 009 · 4–65쪽', '할일 합본 · 3–7쪽', '에러_장애 합본 · 10쪽'],
+    },
     group: '05 장애 대응',
     title: '복제 VM 정상화',
     summary: '운영 VM을 복제해 DR·리허설·검증 환경을 만들었을 때 새 호스트에 맞게 서비스를 살리는 서버별 체크리스트입니다.',
@@ -1092,6 +1420,17 @@ export const topics: Topic[] = [
   },
   {
     id: 'logs',
+    guide: {
+      title: '서버 로그를 한 요청 단위로 모으기',
+      record: '자료에는 서버 syslog와 PJL 추출, Windows ITK 로그, 웹과 tcserver 양쪽을 확인한 사례가 있다. 업로드 시 tcserver에 흔적이 없었던 경우에는 웹 로그가 다음 확인 지점이었다.',
+      steps: [
+        { title: '기준점', body: '시각과 시간대, 화면 동작, 테넌트, 처리 노드, 대상 객체의 익명 표식을 먼저 남긴다. 사용자가 본 최종 오류와 서버에서 가장 먼저 발생한 예외를 구분한다.' },
+        { title: '연결', body: '웹 요청에 연결된 서버 프로세스를 찾아 같은 구간의 syslog와 저널을 비교한다. 변환은 요청 ID로 Client와 Module 파일을 연결한다. 로그 회전 직후라면 직전 파일도 포함한다.' },
+        { title: '지원 전달', body: '재현 전후의 필요한 구간만 보전하고 인증값과 실제 업무 데이터를 제거한다. 추가 추적을 켰다면 종료 시점과 복원한 설정, 수집 파일 위치를 내부 기록에 남긴다.' },
+      ],
+      example: { type: 'code', title: '영향 시간대의 로그 파일 찾기', code: 'find "$LOG_DIR" -maxdepth 2 -type f \\( -name \'*.syslog\' -o -name \'*.pjl\' -o -name \'*.log\' \\) -mmin -30 -print\ngrep -F -- "$REQUEST_ID" "$APP_LOG" | tail -30' },
+      refs: ['운영 합본 · 242–251쪽', 'Configuration 합본 · 133쪽', '에러_장애 합본 · 7, 50, 81쪽'],
+    },
     group: '05 장애 대응',
     title: '로그·저널로 성능 분석',
     summary: 'syslog를 남기는 설정, 특정 사용자 세션만 저널(PJL)을 켜는 법, Siemens R&D가 요청할 때 켜는 전체 저널 설정입니다.',
@@ -1115,6 +1454,16 @@ export const topics: Topic[] = [
   },
   {
     id: 'upgrade',
+    guide: {
+      title: '서버별 작업 순서와 중간 중단점',
+      record: '긴 작업표는 복제 VM 정상화, 서버별 백업, 제품 갱신, 최종 Configuration을 분리한다. 같은 서버에 대해 사전 작업과 본작업이 두 번 나타나는 이유다.',
+      steps: [
+        { title: '사전 완료선', body: '6~93쪽의 복제 환경에서 기존 버전으로 먼저 정상 로그인을 확인한다. 95~105쪽의 역할별 백업과 DB·볼륨의 기준 시각, 복원 책임자를 한 작업표에 남긴다.' },
+        { title: '제품 전환', body: '라이선스와 VOL 이후 ENT·RES, 웹·TCR, IDE·IDX와 DIS의 순서를 따른 사례다. 각 역할의 설치 결과와 부분 실패를 기록하고 다음 대상에 파일을 복제하기 전에 원본 설치판을 확인한다.' },
+        { title: '후속 구성', body: '358쪽 이후처럼 컨테이너와 웹 설정, RES 배치와 Dispatcher를 되짚는다. DB 스키마가 이미 변경된 경우에는 바이너리만 되돌리는 계획으로 진행하지 않는다.' },
+      ],
+      refs: ['업그레이드와패치 006 · 6–105, 106–182, 212–285, 344–366쪽', '업그레이드와패치 009 · 65–106쪽'],
+    },
     group: '06 설치·업그레이드',
     title: '버전 업그레이드 (Linux, TEM)',
     summary: '3일짜리 업그레이드 WBS, 사전 백업·설치 파일 준비, 서버별 업그레이드 순서와 사후 점검입니다. TC13 → TC14 업그레이드 기록이 기준입니다.',
@@ -1150,6 +1499,16 @@ export const topics: Topic[] = [
   },
   {
     id: 'upgrade-errors',
+    guide: {
+      title: 'Deployment Center가 멈춘 단계 판정',
+      record: '14.3.6에서 2506·2512를 시험한 기록에 프로젝트 로드, SOA URL 입력, Vault, 메타데이터와 SERVICE 작업 실패가 나뉘어 있다. 최종 결과가 Failed여도 실패한 위치는 다르다.',
+      steps: [
+        { title: '실행 전', body: '프로젝트를 불러올 때 실패하면 템플릿 의존성과 기존 프로젝트 경로를 확인한다. SOA 주소 검증에서 멈추면 대상 환경·서비스 경로와 필수 속성의 누락을 확인한다.' },
+        { title: '실행 중', body: 'DeployRunner가 실행한 단계명과 첫 오류, 마지막 성공 시각을 남긴다. 설치 도구의 실행 환경과 수동 쉘의 Java·사용 권한이 다르면 같은 명령도 다른 결과가 난다.' },
+        { title: '재시도 전', body: '메타데이터 파일 생성 실패와 서비스 시작 실패를 구분한다. 대상에 구성 일부가 만들어졌는지 확인하고 이전 세션의 재개 가능 여부와 백업 상태를 대조한다.' },
+      ],
+      refs: ['업그레이드와패치 002 · 2–18, 246–257쪽', '업그레이드와패치 003 · 1–5쪽'],
+    },
     group: '06 설치·업그레이드',
     title: '2506·2512 업그레이드 오류 (Deployment Center)',
     summary: '14.3.6 → 2506·2512를 Deployment Center로 검증할 때(2026-03~04) 난 오류와 조치입니다. 다음 버전 업그레이드 때 먼저 보세요.',
@@ -1174,6 +1533,16 @@ export const topics: Topic[] = [
   },
   {
     id: 'patch',
+    guide: {
+      title: '한 번의 패치를 역할별 완료표로 관리하기',
+      record: 'DEV 자료에는 ENT·AW·IDX·Dispatcher가 있고 STG에는 VOL, RES, TCR와 웹, IDE가 추가된다. DEV에서 성공한 순서만으로 STG 전체 반영을 판단할 수 없다.',
+      steps: [
+        { title: '준비', body: '기존 빌드, 적용 패치, 템플릿, 웹 패키지, 이미지 태그와 OS별 보완분을 적는다. 패치 대상이 아닌 로컬 설정까지 덮어쓰는지 비교한다.' },
+        { title: '적용', body: '기준 서버에서 만든 결과와 복제 대상의 역할 차이를 확인한다. ENT와 RES의 Pool 이름, TCR 연결, IDE 노드 정보, DIS 번역기 배정은 각각 보전한다.' },
+        { title: '기능 점검', body: '설치 버전 표시 외에 AW 재로그인 반복, Typed Global Search, Dispatcher와 자체 REST 기능을 재현한다. OS 의존 실행 파일의 호환성도 다시 확인한다.' },
+      ],
+      refs: ['업그레이드와패치 007 · 2–20, 21–50, 80–105쪽', '운영 합본 · 212–225쪽'],
+    },
     group: '06 설치·업그레이드',
     title: '패치 적용',
     summary: 'TC 패치(TEM Updates Manager)를 DEV → STG → PRD로 올리는 순서와 서버별 방법, 라이브러리 핫패치·마이크로서비스 패치입니다.',
@@ -1201,6 +1570,17 @@ export const topics: Topic[] = [
   },
   {
     id: 'os-upgrade',
+    guide: {
+      title: 'OS 교체 뒤 실행 환경이 달라진 곳 확인',
+      record: '공통 초기화 외에 ApacheDS·FSC 등 서비스 정의를 옮기는 절차가 남아 있다. 실행 파일을 보전해도 라이브러리, 서비스 유닛이나 예약 작업이 달라질 수 있다.',
+      steps: [
+        { title: '교체 전', body: '서비스별 실제 시작 명령, 실행 주체, 환경 파일, 마운트와 한도, crontab을 수집한다. 새 OS에서 유지할 것과 재생성할 것을 나눈다.' },
+        { title: '전환 후', body: '등록된 유닛과 부팅 시 활성 상태, 의존 마운트, 실제 JVM과 네이티브 라이브러리를 비교한다. tcserver가 준비 상태가 되지 않으면 glibc와 TcIdSortPath 조치 이력을 확인한다.' },
+        { title: '다음 부팅', body: '수동 기동 성공만으로 인계하지 않는다. 무인 기동 후 모니터링 수집, 첫 세션 할당과 스케줄의 단독 실행을 확인한다.' },
+      ],
+      example: { type: 'code', title: '교체 전후 동일한 항목을 비교', code: 'cat /etc/os-release\ngetconf GNU_LIBC_VERSION\nsystemctl list-unit-files --type=service | grep -Ei \'pool|fsc|tomcat|tcra|solr\'\nsystemctl show "$UNIT" -p FragmentPath -p LimitNOFILE -p After' },
+      refs: ['업그레이드와패치 008 · 1–45쪽', '운영 합본 · 219–225, 302–308쪽'],
+    },
     group: '06 설치·업그레이드',
     title: 'OS 교체 (RHEL 7.9 → 8.9)',
     summary: 'OS 메인터넌스 종료로 2025년에 진행한 작업입니다. 인프라가 RHEL 8.9 이미지로 디스크를 바꾸고, 이쪽은 서비스·마이크로서비스·crontab을 다시 올리는 하루짜리 작업표입니다.',
@@ -1217,7 +1597,7 @@ export const topics: Topic[] = [
         ['15 기능 점검', '', '운영'],
       ] },
       { type: 'steps', items: [
-        { title: '공통', body: '빌드 서버 known_hosts와 hosts 갱신 → rm -rf ~/Siemens → 빌드 서버 /home/infodba/startup을 받아 ./init_startup_scripts.sh <서버 유형>(“서비스 스크립트와 crontab”).' },
+        { title: '공통', body: '빌드 서버 known_hosts와 hosts 갱신 → 기존 사용자 설정 사본 보전 → 빌드 서버 /home/infodba/startup을 받아 ./init_startup_scripts.sh <서버 유형>(“서비스 스크립트와 crontab”).' },
         { title: 'ENT', body: 'TcIdSortPath 갱신 → 서비스 등록 → 리포트 스크립트 복사 → 마이크로서비스 이미지 untag 후 $TC_ROOT/microservices/<서비스>/<서비스>.tar를 docker image load로 다시 적재 → 태그·배포.' },
         { title: '웹', body: '서비스 등록 → Gateway 이미지 load → 레지스트리 인증(gcloud auth configure-docker) → tag·push·pull → docker stack deploy -c $TC_ROOT/container/gateway.yml tc → Management Console 서비스(TC_MgmtConsole-service를 /etc/init.d/mgmt_console로, RUN_AS_USER 수정).' },
         { title: 'RES·REST 웹·IDE·IDX', body: '서비스 등록, TcIdSortPath, crontab(“서비스 스크립트와 crontab”의 서버별 표).' },
@@ -1229,6 +1609,16 @@ export const topics: Topic[] = [
   },
   {
     id: 'install',
+    guide: {
+      title: 'Linux 설치 중 오류를 선행 조건별로 분류하기',
+      record: 'TEM과 Deployment Center 실습, DB별 설치가 한 PDF에 섞여 있다. 호스트 이름, 4544 연결, Docker 공간, ODBC와 POM, X11, AW 빌드 메모리 사례를 구분한다. 별도 001번에서 Windows·Oracle은 첫 장, Linux TEM은 139쪽, Deployment Center는 211쪽, STG 스크립트는 271쪽, AW는 285쪽부터다.',
+      steps: [
+        { title: '실행 환경', body: 'OS와 DB 종류, 제품판과 설치 도구를 먼저 적고 같은 조합의 기록을 고른다. 그래픽 실행 오류는 미디어 스캔과 DB 연결을 시작하기 전 단계에서 확인한다.' },
+        { title: '설치 단계', body: 'DB 파일 생성과 ODBC 연결을 통과했는지 확인한다. POM 설치 실패가 뒤따르면 첫 DB 오류부터 해결한다. 컨테이너 저장공간과 프론트엔드 빌드 메모리도 별도로 측정한다.' },
+        { title: '최소 시험', body: 'FSC와 서버 연결, 객체 생성·조회, AW 인증과 소형 첨부 등록을 확인한다. 성공한 설치 로그와 후속 사용자화 적용 전의 기본 구성을 기준본으로 남긴다.' },
+      ],
+      refs: ['설치 및 서버축소 005 · 2–79, 119–146, 197–215, 272–295쪽', '3. 설치 및 업그레이드 002 · 1–10쪽', '3. 설치 및 업그레이드 001 · 1–2, 139, 210–211, 271, 285쪽'],
+    },
     group: '06 설치·업그레이드',
     title: '새로 설치·구성할 때',
     summary: 'Deployment Center 설치 스크립트, Docker registry, Management Console 서비스 등록, BMIDE 배포 같은 구성 작업과 설치 오류 모음입니다.',
@@ -1255,6 +1645,16 @@ export const topics: Topic[] = [
   },
   {
     id: 'dev-env',
+    guide: {
+      title: '2606 로컬 빌드에서 실제 배포까지',
+      record: 'Visual Studio와 Windows SDK, x64 구성과 ITK 프로젝트 화면이 남아 있다. BMIDE 코드 생성과 로컬 컴파일, 실제 서버 로딩은 독립적으로 성공 여부를 확인한다.',
+      steps: [
+        { title: '로컬 기준', body: '대상 설치판에서 제공하는 헤더·라이브러리와 SDK, 컴파일러 버전, Debug 또는 Release 대상과 x64 여부를 기록한다. 다른 Teamcenter 설치본의 경로가 먼저 잡히지 않았는지 확인한다.' },
+        { title: '생성·빌드', body: '템플릿 의존성을 확인하고 생성 소스와 직접 수정한 소스를 구분한다. 생성 시점과 컴파일 로그, 링크 단계의 누락 심볼을 확인한 뒤 결과 파일 목록을 만든다.' },
+        { title: '배포 확인', body: '검증 서버에서 로딩한 라이브러리와 로컬 산출물을 대조한다. 확장이 실행되는 대표 Action을 호출하고 반환값과 서버 로그를 확인한다.' },
+      ],
+      refs: ['개발 합본 · 1–11쪽', '설치 및 서버축소 010 · 1–32쪽', '운영 합본 · 2–17쪽', '배포 합본 · 33–41쪽'],
+    },
     group: '06 설치·업그레이드',
     title: '개발 환경 (BMIDE·ITK)',
     summary: '공통 BMIDE 프로젝트(a2sp) 빌드 순서, CLI 빌드 스크립트, TC2606 ITK 개발환경 구성입니다.',
@@ -1279,6 +1679,16 @@ export const topics: Topic[] = [
   },
   {
     id: 'sizing',
+    guide: {
+      title: '산정표를 실제 검증 조건으로 옮기기',
+      record: '제안 단계의 서버 산정 자료와 실제 사양 조정 표는 목적이 다르다. 사용자 수가 같아도 대량 조회·검색·파일 변환·배치가 겹치는 비율에 따라 병목이 달라진다.',
+      steps: [
+        { title: '입력 기준', body: '등록 인원, 실제 업무 세션, 최고 동시 세션과 시간대별 작업량을 구분한다. 대형 첨부와 PDF 변환 수, 색인·보고 배치 시간도 같은 기간으로 맞춘다.' },
+        { title: '역할별 검산', body: 'ENT·RES의 가용 tcserver와 메모리, SQL 대기, VOL의 I/O, IDE 쿼리 지연, DIS의 대기열을 함께 기록한다. 한 노드가 빠졌을 때 남는 처리 여유도 본다.' },
+        { title: '비교 표본', body: '축소 전후의 요일·업무 조건을 맞춰 최초 응답과 지연 상위 구간을 비교한다. 제안서 수치를 현재 운영 용량이나 서비스 보장 수치로 사용하지 않는다.' },
+      ],
+      refs: ['아키텍처 합본 · 2–24, 29–42, 98–101쪽', '운영 합본 · 405–407쪽'],
+    },
     group: '06 설치·업그레이드',
     title: '사이징·튜닝 기준',
     summary: '테넌트별 서버 대수와 축소 운영 기준, Tomcat·Pool·Dispatcher 튜닝값, 사용자 증가 때 사양 산정 기준입니다.',
@@ -1310,6 +1720,16 @@ export const topics: Topic[] = [
   },
   {
     id: 'ai',
+    guide: {
+      title: '검색·임베딩·응답 생성을 따로 검증하기',
+      record: '실습 자료에서는 Ollama와 임베딩 모델, OpenSearch, TcFTSIndexer 및 Knowledge Base 설정이 이어진다. 모델이 실행돼도 대상 객체가 지식 검색에 들어갔는지는 별도 확인이 필요하다.',
+      steps: [
+        { title: '준비', body: '권한이 정해진 시험 문서에 고유한 문구를 넣고 원래 Teamcenter 검색에서 해당 문서와 개정을 찾는다. 시험 데이터와 운영 데이터를 섞지 않는다.' },
+        { title: '검색 확인', body: '색인 완료 뒤 대상 컬렉션과 문서 수를 확인한다. Knowledge Base의 대상과 임베딩 완료 여부를 확인하고 질문에 대응하는 원문이 실제 검색되는지 본다.' },
+        { title: '응답 평가', body: '원문과 개정에 맞는 답변인지, 변경 후 갱신되는지 확인한다. 같은 질문을 권한이 없는 역할에서도 시험해 제목과 본문이 노출되지 않는지 점검한다.' },
+      ],
+      refs: ['AI 합본 · 1–4, 12–20, 26–34쪽'],
+    },
     group: '07 Teamcenter AI',
     title: 'Teamcenter AI 검증 환경',
     summary: 'AWS GPU 서버에 Ollama·OpenSearch를 올려 Teamcenter 문서 Q&A를 시험한 기록(2026-09)과 운영 도입 전제 조건입니다.',
@@ -1338,12 +1758,22 @@ export const topics: Topic[] = [
   },
   {
     id: 'onenote-map',
+    guide: {
+      title: 'OneNote 변환 PDF에서 작업 원문 찾기',
+      record: '파일명 끝에 ‘전체’가 붙은 합본 안에서는 개별 문서마다 인쇄된 쪽 번호가 1부터 다시 시작한다. 아래 상세 절차의 합본 쪽수는 PDF 뷰어가 표시하는 처음부터의 순서다.',
+      steps: [
+        { title: '배포 예', body: 'Configuration 합본 137쪽에서 TC Jenkinsfile을 찾고 150쪽 속성, 155쪽 빌드, 177쪽 준비, 182쪽 제품 반영과 195쪽 후처리로 이동한다.' },
+        { title: '문제 발생 시', body: '배포 합본 60쪽 이후의 산출물별 로그와 에러_장애 합본 89~93쪽의 실패 기록을 연결한다. 작업일과 실행 환경이 일치하는 사례부터 비교한다.' },
+        { title: '설치 자료', body: '개별 파일은 폴더와 파일명 앞 세 자리 번호로 찾는다. 제목이나 첨부 아이콘만 남은 곳은 그 화면의 실제 값이나 적용 성공을 근거로 삼지 않는다.' },
+      ],
+      refs: ['운영 합본 · 1–30, 369–399쪽', 'Configuration 합본 · 134–204쪽', '배포 합본 · 41–62쪽', '에러_장애 합본 · 89–93쪽'],
+    },
     group: '08 원본 찾아가기',
     title: 'OneNote 원본 지도',
-    summary: '담당자 OneNote “Teamcenter(NEW)” 섹션별 쪽수와 내용, 이 사이트에서 이어지는 주제입니다.',
+    summary: '아래 표의 괄호는 기존 OneNote 메모 기준입니다. 상세 절차에는 Google Drive PDF의 파일 번호와 쪽수를 별도로 표시했습니다.',
     when: '사이트에 없는 세부(캡처·동영상·첨부)를 원본에서 찾을 때',
     blocks: [
-      { type: 'table', head: ['섹션 (쪽)', '내용', '사이트 주제'], rows: [
+      { type: 'table', head: ['기존 OneNote 섹션 (쪽)', '내용', '사이트 주제'], rows: [
         ['운영 (164)', '서비스 기동, Pool Manager, 인덱스, Dispatcher, Solr, Docker, Tomcat, 라이선스, 사용자, 세션, SSO, 모니터링, 메일, DR 전환, 사양 조정, 보안 조치', '02 매일 운영, 04 서버별 구성, DR 전환'],
         ['배포 (35)', '브랜치·핫픽스 전략, STG·운영 배포 방법, 컴포넌트별 배포, 수동 배포', '03 배포'],
         ['에러_장애 (81)', 'Pool Manager·Tomcat·Dispatcher·Docker·인덱서·AW 로그인·FSC·인터페이스·배포·설치·Rich Client·SSO 오류', '증상별 장애 목차, 배포 오류 모음'],
@@ -1365,22 +1795,32 @@ export const topics: Topic[] = [
   },
   {
     id: 'scope',
+    guide: {
+      title: '인계 서명 전에 닫아야 할 확인 항목',
+      record: '서비스 재배치 표와 인력·사양 표, 과거 DR 훈련표는 기준일이 다르다. 구성표의 수량과 훈련에서 기동한 수량이 다르면 기준 시점을 먼저 비교한다.',
+      steps: [
+        { title: '서버 수', body: '운영 VM 대장과 실제 서비스 목록을 대조한다. DIS의 번역기 배정과 TCR의 별도 Pool 유지 여부를 확인하고 공용 장비를 각 테넌트에 중복 합산하지 않는다.' },
+        { title: '담당 범위', body: '운영인력 표의 기준일과 현재 인력 변동, 승인·연락 역할을 대조한다. 배포와 장애 대응의 최종 보고 주체가 같은지 확인한다.' },
+        { title: '복구 범위', body: '최근 복제 훈련의 기준 데이터와 실제 소요 시간, 외부 인터페이스 통제 범위를 확인한다. 미결 건에는 확인 자료, 책임 역할, 확인 예정일을 함께 기록한다.' },
+      ],
+      refs: ['설치 및 서버축소 007 · 1–15, 96–110쪽', '설치 및 서버축소 009 · 85–109쪽', '운영 합본 · 405–410, 435–439쪽'],
+    },
     group: '08 원본 찾아가기',
     title: '이 자료의 범위와 한계',
     summary: '무엇을 읽고 옮겼는지, 무엇을 일부러 뺐는지, 원본에서도 확인되지 않은 것이 무엇인지 밝혀 둡니다.',
     when: '이 사이트 내용을 근거로 작업하기 전에',
     blocks: [
       { type: 'list', items: [
-        'Old 섹션을 뺀 16개 섹션, 약 920쪽을 한 쪽씩 열람한 메모를 바탕으로 처음부터 다시 썼습니다(2026-12-17).',
+        '기존 인계 메모와 Google Drive의 Teamcenter OneNote 변환 PDF를 대조했습니다. 20개 폴더의 합본 16개와 개별본 37개에서 본문을 추출했고, 업무별 근거는 각 상세 절차에 표시했습니다.',
         '공개 사이트라 IP·호스트명·도메인·계정·비밀번호·키·암호화 문자열·라이선스 키, 담당자 실명, 고객 환경 코드, 외부 고객사 이름은 넣지 않았습니다. 고객사는 L사, 계열사는 테넌트1~3으로 적었습니다.',
         '원본에 없는 값은 담당자에게 확인해 채웠고(아래 표), 그래도 모르는 값은 “확인 후 기입”으로 남겼습니다. 원본끼리 어긋나는 곳(DB 백업 시간 등)은 그대로 적었습니다.',
       ] },
-      { type: 'table', head: ['열어 봤지만 제목·요지만 옮긴 것', '이유'], rows: [
-        ['설치 섹션 1~62쪽 (Windows·Linux 설치 실습)', '개인 랩·프리세일즈 기록이라 L사 운영과 관계가 적음'],
+      { type: 'table', head: ['별도 확인 범위', '이유'], rows: [
+        ['Windows·Linux 설치 실습', '운영 적용 이력과 분리하고 설치 경로 및 장애 분류를 수록'],
         ['교육 슬라이드, BMIDE 공개 강좌', 'Siemens 교재라 위치만 안내'],
         ['아키텍처의 타사 사이징 제안, 제안서, Project 섹션', '다른 고객 정보'],
-        ['Jenkins 설정 가이드 슬라이드, Apache Directory Studio 사용법 등 이미지 위주 페이지', '이미지라 텍스트로 옮길 수 없음'],
-        ['웹 뷰어에서 로딩되지 않거나 동기화되지 않은 페이지', '열람 불가 (예: 14.3 → 2312 업그레이드, STG 축소 VOL 서버, DIS 업그레이드 일부)'],
+        ['Jenkins 설정 가이드 슬라이드, Apache Directory Studio 사용법 등 이미지 위주 페이지', '판독 가능한 화면과 변경 지점을 중심으로 정리'],
+        ['Drive 변환본 미확인', '설치 및 서버축소 004 Windows 설치, 문서백업 008 서비스 매뉴얼은 파일 크기 제한으로 이 판에서 제외했습니다.'],
         ['업그레이드 섹션 113~127쪽', '4장을 그대로 복사한 페이지'],
         ['기타 섹션의 개인 페이지', '인수인계와 무관한 개인 정보라 열람·기록하지 않음'],
       ] },

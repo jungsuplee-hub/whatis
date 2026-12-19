@@ -6,6 +6,7 @@ import { teamcenterReport } from './handover-report-data'
 
 const config: HandoverConfig = {
   brand: 'L사 TEAMCENTER',
+  topicPath: '#siemens/teamcenter-handover/',
   brandSub: '실무 인수인계',
   kicker: 'L사 TEAMCENTER HANDOVER',
   searchId: 'teamcenter-site-handover-search',
@@ -13,7 +14,7 @@ const config: HandoverConfig = {
   backLabel: '운영 가이드',
   coverEyebrow: 'L사 PLM · TEAMCENTER OPERATIONS HANDOVER',
   coverTitle: ['L사 Teamcenter', '실무 인수인계'],
-  coverLead: '담당자 OneNote “Teamcenter(NEW)” 회사 원본에서 Old 섹션을 뺀 16개 섹션, 약 920쪽을 한 쪽씩 읽고 처음부터 다시 정리했습니다. 서버 구성과 축소 이력, 매일 점검·자동 작업, 격주 배포와 Jenkins, 서버별 설정과 조치(Pool·웹·마이크로서비스·FMS·검색·Dispatcher·TcRA·SSO·인터페이스·DB·메일), 증상별 장애 목차와 DR, 업그레이드·패치·OS 교체를 이 현장 기준으로 담았습니다.',
+  coverLead: 'AW 로그인부터 파일 전송, 변환·검색, 배포와 DR까지 서버별 작업과 장애 사례를 다룹니다. 각 주제에는 OneNote 변환 PDF의 해당 쪽수와 현장에서 확인할 순서를 함께 실었습니다.',
   period: '2023.08–2026.12',
   firstId: 'env',
   startHere: [
@@ -21,7 +22,7 @@ const config: HandoverConfig = {
     { label: 'EVERY DAY', title: '평소 운영', desc: '서비스를 올리고 내리는 순서, 점검표, 격주 배포, 사용자 요청 처리.', ids: ['startstop', 'check', 'deploy-run', 'user-admin'] },
     { label: 'WHEN IT BREAKS', title: '문제가 생겼을 때', desc: '증상별 장애 목차, tcserver·배포 오류, DR 전환.', ids: ['error-map', 'pool', 'deploy-errors', 'dr'] },
   ],
-  homeNote: '공개 페이지라 담당자 실명·호스트명·IP·DB 접속 정보·비밀번호·고객 환경 코드는 넣지 않았습니다. 그림으로만 된 표는 역할과 수량만 옮겼습니다.',
+  homeNote: '과거 작업 당시의 구성과 현행 서버 배치는 다를 수 있습니다. 작업 대상과 변경 승인, 복구 기준을 먼저 확인하세요. 실제 접속값과 내부 식별 정보는 공개하지 않습니다.',
   groups,
   topics,
   report: teamcenterReport,

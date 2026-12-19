@@ -127,3 +127,60 @@
 @media print{.ph-report-card,.ph-report-toc{display:none}.ph-report-sec{break-inside:auto}.ph-report-sec h2{break-after:avoid}}
 
 .ph-product-nav{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.ph-product-nav button.active{background:var(--soft);border-color:#9cc4b8;color:#0d5a4e}.ph-product-nav button:focus-visible{outline:2px solid #126d65;outline-offset:2px}.ph-actions{align-items:center}.ph-actions>button{color:#52645e}@media(max-width:830px){.ph-product-nav{width:100%;gap:6px}.ph-product-nav button{flex:1 1 auto;justify-content:center;min-height:38px}.ph-actions{width:100%}}
+
+/* OneNote PDF 사례와 상세 절차 */
+.ph-cover-cta { display:flex; flex-wrap:wrap; gap:8px; align-items:center }
+.ph-cover-cta button {
+  display:inline-flex; align-items:center; gap:10px; padding:10px 14px;
+  border:1px solid #b3d7ca; background:#e6f1e8; color:#17443e;
+  border-radius:7px; font-size:13px; font-weight:800; text-align:left
+}
+.ph-cover-cta button+button { color:#f0faf6; background:transparent; border-color:#77a49c }
+.ph-cover-cta button:hover { background:#fff; color:#123e3c }
+.ph-page .ph-detail-jump {
+  display:flex; align-items:center; text-align:left; gap:8px; min-width:0;
+  color:var(--accent); padding:9px 0; border:none; background:none; font-size:13px; font-weight:750
+}
+.ph-detail-jump svg {flex:none}
+.ph-detail-jump:hover { text-decoration:underline }
+.ph-detail {
+  border-top:1px solid #cddfd7; margin-top:28px; padding-top:23px;
+  scroll-margin-top:165px; word-break:keep-all; overflow-wrap:anywhere
+}
+.ph-detail-label { font-size:12px; color:var(--accent); font-weight:800 }
+.ph-detail h2 { font-size:clamp(18px,2.1vw,23px); line-height:1.42; margin:4px 0 14px; letter-spacing:-.025em }
+.ph-detail h3 { font-size:15px; margin:16px 0 6px }
+.ph-observation { padding:13px 16px; border-left:3px solid #347d70; background:#f1f7f4; margin:12px 0; color:#33534c }
+.ph-observation strong { color:var(--accent); margin-right:10px; font-size:12px }
+.ph-detail .ph-steps {margin-top:8px}
+.ph-detail .ph-steps p {font-size:14px; color:#304d47; line-height:1.8}
+.ph-evidence { margin:14px 0; display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; font-size:12.5px; color:var(--sub) }
+.ph-evidence span { background:#f4f6f6; padding:3px 7px; border-radius:5px; font-variant-numeric:tabular-nums }
+.ph-example-note,.ph-detail-count { color:var(--sub); font-size:12.5px; margin:12px 0 5px }
+.ph-detail-link { display:inline-flex; gap:6px; align-items:center; font-size:13px; font-weight:bold; color:var(--accent); text-decoration:none }
+.ph-detail-link:hover { text-decoration:underline }
+.ph-detail-tools { display:flex; flex-wrap:wrap; gap:8px }
+.ph-detail-tools select,.ph-detail-tools button,.ph-detail-tools input {
+  min-width:0; max-width:100%; background:#fff; border-radius:6px;
+  padding:9px 12px; color:var(--ink); font:inherit; border:1px solid #bccfc8
+}
+.ph-detail-tools input { flex:1 1 200px }
+.ph-detail-tools button { color:var(--accent); background:var(--soft); font-weight:700 }
+.ph-detail-index summary { cursor:pointer; color:var(--accent); font-size:13px; font-weight:bold; padding:8px 0 }
+.ph-detail-index button { display:block; width:100%; border:0; border-bottom:1px solid var(--line); text-align:left; background:none; font-size:13px; padding:9px }
+.ph-detail-index button:hover { background:var(--soft) }
+@media (max-width:560px) {
+  .ph-detail-tools select { flex:1 1 100% }
+  .ph-detail-tools input { flex:1 1 120px; font-size:13px }
+  .ph-detail .ph-steps li { gap:9px }
+}
+@media print {
+  .ph-detail-tools, .ph-detail-index,.ph-detail-jump,.ph-cover-cta,.ph-detail-link {display:none!important}
+  .ph-detail h2,.ph-detail h3,.ph-detail-label,.ph-example-note {break-after:avoid}
+  .ph-detail .ph-steps li,.ph-evidence,.ph-observation,.ph-report tr {break-inside:avoid}
+  .ph-detail .ph-steps {display:block}
+  .ph-detail .ph-steps li {margin-top:9px}
+}
+.ph-report .ph-report-download{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:10px 16px;border-radius:7px;background:#145e60;color:#fff;font-size:14px;font-weight:750;text-decoration:none}
+.ph-report .ph-report-download:hover,.ph-report .ph-report-download:focus-visible{background:#0d4649;text-decoration:underline}
+@media print{.ph-report .ph-report-download{display:none}}

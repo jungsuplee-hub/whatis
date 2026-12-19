@@ -15,6 +15,13 @@ export type Topic = {
   summary: string
   when: string
   related?: string[]
+  guide: {
+    title: string
+    record: string
+    steps: { title: string; body: string }[]
+    example?: Extract<Block, { type: 'code' }>
+    refs: string[]
+  }
   blocks: Block[]
   source: string[]
 }
@@ -24,11 +31,13 @@ export type ReportSection = {
   no: string
   title: string
   asks: string[]
+  evidence: string[]
   related?: string[]
   blocks: Block[]
 }
 
 export type HandoverReport = {
+  pdfFile: string
   kicker: string
   title: string
   lead: string
