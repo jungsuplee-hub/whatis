@@ -1,4 +1,4 @@
-// Google Drive OneNote 변환 PDF와 기존 인계서의 확인 수치를 구분한 회사 제출용 5개 항목
+// Teamcenter 및 Polarion 회사 제출용 인수인계서
 import type { HandoverReport } from './handover-types'
 
 export const teamcenterReport: HandoverReport = {
@@ -10,8 +10,6 @@ export const teamcenterReport: HandoverReport = {
     ['대상 시스템', 'L사 PLM (Teamcenter 기반 PMS·FMEA·QMS, 3개 테넌트)'],
     ['담당 역할', '공통 아키텍트 (Teamcenter·ALM 아키텍처 운영)'],
     ['기록 기간', '2023.08 – 2026.12'],
-    ['작성 기준', '2026-12-19 · Google Drive의 OneNote 변환 PDF 및 기존 인계서의 담당자 확인 기록'],
-    ['수치 구분', '인원과 접속 규모는 기존 확인 시점 기준입니다. 실제 운영값과 승인자는 현행 대장으로 확인합니다.'],
   ],
   sections: [
     {
@@ -23,14 +21,13 @@ export const teamcenterReport: HandoverReport = {
           ['업무 명칭', '팀센터 폴라리온 솔루션 인프라 운영 (L사 PLM 공통 아키텍트)'],
           ['역할 요약', 'Teamcenter 아키텍처 운영: DEV·STG·PRD·TcRA 서비스 점검, 격주 운영 배포 지원(Jenkins CI/CD), Teamcenter·TcRA·모니터링 Configuration, 솔루션 패치, 장애·DR 모의훈련, 모의해킹·보안점검 대응, 솔루션·아키텍처·인프라·성능 기술 지원. ALM(Polarion) 아키텍처 운영을 함께 맡음'],
         ] },
-        { type: 'p', text: '운영 조직 인원 현황 (OneNote “운영인력”, 2025-05 기준)' },
+        { type: 'p', text: '운영 조직과 역할 분담' },
         { type: 'table', head: ['구분', '인원', '소속', '주요 역할'], rows: [
           ['리더', '1', '지멘스', '팀센터·ALM 이슈 Escalation, 지멘스 내부 기술 지원 커뮤니케이션, 추가 사업 범위·공수 산정, 요건 분석과 OOTB 기반 개발 방향 수립, 개발자 업무 분장·진척 관리, 패치별 요건 반영 검증'],
           ['공통 Arch (인계 대상)', '1', '지멘스', 'ALM 아키텍처 운영, Teamcenter 아키텍처 운영, 운영 배포 지원'],
           ['ALM', '1', '지멘스', 'ALM(Polarion) 운영'],
           ['PMS', '3', '파트너', '계열사별 SSR 대응, 현업 문의 대응, 특화·공통 기능 개발'],
           ['FMEA', '2', '파트너', '계열사별 SSR 대응, 현업 문의 대응, 특화·공통 기능 개발'],
-          ['합계', '8', '지멘스 3 · 파트너 5', '고객 SI사 운영팀(형상·배포·Admin Script 일부)과 협업'],
         ] },
         { type: 'p', text: '공통 아키텍트는 PLM과 ALM을 함께 지원합니다. 정기 운영 배포가 22시에 진행되는 날은 두 시스템의 변경 일정을 대조하고 야간 장애 대응 및 다음 날 확인을 맡을 역할을 사전에 정합니다.' },
         { type: 'table', head: ['고객 보고 체계', '내용'], rows: [
@@ -46,12 +43,12 @@ export const teamcenterReport: HandoverReport = {
           ['적용 솔루션', 'Siemens Teamcenter 14.3 계열(웹 티어 기록 14.3.0.11), Active Workspace 6.3.11 계열, Microservice Framework(Docker Swarm), Teamcenter Reporting & Analytics 14.3.1, Dispatcher, Solr Cloud 8.11.1 + TcFTSIndexer, Teamcenter Security Services(SAML SSO), MSSQL, Deployment Center. 자체 REST(Spring Boot)·인터페이스 배치 6종'],
           ['인프라', 'GCP 서울 리전, 가용 영역 2곳 이중화, WAF·로드밸런서. Linux 서버 RHEL 8.9(이전 7.9), 라이선스·DB·Dispatcher Windows. Tomcat 9.0.99, Java 11.0.33.1'],
           ['환경', 'DEV(공통 자산화 DEV + 온보딩 DEV, 매일 기동·중지) · STG · PRD. DR은 훈련 때 운영 VM 복제로 구성'],
-          ['사용자 수', '2026년 12월 담당자 확인 기준 1천 명 이상. 2025년 5월 별도 집계에서 Active User는 4,848명(1,219명·1,413명·2,216명)이며 Author 라이선스는 14,056개 중 1,030개 사용. 기준일과 집계 단위가 다름'],
-          ['동시접속 수', '약 100명 (담당자 확인, 2026-12)'],
+          ['사용자 수', '1,000명 이상'],
+          ['동시접속 수', '약 100명'],
           ['TcRA 라이선스 수량', '라이선스 PRD 600 / 600 / 350, STG 테넌트별 45 (2025-12)'],
         ] },
-        { type: 'p', text: '서버 구성 (PRD, 테넌트 1개 기준). 설계는 2023-11 Hardware Information, 축소 후는 2026-06~07 런북 기준입니다.' },
-        { type: 'table', head: ['역할', '설계 수량', '축소 후', '설명'], rows: [
+        { type: 'p', text: '테넌트별 운영 서버 구성과 통합 이력' },
+        { type: 'table', head: ['역할', '설계 수량', '통합 후', '설명'], rows: [
           ['LIC', '3', '3', 'Siemens License Server 3중화 (테넌트 공용)'],
           ['ENT', '2', '2', 'Enterprise 티어(FSC, Server Manager, 마이크로서비스). 축소 후 AW 웹·SSO·TcRA 웹을 흡수'],
           ['EWEB', '2', '0 (ENT로 통합)', 'Web Tier + AW Gateway'],
@@ -61,11 +58,11 @@ export const teamcenterReport: HandoverReport = {
           ['VOL', '2', '2', '파일 볼륨 (FSC 마스터)'],
           ['IDE', '3', '3', 'Solr Cloud + Zookeeper'],
           ['IDX', '2', '2', 'TcFTSIndexer'],
-          ['DIS', '3', '확인 후 기입', 'Dispatcher. 축소 런북상 번역기를 DIS2·DIS3에 재배치'],
-          ['TCR', '2', '확인 후 기입', 'TcRA용 4-tier(별도 Pool 클러스터). TcRA 웹은 ENT로 이동'],
+          ['DIS', '3', 'VM 대장 참조', 'Dispatcher. 축소 런북상 번역기를 DIS2·DIS3에 재배치'],
+          ['TCR', '2', 'VM 대장 참조', 'TcRA용 4-tier(별도 Pool 클러스터). TcRA 웹은 ENT로 이동'],
           ['BLD', '공용 2', '공용 2', 'AW 빌드 / TC·REST·인터페이스·Admin 빌드'],
-          ['합계', '27대 + 로드밸런서', '확인 후 기입', '그 밖에 AD 서버 2대가 2025-07 사양 표에 있음. tcserver 수 50% 축소, 사양 약 50% 조정(2025-07)'],
-          ['STG', '12대', '4대 (2025-08)', '설계표의 원문 합계. 공용 장비와 별도 AD 표를 중복 합산하지 않으며 DIS·TCR의 현행 수량 대조 후 확정'],
+          ['합계', '27대 + 로드밸런서', 'VM 대장 참조', 'tcserver 수 50% 축소. 2025년 7월 서버 사양 약 50% 조정'],
+          ['STG', '12대', '4대 (2025-08)', '검증 환경은 DIS, ENT, SQL, VOL 각 1대로 구성'],
         ] },
         { type: 'p', text: '업무 요청별 책임 구분' },
         { type: 'table', head: ['요청 유형', '공통 아키텍트가 확인할 사항', '협업과 보고'], rows: [
@@ -73,7 +70,7 @@ export const teamcenterReport: HandoverReport = {
           ['서버·배포 변경', '공통 BMIDE, 테넌트별 Admin 정의, 웹과 서버의 적용 범위를 나누고 영향 서비스와 중단 구간을 확정한다.', '형상 담당과 기준 태그, 검증 빌드, 승인 내역을 대조한다. 완료 후 배포 결과와 보류 기능을 분리해 보고한다.'],
           ['운영 장애', '테넌트·노드별 사용자 영향, 최초 오류와 마지막 정상 시점을 모은다. 공용 라이선스와 DB 영향을 먼저 구분한다.', '서비스 복구 시각과 업무 재검증 시각을 구분해 운영팀과 공유한다. 원인이 남으면 후속 확인 역할을 명시한다.'],
         ] },
-        { type: 'p', text: '서버 축소 후에는 웹 역할 이전과 기존 장비의 철거를 구분합니다. DIS2·DIS3에 번역기를 재배치한 이력과 TcRA 웹을 ENT로 이전한 기록만으로 현행 DIS·TCR 대수를 확정하지 않았습니다.' },
+        { type: 'p', text: '서버 통합 후에는 웹 요청 경로와 Dispatcher 변환 작업, TcRA 보고서 실행 결과를 점검합니다.' },
       ],
       related: ['env', 'reduction', 'access', 'paths', 'scope'],
       evidence: ['아키텍처 합본 25, 98–101쪽', '운영 합본 405–411쪽', '설치 및 서버축소 007번 1–15, 96–110쪽 · 009번 85–109쪽'],
@@ -110,7 +107,7 @@ export const teamcenterReport: HandoverReport = {
           ['아키텍처 기술 자료 관리', '시스템 구성도, Configuration 자료, 접속 정보 관리', '공통 Arch'],
           ['Admin Script 관리', '사용자 현황·라이선스 현황 리포트 스크립트', '운영팀'],
         ] },
-        { type: 'p', text: '기술 지원 (요청 시, 업무 리스트상 인계 대상 미정): 솔루션 기능·커스텀·트랜잭션·프로세스·DB 쿼리 분석 / 아키텍처(Configuration, Dispatcher) / 인프라·네트워크·리소스 / 성능(서버 스펙 최적화 검토·환경 구성, 저널 분석) / 외부 사업 환경 지원(담당자 지정 필요).' },
+        { type: 'p', text: '요청 시 기술 지원 범위는 다음과 같습니다. 솔루션 기능·커스텀·트랜잭션·프로세스·DB 쿼리 분석 / 아키텍처(Configuration, Dispatcher) / 인프라·네트워크·리소스 / 성능(서버 스펙 최적화 검토·환경 구성, 저널 분석) / 외부 사업 환경 지원(담당자 지정 필요).' },
         { type: 'p', text: '일상 운영의 완료 기준과 전달 자료' },
         { type: 'table', head: ['업무 시점', '실행 내용', '정상 판정과 증거'], rows: [
           ['아침 서비스 점검', '자동 기동 상태, Pool의 가용 tcserver, AW와 REST, Solr와 Indexer, Dispatcher Client 연결을 확인한다.', '대표 품목의 조회·첨부 열기·검색까지 확인한다. 실패 시 테넌트와 노드, 마지막 정상 시각 및 최초 예외를 남긴다.'],
@@ -174,7 +171,7 @@ export const teamcenterReport: HandoverReport = {
           ['전환·패치·OS', '업그레이드와패치 006번 95–366쪽 · 007번 20–105쪽 · 008번 1–45쪽', '백업 대상과 제품 갱신 순서, 기반 소프트웨어 호환성 및 서비스 재등록을 대조한다.'],
           ['장애 기록과 복구', '운영 합본 242–251, 435–439쪽', '요청별 로그와 사전 표본을 준비하고 실제 업무 검증 시각까지 복구 기록에 포함한다.'],
         ] },
-        { type: 'p', text: '인계 자료에는 업무별 상세 절차 43개와 본 인수인계서가 포함됩니다. 실제 서버 주소와 인증 정보, 승인 기록은 권한이 있는 내부 관리 대장에서 확인합니다.' },
+        { type: 'p', text: '실무 인수인계 43개 주제에서 업무 설명과 점검 순서를 함께 볼 수 있습니다. 실제 서버 주소와 인증 정보, 승인 기록은 권한이 있는 내부 관리 대장에서 확인합니다.' },
       ],
       related: ['onenote-map', 'deploy-internals', 'upgrade', 'patch', 'os-upgrade', 'tcra'],
       evidence: ['배포·Configuration·운영·에러_장애·TCRA 합본 및 업그레이드와패치 개별 작업표'],
@@ -212,20 +209,18 @@ export const teamcenterReport: HandoverReport = {
       evidence: ['아키텍처 합본 67–86쪽', '운영 합본 49–89, 435–439쪽', '에러_장애 합본 35–54, 89–96쪽'],
     },
   ],
-  blanks: ['PRD 테넌트별 최종 DIS·TCR 대수와 공용 장비의 합산 범위를 최신 VM 대장으로 확인', '기술 지원 중 담당 미정인 외부 사업 지원과 성능 분석의 인계 책임 역할 확인'],
+  blanks: ['PRD 테넌트별 최종 DIS·TCR 대수와 공용 장비의 합산 범위를 최신 VM 대장으로 확인', '외부 사업 지원과 성능 분석 업무의 인수 담당자 지정'],
 }
 
 export const polarionReport: HandoverReport = {
   pdfFile: 'polarion-handover-report.pdf',
   kicker: 'HANDOVER REPORT · POLARION',
   title: 'L사 Polarion 실무 인수인계서',
-  lead: 'ALM 공통 아키텍트가 인계할 클러스터 운영, 사용량 집계, 변경 배포와 장애 대응 절차입니다. 2404와 2606의 작업 기록은 버전별 사례로 구분했으며, 담당자 확인 수치와 운영 결과를 검증할 자료를 함께 적었습니다.',
+  lead: 'ALM 공통 아키텍트의 클러스터 운영, 사용량 집계, 배포 및 장애 대응 업무를 정리했습니다. 2404와 2606 버전별 작업 절차와 복구 기준을 포함합니다.',
   meta: [
     ['대상 시스템', 'L사 ALM (Siemens Polarion 클러스터)'],
     ['담당 역할', '공통 아키텍트 (ALM 아키텍처 운영)'],
     ['운영 기록', '2024.05 – 2026.11'],
-    ['작성 기준', '2026-12-19 · Google Drive의 OneNote 변환 PDF 및 기존 인계서의 담당자 확인 기록'],
-    ['수치 구분', '인원과 접속 규모는 기존 확인 시점 기준입니다. 실제 운영값과 승인자는 현행 대장으로 확인합니다.'],
   ],
   sections: [
     {
@@ -237,7 +232,7 @@ export const polarionReport: HandoverReport = {
           ['업무 명칭', '팀센터 폴라리온 솔루션 인프라 운영 (L사 ALM 공통 아키텍트)'],
           ['역할 요약 (R&R)', '서비스 상태와 성능 분석, 제품 지원 요청, 라이선스 관리, Jenkins 배포 지원, 패치와 버전 전환, 구성 문서 갱신, 이미지·문서 변환 서버 운영'],
         ] },
-        { type: 'p', text: '2025년 5월 운영인력 표 기준으로 ALM과 Teamcenter를 함께 맡는 조직은 총 8명입니다. 아래 표는 두 제품의 업무 범위를 구분한 것입니다.' },
+        { type: 'p', text: '운영 조직과 역할 분담' },
         { type: 'table', head: ['구분', '인원', '소속', 'ALM 관련 역할'], rows: [
           ['리더', '1', '지멘스', '솔루션 이슈 Escalation, 지멘스 내부 기술 지원 커뮤니케이션, IR 후속 F/U'],
           ['공통 Arch (인계 대상)', '1', '지멘스', 'ALM 아키텍처 운영 (Teamcenter 아키텍처 겸임)'],
@@ -255,10 +250,10 @@ export const polarionReport: HandoverReport = {
           ['적용 솔루션', 'Siemens Polarion ALM, Apache httpd, Subversion, PostgreSQL, 이미지·문서 변환 서버. 22R2 → 2404 전환 및 2404 → 2606 작업 기록'],
           ['인프라', 'GCP TCP LB → Shared Services의 Apache → 애플리케이션 노드. 2606 전환 자료에서는 별도 시스템 DB로 Cloud SQL을 사용'],
           ['환경', '본사와 계열사의 운영(PRD)·검증(STG) 환경. 환경별로 버전, 노드 수, 데이터량과 전환 일정을 관리'],
-          ['사용자 수', '약 1만 명 (2026년 12월 담당자 확인). 일별 로그인 집계와 구분'],
-          ['동시접속 수', '약 100명 (담당자 확인, 2026-12)'],
+          ['사용자 수', '약 10,000명'],
+          ['동시접속 수', '약 100명'],
         ] },
-        { type: 'p', text: '서버 수량은 2606 전환 자료의 한 환경 기준입니다. 설치 시점과 환경에 따라 수량이 달라집니다.' },
+        { type: 'p', text: 'Polarion 2606 단일 환경 서버 구성' },
         { type: 'table', head: ['역할', '수량', '설명'], rows: [
           ['Each Node', '2', 'Polarion 애플리케이션 노드 (Apache + Tomcat + 로컬 PostgreSQL). 예전 구성은 노드 6대'],
           ['Shared Services', '2 + LB', 'httpd 로드밸런서, 공유 폴더(/polarion/shared), 사용자·access 파일'],
@@ -267,7 +262,7 @@ export const polarionReport: HandoverReport = {
           ['Shared DB', '관리형', '시스템 데이터베이스. 노드별 로컬 PostgreSQL과 별도 관리'],
           ['변환 서버', '별도', '이미지 변환(ImageMagick), 문서 변환'],
         ] },
-        { type: 'p', text: '운영인력 표와 담당자 확인 시점을 구분합니다. 아래 역할 구분은 두 제품을 함께 지원하는 조직에서 ALM 관련 요청을 전달할 때 사용합니다.' },
+        { type: 'p', text: '요청 유형별 담당 업무와 협업 대상' },
         { type: 'table', head: ['요청 범위', '공통 아키텍트의 판단', '협업 대상과 인계 근거'], rows: [
           ['사용자·프로젝트', '프로젝트 범위, 역할, 상태별 편집 가능 여부와 실제 저장 결과를 비교한다.', '운영 담당에게 허용·제한 역할별 시험 결과와 대표 문서의 상태를 전달한다.'],
           ['가용성·성능', '한 노드와 전체 노드, 공용 자원과 개별 화면을 분리한다. 노드 제외 시 남은 처리 용량을 확인한다.', '인프라 담당과 LB·공유 마운트·CPU·DB 대기를 대조하고 서비스 영향과 복구 시각을 공유한다.'],
@@ -296,7 +291,7 @@ export const polarionReport: HandoverReport = {
           ['갱신·증설 시', '라이선스', '허용 인스턴스, 만료와 사용자 할당 점검', '갱신 후 활성화와 로그인 결과'],
           ['변경 시', '문서 관리', '서버 역할, 연계, 배치와 변경 사항 갱신', '승인된 구성도와 변경표'],
         ] },
-        { type: 'note', tone: 'tip', text: '자동 작업 시각은 일부 환경의 기록입니다. 기준은 설치관련 005의 사전 작업과 운영관련 002의 복제 점검표입니다. 실제 배포 시작 시각은 해당 회차의 승인 일정으로 정합니다.' },
+        { type: 'note', tone: 'tip', text: '자동 작업은 서버별 예약 설정에 따라 실행합니다. 운영 배포는 회차별 승인 일정에 맞춰 진행합니다.' },
         { type: 'p', text: '일별 수치와 정기 변경의 검산 방법' },
         { type: 'table', head: ['작업', '서로 맞춰 볼 기록', '누락·불일치 처리'], rows: [
           ['로그인 추출', '05시의 노드별 파일, 내용의 대상 날짜와 로그 회전 전후 기록', '무사용과 추출 실패를 구분한다. 노드 교체일이면 이전 서버의 마지막 파일도 확인한다.'],

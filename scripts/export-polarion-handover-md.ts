@@ -120,7 +120,7 @@ function exportHandbook({ product, groups, topics, report }: Handbook) {
   }
   const site = [
     `# L사 ${name} 실무 인수인계`, '',
-    `> [${name} 웹 페이지](${web}) · [업무별 상세 절차](${web}-handover/procedures) · [인수인계서 5개 항목](${formFile})` +
+    `> [${name} 실무 인수인계](${web}) · [인수인계서 5개 항목](${formFile})` +
       (isPl ? ' · [전체 PDF 자료별 정리](polarion-pdf-index.md)' : ''), '',
     '원문 기록은 Google Drive의 OneNote 변환 PDF에서 확인한 사례입니다. 점검 순서와 조회 예시는 해당 기록을 바탕으로 작성했습니다. 합본은 PDF 뷰어 기준이고 세 자리 번호는 개별 파일의 번호입니다.',
     '', '## 목차', '',
@@ -153,10 +153,10 @@ function exportHandbook({ product, groups, topics, report }: Handbook) {
     form.push('', `## ${s.no}. ${s.title}`, '', '> **작성 항목**　' + s.asks.join(' / '), '', blocks(s.blocks), '',
       '**OneNote 변환 PDF**', '', ...s.evidence.map(r => '- ' + r), '', '**관련 실무 주제**', '', ...links(s.related, handbookFile))
   }
-  if (report.blanks.length) form.push('', '## 확인 후 기입할 항목', '', ...report.blanks.map(b => '- [ ] ' + b))
+  if (report.blanks.length) form.push('', '## 인계 시 확인 사항', '', ...report.blanks.map(b => '- [ ] ' + b))
   writeFileSync('docs/' + handbookFile, site.join('\n') + '\n')
   writeFileSync('docs/' + formFile, form.join('\n') + '\n')
-  console.log(`${name} · ${groups.length}개 영역 · ${topics.length}개 상세 절차 · 회사 제출용 ${report.sections.length}개 항목`)
+  console.log(`${name} · ${groups.length}개 영역 · ${topics.length}개 주제 · 회사 제출용 ${report.sections.length}개 항목`)
 }
 
 mkdirSync('docs', { recursive: true })

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, ChevronDown, LibraryBig, Search } from 'lucide-react'
+import { ArrowRight, ChevronDown, Search } from 'lucide-react'
 import { topics } from './polarion-handover-data'
 import { pdfFolders, pdfRanges } from './polarion-pdf-data'
 import './polarion-pdf.css'
@@ -14,18 +14,6 @@ const library = pdfFolders.map(({ folder, files }) => ({
     text: [folder, f.no, f.name, ...f.notes.map(n => n[1])].join(' ').toLowerCase(),
   })),
 }))
-const all = library.flatMap(group => group.files)
-const pages = all.reduce((sum, file) => sum + file.count, 0).toLocaleString('ko-KR')
-
-export function PdfShortcut() {
-  return <a className="pl-library" href={path + 'onenote-map'}>
-    <LibraryBig size={23} aria-hidden="true" />
-    <div><span>PDF INDEX</span><strong>전체 PDF 자료별 정리</strong>
-      <p>{library.length}개 폴더 · 개별본 {all.length}개 · {pages}쪽</p>
-    </div>
-    <ArrowRight size={18} aria-hidden="true" />
-  </a>
-}
 
 export default function PolarionPdfGuide({ search }: { search?: string }) {
   const [folder, setFolder] = useState('')
@@ -65,7 +53,7 @@ export default function PolarionPdfGuide({ search }: { search?: string }) {
       <h3>{g.folder}<small>{g.files.length}개</small></h3>
       {g.files.map(f => {
         const shown = expanded.has(f.key)
-        const id = 'pl-pdf-' + library.findIndex(x => x.folder === g.folder) + '-' + f.no
+        const id = (search ? 'pl-pdf-match-' : 'pl-pdf-') + library.findIndex(x => x.folder === g.folder) + '-' + f.no
         return <div className="pl-pdf-file" key={f.key}>
           <button type="button" className="pl-pdf-toggle" aria-expanded={shown} aria-controls={id} onClick={() => toggle(f.key)}>
             <span>{f.no}</span><strong>{f.name}</strong><small>{f.count}쪽</small><ChevronDown size={15} aria-hidden="true" />

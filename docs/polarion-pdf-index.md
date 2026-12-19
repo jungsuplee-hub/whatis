@@ -208,7 +208,7 @@
 
 **관련 실무 주제**
 
-- [인계 때 다시 확인할 사항](polarion-site-handover.md#scope)
+- [운영 현황과 인계 범위](polarion-site-handover.md#scope)
 
 <a id="folder-1-012"></a>
 
@@ -1590,7 +1590,7 @@
 
 **관련 실무 주제**
 
-- [인계 때 다시 확인할 사항](polarion-site-handover.md#scope)
+- [운영 현황과 인계 범위](polarion-site-handover.md#scope)
 
 [폴더 목록으로 돌아가기](#자료-찾기)
 

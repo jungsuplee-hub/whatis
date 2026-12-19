@@ -1,14 +1,3 @@
-.pl-library {
-  display:flex; gap:16px; align-items:center; margin-top:14px; padding:17px 20px;
-  background:#e9f5ef; border:1px solid #bddbce; border-radius:10px;
-  text-decoration:none; color:var(--accent);
-}
-.pl-library:hover, .pl-library:focus-visible { background:#def0e6; border-color:#81b5a0 }
-.pl-library svg { flex:none }
-.pl-library div { flex:1; min-width:0 }
-.pl-library span { display:block; font-size:10px; font-weight:800; letter-spacing:.1em }
-.pl-library strong { display:block; font-size:17px; color:var(--ink) }
-.pl-library p { margin:2px 0 0; font-size:13px; color:#365d55 }
 .pl-pdf { margin:22px 0; font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
 .pl-pdf h2 { font-size:18px }
 .pl-pdf-filters { display:flex; gap:10px; flex-wrap:wrap }

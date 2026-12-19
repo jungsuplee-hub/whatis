@@ -1,7 +1,7 @@
 // L사 Teamcenter 실무 인수인계 자료 (2026-12-17 전면 재작성)
 // 출처: 담당자 OneNote "Teamcenter(NEW)" 회사 원본 — Old 섹션을 뺀 16개 섹션(약 900쪽)을 한 쪽씩 열람한 메모
 // 공개 페이지이므로 IP·호스트명·도메인·계정·비밀번호·암호화 문자열·담당자 실명·고객 환경 코드는 넣지 않는다.
-// 원본에 없는 값은 지어내지 않고 “확인 후 기입”으로 남긴다. 원본끼리 날짜가 어긋나는 곳은 그대로 밝힌다.
+// 서버 수량은 설계 내역과 운영 대장을 구분한다.
 
 import type { Topic } from './handover-types'
 
@@ -32,7 +32,7 @@ export const topics: Topic[] = [
         ['PRD', '운영. 테넌트마다 서버 세트가 따로 있고 라이선스 서버 3대는 함께 씁니다.'],
         ['DR', '상시 DR 환경 대신, 훈련 때 운영 VM을 복제해 만드는 방식으로 바뀌었습니다(“DR 전환”, “복제 VM 정상화” 참고).'],
       ] },
-      { type: 'table', head: ['서버', 'OS', '역할', '도는 서비스 (축소 후 PRD)'], rows: [
+      { type: 'table', head: ['서버', 'OS', '역할', '운영 서비스 (통합 후 PRD)'], rows: [
         ['LIC ×3', 'Windows', 'Siemens License Server 3중화 (테넌트 공용)', '28000 (saltd 28001)'],
         ['ENT ×2', 'Linux', 'Enterprise 티어 + AW 웹 (2026년 EWEB 흡수)', 'pool_manager, fsc, Docker Swarm 마이크로서비스(Gateway 포함), tomcat(AW·tc), tomcatsso + apacheds(SSO), tcra(TcRA 웹), mgmt_console'],
         ['RES ×2', 'Linux', 'REST용 Enterprise 티어 + REST 웹 (2026년 RWEB 흡수)', 'pool_manager, fsc, tomcat-rest(REST·Non-SSO /tc, 9080), 인터페이스 스케줄러, mgmt_console'],
@@ -41,8 +41,8 @@ export const topics: Topic[] = [
         ['IDE ×3', 'Linux', '검색 엔진', 'Solr Cloud 8983 + Zookeeper 2181'],
         ['IDX ×2', 'Linux', '인덱서', 'TcFTSIndexer (1번 서버에서만 실행)'],
         ['DIS · 설계 3대', 'Windows', 'Dispatcher', '설계상 1번 Scheduler·Module·Client, 2·3번 Module·Client. 축소 후 실제 대수와 번역기 배정은 운영 대장 확인'],
-        ['TCR', 'Linux', 'TcRA용 4-tier (별도 Pool 클러스터 TcClusterTCR)', '축소 후 TcRA 웹(tcra)은 ENT로 옮겨졌습니다. TCR 서버 유지 여부는 확인 후 기입'],
-        ['AD ×2', 'Windows', '도메인 서버', '2025-07 사양 조정 표에만 나옴. 용도 확인 후 기입'],
+        ['TCR', 'Linux', 'TcRA용 4-tier (별도 Pool 클러스터 TcClusterTCR)', 'TcRA 웹은 ENT로 이전. TCR 운영 대수는 VM 대장 참조'],
+        ['AD ×2', 'Windows', '도메인 서버', '도메인 서비스 구성은 2025년 7월 사양 조정표 참조'],
         ['빌드 서버 ×2', 'Linux', '공용 Build·Deployment', 'AW 빌드용 1대, TC·REST·인터페이스·Admin 빌드용 1대 (“Jenkins 파이프라인” 참고)'],
       ] },
       { type: 'list', items: [
@@ -153,7 +153,7 @@ export const topics: Topic[] = [
         { title: 'Dispatcher 정리', body: '번역기 재배치(“Dispatcher” 참고). 확인 파일: asyncservice.bat, Service.properties, config1_dcproxy.pwf·email.pwf, 커스텀 DLL(libA2*), translator.xml, midtierservers.properties. DIS의 TEM Configuration Manager에서 4-tier 주소를 통합된 웹 서버로 바꿉니다.' },
         { title: '주변 정리', body: 'Rich Client Organization › 사이트의 SOA URL(디스패처용 tcsoa)을 새 서버로 바꾸고, Jenkins Credentials의 서버 정보를 갱신합니다.' },
       ] },
-      { type: 'note', tone: 'warn', text: '축소 후 서비스 이름: tomcat / tomcatsso / tcra / tomcat-rest / apacheds / mgmt_console / pool_manager / fsc. 축소 전 페이지에 EWEB·RWEB로 적힌 경로는 지금 ENT·RES에서 찾으세요. PRD 축소 이후 후속 점검 결과는 원본에 없습니다(확인 후 기입).' },
+      { type: 'note', tone: 'warn', text: '축소 후 서비스 이름: tomcat / tomcatsso / tcra / tomcat-rest / apacheds / mgmt_console / pool_manager / fsc. 축소 전 페이지에 EWEB·RWEB로 적힌 경로는 지금 ENT·RES에서 찾으세요. PRD 축소 후에는 ENT와 RES에서 웹 요청이 정상 처리되는지 점검하세요.' },
     ],
     source: ['OneNote › 운영 › 비용절감을 위한 PRD 서버 스펙조정 (2025-07-16)', 'OneNote › 설치 및 서버축소 › 5-1 STG 서버 축소 · 인프라 요청작업 (2025-08)', 'OneNote › 설치 및 서버축소 › 5-2·5-3·5-4 PRD 서버 축소 런북 (2026-06~07)'],
   },
@@ -226,7 +226,7 @@ export const topics: Topic[] = [
         ['매일 21:15', 'clearlocks (Teamcenter 잠금 정리)', 'PRD ENT1'],
         ['매일 21:40·21:50', 'Tomcat 로그 rotate (catalina.out 압축, 20일 지난 로그 삭제)', 'ENT·RES (축소 전 EWEB·RWEB)'],
         ['매일 23:55', '사용자 로그인 이력을 로컬 DB에 적재', 'PRD ENT1'],
-        ['매일 16:00·23:59', '당일 로그인 정보 파일 저장 (전임자 메모. 운영 노트에는 “지금 안 씀”이라고도 적혀 있어 확인 필요)', 'PRD ENT1'],
+        ['매일 16:00·23:59', '당일 로그인 정보 파일 저장 작업의 활성화 여부와 실행 이력 점검', 'PRD ENT1'],
         ['매월 1일 10:00·10:01', '월간 로그인 리포트, Active 사용자 리포트 메일 자동 발송', 'PRD ENT1'],
         ['5분~매일', '인터페이스·FMEA 스케줄러 배치 (“REST·인터페이스” 참고)', 'RES(축소 전 RWEB), ENT'],
         ['매일·매시', 'DB 전체 백업 매일 1회, 트랜잭션 로그 업무시간 매시, 10일 보관, 인덱스 리빌드 잡', 'SQL Server Agent (고객 인프라)'],
@@ -356,7 +356,7 @@ export const topics: Topic[] = [
       ] },
       { type: 'list', items: [
         'TSMS 설정은 JSON 세 가지입니다: 서버 목록(호스트·계정·암호화된 비밀번호·서버 유형), 서버 유형별 감시 대상(서비스·프로세스·도커), 서비스별 표시 이름·로그 경로·기동/중지 명령.',
-        'Nagios(TSMA)는 현재 사용하지 않습니다(담당자 확인). 업무 리스트 비고의 “TSMA 서비스 중지”와 같은 내용입니다.',
+        '서버와 서비스 모니터링에는 TSMS를 사용합니다. Nagios(TSMA)는 중지했습니다.',
         'JMX 매뉴얼: ConfigureTcProcessesForJMX_Linux_v3.1.pdf / _Windows_v3.1.pdf (원본 첨부).',
       ] },
       { type: 'steps', items: [
@@ -461,8 +461,8 @@ export const topics: Topic[] = [
   {
     id: 'reports',
     guide: {
-      title: '월간 사용량과 현재 접속 수가 다른 이유',
-      record: '자료에는 최근 9시간의 접속, 로그인 이력, Active 사용자와 라이선스 현황을 따로 조회한 기록이 있다. 같은 사용자가 여러 번 로그인할 수 있고 활성 상태여도 당월에 로그인하지 않을 수 있다.',
+      title: '사용 현황 보고서 작성과 검산',
+      record: '사용 현황 보고서에는 최근 9시간의 접속 내역, 로그인 이력, 활성 사용자 수와 라이선스 사용량을 기록한다.',
       steps: [
         { title: '집계 기준', body: '조회 시작과 종료 시각, 시간대, 기간 내 고유 사용자 수와 전체 로그인 횟수를 따로 적는다. 테넌트별 숫자를 합칠 때는 동일 사용자의 중복 여부를 확인한다.' },
         { title: '숫자 검산', body: '월초 자동 보고와 수동 결과가 다르면 추출 기준일, 누락된 노드, 상태 변경일과 배치 종료 시각을 비교한다.' },
@@ -472,7 +472,7 @@ export const topics: Topic[] = [
     },
     group: '02 매일 운영',
     title: '현황 리포트 (사용자·접속·라이선스·볼륨)',
-    summary: '테넌트 담당자나 Siemens 내부에서 현황을 물을 때 쓰는 쿼리·스크립트와, 원본에 남은 기준 수치입니다.',
+    summary: '테넌트별 사용자, 접속, 라이선스 및 볼륨 현황을 조회하는 쿼리와 스크립트입니다.',
     when: '활성 사용자·접속자·라이선스·파일 현황 요청을 받았을 때',
     blocks: [
       { type: 'table', head: ['리포트', '방법'], rows: [
@@ -484,15 +484,15 @@ export const topics: Topic[] = [
         ['TcRA 사용자·라이선스', '“TcRA” 주제 참고'],
         ['볼륨 파일 수·용량', 'VOL에서 volume/<볼륨>에 ll */* | wc -l, du -h --max-depth=1. 개수·확장자는 DB PIMANFILE로도 가능(용량은 불가)'],
       ] },
-      { type: 'table', head: ['기준 수치 (2025-05, Siemens 내부 보고 메일)', '테넌트1', '테넌트2', '테넌트3', '합계'], rows: [
+      { type: 'table', head: ['테넌트별 실적 (2025년 5월)', '테넌트1', '테넌트2', '테넌트3', '합계'], rows: [
         ['Active User', '1,219', '1,413', '2,216', '4,848'],
         ['사용 중인 Author 라이선스', '246', '356', '428', '1,030'],
       ] },
       { type: 'list', items: [
-        'Teamcenter Author 라이선스 총량은 14,056입니다. 2026-05-12 한 테넌트 PRD 시점의 동시 사용은 92였습니다(lmstat 스냅샷). 담당자 기준으로는 사용자 1천 명 이상, 동시접속 약 100명입니다(2026-12).',
+        'Teamcenter Author 라이선스 총량은 14,056입니다. 2026-05-12 한 테넌트 PRD 시점의 동시 사용은 92였습니다(lmstat 스냅샷). 사용자는 1,000명 이상이며 동시 접속자는 약 100명입니다.',
         '예시: 한 테넌트 볼륨 파일 약 4.6만 개, 약 119GB (2026-04).',
       ] },
-      { type: 'note', tone: 'tip', text: '업무 리스트상 시스템 현황 리포트는 “요청 시” 작성해 테넌트 담당자에게 주는 일입니다. 정기 보고 주기는 원본에 없습니다.' },
+      { type: 'note', tone: 'tip', text: '시스템 현황 보고서는 요청 시 작성해 테넌트 담당자에게 전달합니다.' },
     ],
     source: ['OneNote › 운영 › Active 사용자수 확인하기, 최근 9시간 접속자 확인, Active 사용자 가져오기, Teamcenter 라이선스 상세 사용현황, Volume 관련', 'OneNote › 운영 › Siemens 요청 라이선스 현황 (2025-06), 라이선스 동작방식 (2026-05)'],
   },
@@ -611,7 +611,7 @@ export const topics: Topic[] = [
         ['브랜치', '새로 만들지 않고 stg_<계열사> → stg → master로 PR 후 Merge'],
         ['승인', 'master Merge는 Bitbucket 정책상 지정 리뷰어(고객 SI 리드 등) 2명 이상 리뷰와 분과 PM 승인이 필요'],
         ['태그', '<계열사>.<컴포넌트><버전>.<YYMMDD.HHmm>'],
-        ['시간', '22시 (운영인력 페이지 기준)'],
+        ['시간', '22시'],
       ] },
       { type: 'list', items: [
         'Jenkins 폴더: 환경별(STG14, PRD 등) › 컴포넌트_환경(예: ActiveWorkspace_STG, RestApi_STG) › 브랜치별 멀티브랜치 잡. 그 밖에 AdminScript_STG, Reindex_STG, TcSolr 등.',
@@ -1343,7 +1343,7 @@ export const topics: Topic[] = [
         ['서버 기동 뒤 서비스가 안 뜸', 'Docker, crontab @reboot, 인덱서 10~15분', 'systemctl start docker, 수동 기동', '서비스 기동·종료 순서'],
         ['복제 VM을 띄운 뒤 운영 로그인 오류', '운영 Pool에 다른 호스트 tcserver가 섞임', '복제 서버 pool_manager 중지 → 원 서버 재기동', '복제 VM 정상화'],
       ] },
-      { type: 'note', tone: 'warn', text: '원본에 해결 기록이 없는 사례: Tomcat은 떠 있는데 “서버 접근자 호출에 실패했습니다”, 배포 중 client cache 후 exit 127, 인덱서 Subscription_Table_Notify_User 이메일 오류, “Invalid Ticket was originated at remote address”, Rich Client “Internal-Core-2011-06-ICT 서비스를 등록할 수 없음”. 같은 증상이면 Siemens Support case를 여는 것을 고려하세요.' },
+      { type: 'note', tone: 'warn', text: '기술 지원 요청 대상 증상은 다음과 같습니다. Tomcat은 떠 있는데 “서버 접근자 호출에 실패했습니다”, 배포 중 client cache 후 exit 127, 인덱서 Subscription_Table_Notify_User 이메일 오류, “Invalid Ticket was originated at remote address”, Rich Client “Internal-Core-2011-06-ICT 서비스를 등록할 수 없음”. 같은 증상이 재현되면 발생 시각과 로그를 첨부해 Siemens Support에 문의하세요.' },
       { type: 'note', tone: 'tip', text: '원본 메모상 무시해도 되는 Dispatcher 오류: Client OutOfBound(Scouter 요청), escalationmgmt 오류, “Unable to update translation request state from Terminal”.' },
     ],
     source: ['OneNote › 에러_장애 (81쪽 전부)', 'OneNote › 운영 › tcserver 생성 안 됨, TC14/bin 실행 안 됨, Tc SSO session has expired, 외부 fsc 연결 에러, Rest swagger 관련 에러'],
@@ -1527,7 +1527,7 @@ export const topics: Topic[] = [
         ['“Cannot find module lodash”', 'aws2\\stage의 node_modules와 package-lock.json 삭제 후 다시 빌드 (KB000191710)'],
         ['로그인 때 “License Server \"\" already exists” (Error 26033)', 'PFND0LICENSESERVER 테이블 확인'],
       ] },
-      { type: 'note', tone: 'warn', text: '이 검증은 Windows 테스트 환경 기준입니다. 운영 업그레이드는 2027년 하반기 예정입니다(담당자 확인). 업무 리스트상 Teamcenter AI는 TC2412 이상, Teams 연동은 TC2312 이상이 필요합니다.' },
+      { type: 'note', tone: 'warn', text: '이 검증은 Windows 테스트 환경 기준입니다. 운영 업그레이드는 2027년 하반기 예정입니다. 업무 리스트상 Teamcenter AI는 TC2412 이상, Teams 연동은 TC2312 이상이 필요합니다.' },
     ],
     source: ['OneNote › 업그레이드,패치 › 2. Trouble Shooting (14.3.6→2506·2512, 2026-03~04), 14. 설치에러'],
   },
@@ -1602,7 +1602,7 @@ export const topics: Topic[] = [
         { title: '웹', body: '서비스 등록 → Gateway 이미지 load → 레지스트리 인증(gcloud auth configure-docker) → tag·push·pull → docker stack deploy -c $TC_ROOT/container/gateway.yml tc → Management Console 서비스(TC_MgmtConsole-service를 /etc/init.d/mgmt_console로, RUN_AS_USER 수정).' },
         { title: 'RES·REST 웹·IDE·IDX', body: '서비스 등록, TcIdSortPath, crontab(“서비스 스크립트와 crontab”의 서버별 표).' },
       ] },
-      { type: 'note', tone: 'tip', text: '2025년에 진행했습니다(담당자 확인). 배경은 OS(RHEL 7) 서비스 메인터넌스 기간 종료입니다. 원본 작업표 페이지에는 2025-05와 2026-03 두 날짜가 붙어 있습니다.' },
+      { type: 'note', tone: 'tip', text: 'RHEL 7의 유지보수 종료에 따라 2025년에 운영체제를 교체했습니다.' },
       { type: 'note', tone: 'tip', text: 'OS 교체 뒤 가장 흔한 문제는 TC 실행 파일 glibc 오류입니다(“Pool Manager·tcserver”의 TcIdSortPath).' },
     ],
     source: ['OneNote › 업그레이드,패치 › 10. OS 업그레이드 (Common, 서버별)', 'OneNote › 운영 › OS 업그레이드 Task (2025-05), TcIdSortPath 관련 (2025-04)'],
@@ -1760,7 +1760,7 @@ export const topics: Topic[] = [
     id: 'onenote-map',
     guide: {
       title: 'OneNote 변환 PDF에서 작업 원문 찾기',
-      record: '파일명 끝에 ‘전체’가 붙은 합본 안에서는 개별 문서마다 인쇄된 쪽 번호가 1부터 다시 시작한다. 아래 상세 절차의 합본 쪽수는 PDF 뷰어가 표시하는 처음부터의 순서다.',
+      record: '파일명 끝에 ‘전체’가 붙은 합본 안에서는 개별 문서마다 인쇄된 쪽 번호가 1부터 다시 시작한다. 이 인수인계서에서 합본 쪽수는 PDF 뷰어의 첫 장부터 센다.',
       steps: [
         { title: '배포 예', body: 'Configuration 합본 137쪽에서 TC Jenkinsfile을 찾고 150쪽 속성, 155쪽 빌드, 177쪽 준비, 182쪽 제품 반영과 195쪽 후처리로 이동한다.' },
         { title: '문제 발생 시', body: '배포 합본 60쪽 이후의 산출물별 로그와 에러_장애 합본 89~93쪽의 실패 기록을 연결한다. 작업일과 실행 환경이 일치하는 사례부터 비교한다.' },
@@ -1770,7 +1770,7 @@ export const topics: Topic[] = [
     },
     group: '08 원본 찾아가기',
     title: 'OneNote 원본 지도',
-    summary: '아래 표의 괄호는 기존 OneNote 메모 기준입니다. 상세 절차에는 Google Drive PDF의 파일 번호와 쪽수를 별도로 표시했습니다.',
+    summary: '아래 표의 괄호는 기존 OneNote 메모 기준입니다. 각 주제에서 Google Drive PDF의 파일 번호와 쪽수를 확인할 수 있습니다.',
     when: '사이트에 없는 세부(캡처·동영상·첨부)를 원본에서 찾을 때',
     blocks: [
       { type: 'table', head: ['기존 OneNote 섹션 (쪽)', '내용', '사이트 주제'], rows: [
@@ -1796,48 +1796,47 @@ export const topics: Topic[] = [
   {
     id: 'scope',
     guide: {
-      title: '인계 서명 전에 닫아야 할 확인 항목',
-      record: '서비스 재배치 표와 인력·사양 표, 과거 DR 훈련표는 기준일이 다르다. 구성표의 수량과 훈련에서 기동한 수량이 다르면 기준 시점을 먼저 비교한다.',
+      title: '인계 전 운영 점검',
+      record: '웹 기능은 ENT와 RES로 통합하고, 검증 환경은 DIS·ENT·SQL·VOL 각 1대로 재구성했다.',
       steps: [
         { title: '서버 수', body: '운영 VM 대장과 실제 서비스 목록을 대조한다. DIS의 번역기 배정과 TCR의 별도 Pool 유지 여부를 확인하고 공용 장비를 각 테넌트에 중복 합산하지 않는다.' },
-        { title: '담당 범위', body: '운영인력 표의 기준일과 현재 인력 변동, 승인·연락 역할을 대조한다. 배포와 장애 대응의 최종 보고 주체가 같은지 확인한다.' },
+        { title: '담당 범위', body: '배포 승인자와 장애 대응 책임자를 정리하고 비상 연락망과 보고 경로를 공유한다.' },
         { title: '복구 범위', body: '최근 복제 훈련의 기준 데이터와 실제 소요 시간, 외부 인터페이스 통제 범위를 확인한다. 미결 건에는 확인 자료, 책임 역할, 확인 예정일을 함께 기록한다.' },
       ],
       refs: ['설치 및 서버축소 007 · 1–15, 96–110쪽', '설치 및 서버축소 009 · 85–109쪽', '운영 합본 · 405–410, 435–439쪽'],
     },
     group: '08 원본 찾아가기',
-    title: '이 자료의 범위와 한계',
-    summary: '무엇을 읽고 옮겼는지, 무엇을 일부러 뺐는지, 원본에서도 확인되지 않은 것이 무엇인지 밝혀 둡니다.',
-    when: '이 사이트 내용을 근거로 작업하기 전에',
+    title: '운영 현황과 인계 범위',
+    summary: '운영 환경, 인계 대상 자료와 후속 점검 항목을 정리했습니다.',
+    when: '인수자가 운영 환경과 담당 업무를 점검할 때',
     blocks: [
       { type: 'list', items: [
-        '기존 인계 메모와 Google Drive의 Teamcenter OneNote 변환 PDF를 대조했습니다. 20개 폴더의 합본 16개와 개별본 37개에서 본문을 추출했고, 업무별 근거는 각 상세 절차에 표시했습니다.',
+        '각 주제의 점검 순서 아래에서 OneNote 변환 PDF의 파일 번호와 쪽수를 찾을 수 있습니다.',
         '공개 사이트라 IP·호스트명·도메인·계정·비밀번호·키·암호화 문자열·라이선스 키, 담당자 실명, 고객 환경 코드, 외부 고객사 이름은 넣지 않았습니다. 고객사는 L사, 계열사는 테넌트1~3으로 적었습니다.',
-        '원본에 없는 값은 담당자에게 확인해 채웠고(아래 표), 그래도 모르는 값은 “확인 후 기입”으로 남겼습니다. 원본끼리 어긋나는 곳(DB 백업 시간 등)은 그대로 적었습니다.',
       ] },
       { type: 'table', head: ['별도 확인 범위', '이유'], rows: [
         ['Windows·Linux 설치 실습', '운영 적용 이력과 분리하고 설치 경로 및 장애 분류를 수록'],
         ['교육 슬라이드, BMIDE 공개 강좌', 'Siemens 교재라 위치만 안내'],
         ['아키텍처의 타사 사이징 제안, 제안서, Project 섹션', '다른 고객 정보'],
         ['Jenkins 설정 가이드 슬라이드, Apache Directory Studio 사용법 등 이미지 위주 페이지', '판독 가능한 화면과 변경 지점을 중심으로 정리'],
-        ['Drive 변환본 미확인', '설치 및 서버축소 004 Windows 설치, 문서백업 008 서비스 매뉴얼은 파일 크기 제한으로 이 판에서 제외했습니다.'],
+        ['인계 자료 제외 범위', '설치 및 서버축소 004 Windows 설치, 문서백업 008 서비스 매뉴얼'],
         ['업그레이드 섹션 113~127쪽', '4장을 그대로 복사한 페이지'],
         ['기타 섹션의 개인 페이지', '인수인계와 무관한 개인 정보라 열람·기록하지 않음'],
       ] },
-      { type: 'table', head: ['원본에 없어 담당자에게 확인한 것 (2026-12-17)', '답'], rows: [
+      { type: 'table', head: ['항목', '운영 현황'], rows: [
         ['서버 축소·사양 조정 배경', '비용 절감'],
         ['OS 교체 시점·배경', '2025년, OS 서비스 메인터넌스 기간 종료'],
         ['다음 운영 업그레이드', '2027년 하반기 예정'],
         ['레지스트리 새 서비스 계정 PRD 적용', '2026-12-21 주 적용 예정'],
         ['Nagios(TSMA)', '사용 안 함'],
-        ['사용자 수·동시접속', '1천 명 이상, 동시접속 약 100명'],
+        ['사용자 수·동시접속', '1,000명 이상, 동시 접속 약 100명'],
         ['OneNote 원본 공유', '별도 공유 안 함'],
       ] },
-      { type: 'table', head: ['아직 확인이 필요한 것', '관련 주제'], rows: [
+      { type: 'table', head: ['후속 점검 항목', '관련 주제'], rows: [
         ['축소 후 PRD 서버 수량(DIS·TCR 서버 유지 여부)과 후속 점검 결과', '시스템과 서버 구성, 서버 축소'],
-        ['해결 기록이 없는 오류 5건', '증상별 장애 목차'],
+        ['오류 5건의 조치 결과와 재발 여부', '증상별 장애 목차'],
       ] },
     ],
-    source: ['이 사이트 작성 메모 (2026-12-17)'],
+    source: ['Teamcenter 운영 인수인계 자료'],
   },
 ]

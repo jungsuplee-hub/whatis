@@ -30,6 +30,11 @@ const routeFromHash = ():Route => {
     return {area:'computer',page:'home'}
   }
   if(paths[0]==='siemens'&&paths[1]==='ops-sw')return {area:'siemens',page:'ops-sw',id:paths[2]||'overview'}
+  // Old procedure links in the Word and PDF handovers now open the complete handbook.
+  if(paths[0]==='siemens'&&paths[2]==='procedures'){
+    if(['teamcenter','teamcenter-handover'].includes(paths[1]))return {area:'siemens',page:'tc-site-handover'}
+    if(['polarion','polarion-handover','handover'].includes(paths[1]))return {area:'siemens',page:'pl-handover'}
+  }
   if(paths[0]==='siemens'&&paths[1]==='teamcenter-handover')return {area:'siemens',page:'tc-site-handover',id:paths[2]}
   if(paths[0]==='siemens'&&paths[1]==='teamcenter'&&['guide','atlas'].includes(paths[2]))return {area:'siemens',page:'tc-site-handover'}
   if(paths[0]==='siemens'&&paths[1]==='teamcenter'&&paths[2])return {area:'siemens',page:'tc-ops',id:paths[2]}
@@ -83,7 +88,8 @@ function App(){
   useEffect(()=>{
     const retired = new Set(['#siemens/old','#siemens/flows','#siemens/polarion/guide','#siemens/ops/print','#siemens/teamcenter/guide','#siemens/teamcenter/atlas'])
     const normalize=()=>{
-      if(retired.has(window.location.hash.replace(/\/$/,'')))window.history.replaceState(null,'',hashFor(routeFromHash()))
+      const hash=window.location.hash.replace(/\/$/,'')
+      if(retired.has(hash)||/^#siemens\/(?:teamcenter(?:-handover)?|polarion(?:-handover)?|handover)\/procedures$/.test(hash))window.history.replaceState(null,'',hashFor(routeFromHash()))
     }
     normalize()
     window.addEventListener('hashchange',normalize)
