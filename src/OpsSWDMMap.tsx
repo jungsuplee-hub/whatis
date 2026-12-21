@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import './ops-sw-dm-map.css'
+import OpsSWInterfaceMap from './OpsSWInterfaceMap'
 
 const easy='https://www.siemens.com/en-us/products/tecnomatix/offerings/teamcenter-easy-plan/faq/'
 const planning='https://www.siemens.com/en-us/products/tecnomatix/manufacturing-process-planning/'
@@ -66,6 +67,7 @@ export default function OpsSWDMMap(){
    </div>
   </div>
   <div className="dm-map-detail" aria-live="polite"><div><small>선택 제품</small><h4>{node.name}</h4><p>{node.desc}</p><a className="os-ref" href={node.url} target="_blank" rel="noreferrer">공식 제품 자료 <ArrowUpRight size={13}/></a>{node.detail&&<a className="os-ref" href={'#siemens/ops-sw/product-'+node.detail}>WHATIS 상세 정보 <ArrowUpRight size={13}/></a>}</div><div><small>연결 관계 · {related.length}개</small>{related.length?related.map(e=><div className="dm-map-relation" key={e.a+e.b}><b>{name(e.a)} {e.both?'↔':'→'} {name(e.b)}</b><span className={e.official?'dm-confirm':'dm-concept'}>{e.official?'공개 근거':'개념 흐름'}</span><p>{e.desc}</p><a className="os-ref" href={e.url} target="_blank" rel="noreferrer">Siemens 근거 <ArrowUpRight size={12}/></a></div>):<p>선택한 필터에 표시할 연결이 없습니다. 전체 흐름을 확인할 수 있습니다.</p>}</div></div>
+  <OpsSWInterfaceMap/>
   <p className="os-note">Teamcenter Manufacturing은 기능 영역이며 Easy Plan의 별도 선행 설치 제품을 뜻하지 않습니다. 이 그림은 제품 역할과 공개 연계 정보를 재구성한 학습용 관계도이며 Siemens 공식 배치도 또는 필수 설치 순서가 아닙니다. 실선도 모든 에디션·버전의 기본 커넥터를 보장하지 않으며, 점선은 업무상 데이터 활용 예시입니다. 제조 준비 두 경로는 고객 산업에 따라 선택합니다.</p>
   <a className="os-ref" href="#siemens/opcenter/dm">DM 고객 소개 전체 자료 <ArrowUpRight size={14}/></a>
  </section>
