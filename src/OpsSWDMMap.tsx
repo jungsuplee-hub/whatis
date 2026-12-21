@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import './ops-sw-dm-map.css'
-import OpsSWInterfaceMap from './OpsSWInterfaceMap'
 
 const easy='https://www.siemens.com/en-us/products/tecnomatix/offerings/teamcenter-easy-plan/faq/'
 const planning='https://www.siemens.com/en-us/products/tecnomatix/manufacturing-process-planning/'
@@ -12,7 +11,19 @@ const op='https://www.siemens.com/en-us/products/opcenter/'
 const nx='https://www.siemens.com/en-us/products/nx-manufacturing/'
 const valor='https://resources.sw.siemens.com/ko-KR/fact-sheet-valor-process-preparation-complete-engineering-solution-for-pcb-assembly-test/'
 const tc='https://www.siemens.com/en-us/products/teamcenter/solutions/manufacturing-process-planning-data-management/'
+const arch='https://www.siemens.com/en-us/content/architecture-hub/op-center/'
+const mom='https://www.siemens.com/ko-kr/products/opcenter/connect/mom/'
+const electronics='https://www.siemens.com/en-us/products/opcenter/connect/electronics/'
 const nodes=[
+ {id:'erp',x:24,y:550,w:205,name:'ERP / SAP',sub:'오더 · 자재 · 생산실적',kind:'base',desc:'ERP와 MES 사이의 업무 데이터 연계. SAP IDoc 및 REST는 구성별 확인이 필요하다.',url:arch},
+ {id:'connect',x:290,y:550,w:220,name:'Opcenter Connect MOM',sub:'메시지 변환 · 라우팅',kind:'ops',desc:'이기종 시스템 통합. REST, MQTT, OPC UA, File 등은 버전별 어댑터 확인 필요.',url:mom},
+ {id:'third',x:580,y:550,w:220,name:'타사 WMS / QMS / MES',sub:'재고 · 품질 · 실적',kind:'base',desc:'업무 데이터 통합 대상. 실제 API 및 매핑은 상대 제품별 확인.',url:mom},
+ {id:'gateway',x:870,y:550,w:220,name:'Automation Gateway',sub:'Execution Foundation · OPC UA',kind:'ops',desc:'Execution Foundation의 설비 데이터 수집 경로. 버전별 구성 확인 필요.',url:arch},
+ {id:'edge',x:290,y:720,w:220,name:'Industrial Edge / WinCC',sub:'현장 데이터 · 이벤트',kind:'sim',desc:'설비 연결 및 현장 데이터 처리. MQTT 데이터버스 및 상위 연계는 구성별 확인.',url:arch},
+ {id:'plc',x:870,y:720,w:220,name:'PLC / 센서 / 검사기',sub:'OPC UA · 설비별 프로토콜',kind:'base',desc:'측정값 및 상태 데이터의 원천. OPC UA 서버와 태그 구성은 설비별 확인.',url:arch},
+ {id:'ce',x:580,y:720,w:220,name:'Opcenter Connect Electronics',sub:'전자 제조 설비 데이터',kind:'ops',desc:'전자 제조 설비 데이터 수집 및 정규화. 설비별 드라이버 확인 필요.',url:electronics},
+ {id:'smt',x:580,y:870,w:220,name:'SMT / SPI / AOI / ICT',sub:'조립 · 검사 설비',kind:'base',desc:'전자 제조 설비. 지원 모델과 통신 방식은 제품별 확인.',url:electronics},
+
  {id:'mfg',x:290,y:10,w:220,name:'Teamcenter Manufacturing',sub:'제조 데이터 · 공정 계획 관리',kind:'plan',desc:'Teamcenter 기반 제조 엔지니어링 영역. Easy Plan은 이 영역의 웹 기반 제조 계획 환경이며 별도 선행 설치 제품이라는 의미는 아니다.',url:tc,detail:'tc-mfg'},
  {id:'plm',x:24,y:70,w:205,name:'Teamcenter PLM',sub:'EBOM · 리비전 · 변경',kind:'base',desc:'제품 구조와 제조 기준을 관리하는 데이터 기반.',url:tc},
  {id:'easy',x:290,y:70,w:220,name:'Teamcenter Easy Plan',sub:'MBOM · BOP · 작업지침',kind:'plan',desc:'Teamcenter의 웹 기반 제조 계획 환경. 무엇을 만들고 어떻게 만들지 정의한다.',url:easy,detail:'tc-mfg'},
@@ -28,6 +39,16 @@ const nodes=[
  {id:'valor',x:870,y:410,w:220,name:'Valor Process Preparation',sub:'PCB 조립 · 검사 준비',kind:'prep',desc:'PCB 조립 및 검사에 필요한 제조 엔지니어링 데이터를 준비한다.',url:valor},
 ]
 const edges=[
+ {a:'erp',b:'connect',d:'M229 588 H290',label:'REST / IDoc 후보',lx:260,ly:577,official:false,both:true,desc:'오더·자재·생산실적 교환. SAP IDoc 또는 REST 적용 여부는 버전과 구성별 확인.',url:arch},
+ {a:'third',b:'connect',d:'M580 588 H510',label:'API / File 후보',lx:545,ly:577,official:false,both:true,desc:'타사 WMS/QMS/MES의 재고·품질·실적 메시지 연계 예시.',url:mom},
+ {a:'connect',b:'mes',d:'M510 550 V525 H1102 V108 H1090',label:'업무 메시지 / API',lx:805,ly:515,official:false,both:true,desc:'MES 작업지시 및 실적 메시지 통합. 대상 제품별 API와 매핑 확인 필요.',url:mom},
+ {a:'edge',b:'connect',d:'M400 720 V626',label:'MQTT / REST 후보',lx:460,ly:675,official:false,desc:'현장 이벤트 전달 경로 예시. 어댑터 및 버전 확인 필요.',url:arch},
+ {a:'plc',b:'gateway',d:'M980 720 V626',label:'OPC UA',lx:1020,ly:675,official:false,desc:'설비 측정값 수집 경로. Execution Foundation 버전별 지원 확인 필요.',url:arch},
+ {a:'gateway',b:'mes',d:'M1090 588 H1110 V126 H1090',label:'Foundation 적용',lx:1020,ly:540,official:false,desc:'Automation Gateway는 Execution Foundation의 구성에 해당하며 모든 MES에 공통 적용되지 않는다.',url:arch},
+ {a:'smt',b:'ce',d:'M690 870 V796',label:'설비별 드라이버',lx:755,ly:837,official:false,desc:'전자 조립 및 검사 데이터 수집. 모델별 드라이버 확인 필요.',url:electronics},
+ {a:'ce',b:'mes',d:'M800 758 H835 V660 H1106 V146 H1090',label:'전자 제조 데이터',lx:900,ly:650,official:false,desc:'전자 제조 데이터 활용의 개념적 흐름. 실제 MES 인터페이스 확인 필요.',url:electronics},
+ {a:'plc',b:'edge',d:'M870 780 H850 V820 H400 V796',label:'OT 커넥터',lx:625,ly:810,official:false,desc:'설비별 OT 연결 방식 및 지원 프로토콜 확인 필요.',url:arch},
+
  {a:'plm',b:'mfg',d:'M126 70 V-72 H290',label:'Teamcenter 기반',lx:205,ly:-82,official:true,desc:'Teamcenter의 제품 데이터 기반에서 제조 데이터와 공정 계획을 관리한다.',url:tc},
  {a:'mfg',b:'easy',d:'M400 -34 V70',label:'웹 기반 제조 계획',lx:463,ly:5,official:true,desc:'Easy Plan은 Teamcenter 기반 제조 계획 환경이다. 이 관계는 별도 제품 설치 의존성을 의미하지 않는다.',url:easy},
  {a:'plm',b:'alp',d:'M126 146 V240',label:'관리형 데이터',lx:126,ly:195,official:true,desc:'Assembly Line Planner X는 Teamcenter 기반으로 제품·공정·자원 데이터를 관리한다.',url:planning},
@@ -54,12 +75,13 @@ export default function OpsSWDMMap(){
   <div className="dm-map-legend"><span><i/> 공개 자료에서 확인된 관계</span><span><i className="concept"/> 개념적 업무 흐름</span><span>제품을 선택하면 관련 연결과 근거가 강조됩니다.</span></div>
   <div className="dm-map-scroll" tabIndex={0} aria-label="DM 관계도, 좁은 화면에서는 가로 스크롤">
    <div className="dm-map-canvas">
-    <svg className="dm-map-lines" viewBox="0 0 1114 640" aria-hidden="true">
+    <svg className="dm-map-lines" viewBox="0 0 1114 1090" aria-hidden="true">
      <defs><marker id="dm-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="context-stroke"/></marker></defs>
      <g transform="translate(0 120)">
      <rect x="10" y="50" width="514" height="284" rx="12" fill="#e9f3f4"/><rect x="563" y="50" width="254" height="284" rx="12" fill="#edf0fb"/><rect x="853" y="50" width="254" height="284" rx="12" fill="#e8f5ed"/>
      <text x="24" y="64" className="dm-zone">제조 기준 · 라인 계획</text><text x="580" y="64" className="dm-zone">가상 검증 · 시뮬레이션</text><text x="870" y="64" className="dm-zone">생산 운영 (인접)</text>
      <rect x="10" y="380" width="1097" height="126" rx="12" fill="#f5f2ea"/><text x="24" y="401" className="dm-zone">제조 준비 · 별도 적용 경로</text>
+     <rect x="10" y="535" width="1097" height="110" rx="12" fill="#e8f5ed"/><text x="24" y="547" className="dm-zone">IT / MES 통합</text><rect x="10" y="690" width="1097" height="270" rx="12" fill="#edf0fb"/><text x="24" y="708" className="dm-zone">OT / 설비 연결</text>
      {visible.map(e=>{const active=e.a===selected||e.b===selected;return <g key={e.a+e.b} className={'dm-edge '+(active?'active':'')+(e.official?'':' concept')}><path d={e.d} markerEnd="url(#dm-arrow)" markerStart={e.both?'url(#dm-arrow)':undefined}/><text x={e.lx} y={e.ly} textAnchor="middle">{e.label}</text></g>})}
      </g>
     </svg>
@@ -67,8 +89,7 @@ export default function OpsSWDMMap(){
    </div>
   </div>
   <div className="dm-map-detail" aria-live="polite"><div><small>선택 제품</small><h4>{node.name}</h4><p>{node.desc}</p><a className="os-ref" href={node.url} target="_blank" rel="noreferrer">공식 제품 자료 <ArrowUpRight size={13}/></a>{node.detail&&<a className="os-ref" href={'#siemens/ops-sw/product-'+node.detail}>WHATIS 상세 정보 <ArrowUpRight size={13}/></a>}</div><div><small>연결 관계 · {related.length}개</small>{related.length?related.map(e=><div className="dm-map-relation" key={e.a+e.b}><b>{name(e.a)} {e.both?'↔':'→'} {name(e.b)}</b><span className={e.official?'dm-confirm':'dm-concept'}>{e.official?'공개 근거':'개념 흐름'}</span><p>{e.desc}</p><a className="os-ref" href={e.url} target="_blank" rel="noreferrer">Siemens 근거 <ArrowUpRight size={12}/></a></div>):<p>선택한 필터에 표시할 연결이 없습니다. 전체 흐름을 확인할 수 있습니다.</p>}</div></div>
-  <OpsSWInterfaceMap/>
-  <p className="os-note">Teamcenter Manufacturing은 기능 영역이며 Easy Plan의 별도 선행 설치 제품을 뜻하지 않습니다. 이 그림은 제품 역할과 공개 연계 정보를 재구성한 학습용 관계도이며 Siemens 공식 배치도 또는 필수 설치 순서가 아닙니다. 실선도 모든 에디션·버전의 기본 커넥터를 보장하지 않으며, 점선은 업무상 데이터 활용 예시입니다. 제조 준비 두 경로는 고객 산업에 따라 선택합니다.</p>
+  <p className="os-note">Teamcenter Manufacturing은 기능 영역이며 Easy Plan의 별도 선행 설치 제품을 뜻하지 않습니다. 이 그림은 제품 역할과 공개 연계 정보를 재구성한 학습용 관계도이며 Siemens 공식 배치도 또는 필수 설치 순서가 아닙니다. 실선도 모든 에디션·버전의 기본 커넥터를 보장하지 않으며, 점선은 업무상 데이터 활용 예시입니다. 제조 준비 두 경로는 고객 산업에 따라 선택합니다. IT/OT 연결선의 프로토콜은 구성 후보이며 지정 Drive 내부 매뉴얼 및 버전별 지원 여부는 미확인입니다.</p>
   <a className="os-ref" href="#siemens/opcenter/dm">DM 고객 소개 전체 자료 <ArrowUpRight size={14}/></a>
  </section>
 }
