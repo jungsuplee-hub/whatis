@@ -41,12 +41,12 @@ const nodes=[
 const edges=[
  {a:'erp',b:'connect',d:'M229 588 H290',label:'REST / IDoc 후보',lx:260,ly:577,official:false,both:true,desc:'오더·자재·생산실적 교환. SAP IDoc 또는 REST 적용 여부는 버전과 구성별 확인.',url:arch},
  {a:'third',b:'connect',d:'M580 588 H510',label:'API / File 후보',lx:545,ly:577,official:false,both:true,desc:'타사 WMS/QMS/MES의 재고·품질·실적 메시지 연계 예시.',url:mom},
- {a:'connect',b:'mes',d:'M510 550 V525 H1102 V108 H1090',label:'업무 메시지 / API',lx:805,ly:515,official:false,both:true,desc:'MES 작업지시 및 실적 메시지 통합. 대상 제품별 API와 매핑 확인 필요.',url:mom},
+ {a:'connect',b:'mes',d:'M510 550 V525 H1130 V108 H1090',label:'업무 메시지 / API',lx:805,ly:515,official:false,both:true,desc:'MES 작업지시 및 실적 메시지 통합. 대상 제품별 API와 매핑 확인 필요.',url:mom},
  {a:'edge',b:'connect',d:'M400 720 V626',label:'MQTT / REST 후보',lx:460,ly:675,official:false,desc:'현장 이벤트 전달 경로 예시. 어댑터 및 버전 확인 필요.',url:arch},
  {a:'plc',b:'gateway',d:'M980 720 V626',label:'OPC UA',lx:1020,ly:675,official:false,desc:'설비 측정값 수집 경로. Execution Foundation 버전별 지원 확인 필요.',url:arch},
- {a:'gateway',b:'mes',d:'M1090 588 H1110 V126 H1090',label:'Foundation 적용',lx:1020,ly:540,official:false,desc:'Automation Gateway는 Execution Foundation의 구성에 해당하며 모든 MES에 공통 적용되지 않는다.',url:arch},
+ {a:'gateway',b:'mes',d:'M1090 588 H1160 V126 H1090',label:'Foundation 적용',lx:1020,ly:540,official:false,desc:'Automation Gateway는 Execution Foundation의 구성에 해당하며 모든 MES에 공통 적용되지 않는다.',url:arch},
  {a:'smt',b:'ce',d:'M690 870 V796',label:'설비별 드라이버',lx:755,ly:837,official:false,desc:'전자 조립 및 검사 데이터 수집. 모델별 드라이버 확인 필요.',url:electronics},
- {a:'ce',b:'mes',d:'M800 758 H835 V660 H1106 V146 H1090',label:'전자 제조 데이터',lx:900,ly:650,official:false,desc:'전자 제조 데이터 활용의 개념적 흐름. 실제 MES 인터페이스 확인 필요.',url:electronics},
+ {a:'ce',b:'mes',d:'M800 758 H835 V660 H1145 V146 H1090',label:'전자 제조 데이터',lx:900,ly:650,official:false,desc:'전자 제조 데이터 활용의 개념적 흐름. 실제 MES 인터페이스 확인 필요.',url:electronics},
  {a:'plc',b:'edge',d:'M870 780 H850 V820 H400 V796',label:'OT 커넥터',lx:625,ly:810,official:false,desc:'설비별 OT 연결 방식 및 지원 프로토콜 확인 필요.',url:arch},
 
  {a:'plm',b:'mfg',d:'M126 70 V-72 H290',label:'Teamcenter 기반',lx:205,ly:-82,official:true,desc:'Teamcenter의 제품 데이터 기반에서 제조 데이터와 공정 계획을 관리한다.',url:tc},
@@ -75,7 +75,7 @@ export default function OpsSWDMMap(){
   <div className="dm-map-legend"><span><i/> 공개 자료에서 확인된 관계</span><span><i className="concept"/> 개념적 업무 흐름</span><span>제품을 선택하면 관련 연결과 근거가 강조됩니다.</span></div>
   <div className="dm-map-scroll" tabIndex={0} aria-label="DM 관계도, 화면 너비에 자동 맞춤">
    <div className="dm-map-canvas">
-    <svg className="dm-map-lines" viewBox="-12 0 1140 1090" aria-hidden="true">
+    <svg className="dm-map-lines" viewBox="-24 0 1220 1090" aria-hidden="true">
      <defs><marker id="dm-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="context-stroke"/></marker></defs>
      <g transform="translate(0 120)">
      <rect x="10" y="50" width="514" height="284" rx="12" fill="#e9f3f4"/><rect x="563" y="50" width="254" height="284" rx="12" fill="#edf0fb"/><rect x="853" y="50" width="254" height="284" rx="12" fill="#e8f5ed"/>
@@ -85,7 +85,7 @@ export default function OpsSWDMMap(){
      {visible.map(e=>{const active=e.a===selected||e.b===selected;return <g key={e.a+e.b} className={'dm-edge '+(active?'active':'')+(e.official?'':' concept')}><path d={e.d} markerEnd="url(#dm-arrow)" markerStart={e.both?'url(#dm-arrow)':undefined}/><text x={e.lx} y={e.ly} textAnchor="middle">{e.label}</text></g>})}
      </g>
     </svg>
-    {nodes.map(n=><button type="button" key={n.id} onClick={()=>setSelected(n.id)} aria-pressed={selected===n.id} className={'dm-map-node '+n.kind+(selected===n.id?' active':connected.has(n.id)?' linked':'')} style={{left:((n.x+12)/1140*100)+'%',top:((n.id==='mfg'?n.y:n.y+120)/1090*100)+'%',width:(n.w/1140*100)+'%'}}><b>{n.name}</b><span>{n.sub}</span></button>)}
+    {nodes.map(n=><button type="button" key={n.id} onClick={()=>setSelected(n.id)} aria-pressed={selected===n.id} className={'dm-map-node '+n.kind+(selected===n.id?' active':connected.has(n.id)?' linked':'')} style={{left:((n.x+24)/1220*100)+'%',top:((n.id==='mfg'?n.y:n.y+120)/1090*100)+'%',width:(n.w/1220*100)+'%'}}><b>{n.name}</b><span>{n.sub}</span></button>)}
    </div>
   </div>
   <div className="dm-map-detail" aria-live="polite"><div><small>선택 제품</small><h4>{node.name}</h4><p>{node.desc}</p><a className="os-ref" href={node.url} target="_blank" rel="noreferrer">공식 제품 자료 <ArrowUpRight size={13}/></a>{node.detail&&<a className="os-ref" href={'#siemens/ops-sw/product-'+node.detail}>WHATIS 상세 정보 <ArrowUpRight size={13}/></a>}</div><div><small>연결 관계 · {related.length}개</small>{related.length?related.map(e=><div className="dm-map-relation" key={e.a+e.b}><b>{name(e.a)} {e.both?'↔':'→'} {name(e.b)}</b><span className={e.official?'dm-confirm':'dm-concept'}>{e.official?'공개 근거':'개념 흐름'}</span><p>{e.desc}</p><a className="os-ref" href={e.url} target="_blank" rel="noreferrer">Siemens 근거 <ArrowUpRight size={12}/></a></div>):<p>선택한 필터에 표시할 연결이 없습니다. 전체 흐름을 확인할 수 있습니다.</p>}</div></div>
