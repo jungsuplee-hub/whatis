@@ -8,9 +8,9 @@ export const productInfo: Record<string, ProductInfo> = {
   "mfg": {
     "example": "조립에 필요한 부품이 빠지지 않았는지 설계 목록과 제조 목록을 대조한 뒤, 각 부품을 어느 공정에서 사용할지 정합니다.",
     "screen": {
-      "title": "Easy Plan 2606 · BOM Alignment",
-      "caption": "왼쪽 설계 BOM과 오른쪽 제조 BOM을 비교해 부품 배정 상태와 속성 차이를 확인합니다.",
-      "image": "1FzIk-3b37sHnGfGiKO0aCvqqjfUzwYU0"
+      "title": "Teamcenter Manufacturing 2606 · Process Sequencing",
+      "caption": "왼쪽 공정 트리에서 작업을 선택하고, 오른쪽 흐름도와 간트 차트에서 작업 순서와 소요 시간을 확인합니다.",
+      "image": "1ie6U5DIedWrXlGaLfRsicVWxiSoSg9BG"
     }
   },
   "easy": {
@@ -24,9 +24,9 @@ export const productInfo: Record<string, ProductInfo> = {
   "plm": {
     "example": "설계 변경이 발생하면 이전 버전과 새 버전을 구분하고, 제조 계획에 어떤 버전의 부품을 반영할지 검토합니다.",
     "screen": {
-      "title": "관련 화면 · Easy Plan 2606",
-      "caption": "설계 BOM이 제조 BOM과 어떻게 연결되는지 보여주는 Easy Plan의 비교 화면입니다.",
-      "image": "1FzIk-3b37sHnGfGiKO0aCvqqjfUzwYU0"
+      "title": "Teamcenter 2606 · Engineering BOM Management",
+      "caption": "왼쪽 제품 구조에서 부품과 리비전을 확인하고, 오른쪽에서 선택한 부품의 대체품 정보를 검토합니다.",
+      "image": "1dcYb-Qd3LMcrqkdGbFNF51v0vxdjVdpw"
     }
   },
   "plant": {
@@ -86,28 +86,13 @@ export const productInfo: Record<string, ProductInfo> = {
     }
   },
   "eda": {
-    "example": "회로에 쓰이는 부품을 배치하고 배선을 설계합니다. 이 설계 정보는 제조 준비 단계에서 기판 구조와 부품 목록을 확인하는 기준이 됩니다.",
-    "screen": {
-      "title": "관련 화면 · Process Preparation 2410",
-      "caption": "설계 이후 제조 준비 단계에서 Board Editor로 기판의 층 구성을 확인하는 예입니다.",
-      "image": "1yxn2DRMpl2JLudqJ92ciafQs27z_psSH"
-    }
+    "example": "회로에 쓰이는 부품을 배치하고 배선을 설계합니다. 이 설계 정보는 제조 준비 단계에서 기판 구조와 부품 목록을 확인하는 기준이 됩니다."
   },
   "smt": {
-    "example": "부품을 실장하기 전에는 납땜용 페이스트의 인쇄 상태를 확인하고, 실장 후에는 외관과 전기적 연결을 검사합니다.",
-    "screen": {
-      "title": "관련 화면 · Process Preparation 2410",
-      "caption": "조립 작업을 준비할 때 Auto-Assembly에서 생산라인을 선택하는 화면입니다.",
-      "image": "12RZjNFadjg_A8SQpOUtMcOLaRPyLNoxK"
-    }
+    "example": "부품을 실장하기 전에는 납땜용 페이스트의 인쇄 상태를 확인하고, 실장 후에는 외관과 전기적 연결을 검사합니다."
   },
   "plc": {
-    "example": "예를 들어 센서는 온도를 측정하고 PLC는 설정한 조건에 따라 설비를 제어합니다. 검사기는 제품의 측정값과 합격 여부를 제공합니다.",
-    "screen": {
-      "title": "관련 화면 · Connect MOM 2604.0001",
-      "caption": "설비 데이터를 받는 시스템에서 OPC UA 어댑터를 설정하는 예입니다.",
-      "image": "16cvTkK8jXEhTqH9PSAXYdz0CeNu1nA-y"
-    }
+    "example": "예를 들어 센서는 온도를 측정하고 PLC는 설정한 조건에 따라 설비를 제어합니다. 검사기는 제품의 측정값과 합격 여부를 제공합니다."
   },
   "gateway": {
     "example": "예를 들어 현장 작업과 설비 측정값을 연결할 때 설비에서 읽어 올 데이터와 수집 시점을 정합니다."
