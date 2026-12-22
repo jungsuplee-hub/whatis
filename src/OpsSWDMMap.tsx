@@ -40,28 +40,28 @@ const nodes=[
  {id:'valor',x:870,y:410,w:220,name:'Valor Process Preparation',sub:'PCB 조립 · 검사 준비',kind:'prep',desc:'인쇄회로기판(PCB) 설계 데이터를 바탕으로 조립과 검사에 필요한 제조 데이터를 준비합니다.',url:valor},
 ]
 const edges=[
- {a:'erp',b:'connect',d:'M229 588 H290',label:'REST / IDoc 후보',lx:260,ly:577,official:false,both:true,desc:'오더·자재·생산실적 교환. SAP IDoc 또는 REST 적용 여부는 버전과 구성별 확인.',url:arch},
- {a:'third',b:'connect',d:'M580 588 H510',label:'API / File 후보',lx:545,ly:577,official:false,both:true,desc:'타사 WMS/QMS/MES의 재고·품질·실적 메시지 연계 예시.',url:mom},
- {a:'connect',b:'mes',d:'M510 550 V525 H1130 V108 H1090',label:'업무 메시지 / API',lx:805,ly:515,official:false,both:true,desc:'MES 작업지시 및 실적 메시지 통합. 대상 제품별 API와 매핑 확인 필요.',url:mom},
- {a:'edge',b:'connect',d:'M400 720 V626',label:'MQTT / REST 후보',lx:460,ly:675,official:false,desc:'현장 이벤트 전달 경로 예시. 어댑터 및 버전 확인 필요.',url:arch},
- {a:'plc',b:'gateway',d:'M980 720 V626',label:'OPC UA',lx:1020,ly:675,official:false,desc:'설비 측정값 수집 경로. Execution Foundation 버전별 지원 확인 필요.',url:arch},
- {a:'gateway',b:'mes',d:'M1090 588 H1160 V126 H1090',label:'Foundation 적용',lx:1020,ly:540,official:false,desc:'Automation Gateway는 Execution Foundation의 구성에 해당하며 모든 MES에 공통 적용되지 않는다.',url:arch},
- {a:'smt',b:'ce',d:'M690 870 V796',label:'설비별 드라이버',lx:755,ly:837,official:false,desc:'전자 조립 및 검사 데이터 수집. 모델별 드라이버 확인 필요.',url:electronics},
- {a:'ce',b:'mes',d:'M800 758 H835 V660 H1145 V146 H1090',label:'전자 제조 데이터',lx:900,ly:650,official:false,desc:'전자 제조 데이터 활용의 개념적 흐름. 실제 MES 인터페이스 확인 필요.',url:electronics},
- {a:'plc',b:'edge',d:'M870 780 H850 V820 H400 V796',label:'OT 커넥터',lx:625,ly:810,official:false,desc:'설비별 OT 연결 방식 및 지원 프로토콜 확인 필요.',url:arch},
+ {a:'erp',b:'connect',d:'M229 588 H290',label:'SAP RFC',lx:260,ly:577,both:true,desc:'Connect MOM이 RFC 클라이언트로 SAP 데이터를 조회하거나 추적 정보를 SAP에 보냅니다.',source:'Connect MOM User Guide 2604.0001 · 152쪽'},
+ {a:'third',b:'connect',d:'M580 588 H510',label:'업무 데이터',lx:545,ly:577,both:true,desc:'창고 재고와 품질 검사 결과를 메시지로 주고받는 예입니다.',source:''},
+ {a:'connect',b:'mes',d:'M510 550 V525 H1130 V108 H1090',label:'작업·실적',lx:805,ly:515,both:true,desc:'작업지시를 현장에 전달하고 생산 실적을 회신하는 예입니다. MES별 메시지 매핑이 필요합니다.',source:''},
+ {a:'edge',b:'connect',d:'M400 720 V626',label:'현장 이벤트',lx:460,ly:675,desc:'현장 이벤트를 메시지로 변환해 전달하는 예입니다.',source:''},
+ {a:'plc',b:'gateway',d:'M980 720 V626',label:'측정값',lx:1020,ly:675,desc:'설비의 측정값을 작업 기록에 연결하는 예입니다.',source:''},
+ {a:'gateway',b:'mes',d:'M1090 588 H1160 V126 H1090',label:'설비 데이터',lx:1020,ly:540,desc:'Execution Foundation 구성에서 수집한 값을 생산 작업과 연결하는 예입니다.',source:''},
+ {a:'smt',b:'ce',d:'M690 870 V796',label:'ASM DEK',lx:755,ly:837,desc:'ASM DEK 장비와 통신하려면 Connect Electronics에서 장비와 인터페이스 박스를 설정합니다.',source:'Connect Electronics · ASM DEK Driver Configuration 2607 · 13쪽'},
+ {a:'ce',b:'mes',d:'M800 758 H835 V660 H1145 V146 H1090',label:'조립·검사 결과',lx:900,ly:650,desc:'조립과 검사 결과를 MES의 생산 이력에 반영하는 예입니다.',source:''},
+ {a:'plc',b:'edge',d:'M870 780 H850 V820 H400 V796',label:'상태·측정값',lx:625,ly:810,desc:'설비 상태와 측정값을 현장에서 수집하는 예입니다.',source:''},
 
- {a:'plm',b:'mfg',d:'M126 70 V-72 H290',label:'Teamcenter 기반',lx:205,ly:-82,official:true,desc:'Teamcenter의 제품 데이터 기반에서 제조 데이터와 공정 계획을 관리한다.',url:tc},
- {a:'mfg',b:'easy',d:'M400 -34 V70',label:'웹 기반 제조 계획',lx:463,ly:5,official:true,desc:'Easy Plan은 Teamcenter 기반 제조 계획 환경이다. 이 관계는 별도 제품 설치 의존성을 의미하지 않는다.',url:easy},
- {a:'plm',b:'alp',d:'M126 146 V240',label:'관리형 데이터',lx:126,ly:195,official:true,desc:'Assembly Line Planner X는 Teamcenter 기반으로 제품·공정·자원 데이터를 관리한다.',url:planning},
- {a:'easy',b:'process',d:'M510 108 H580',label:'공정 계획',lx:545,ly:97,official:true,desc:'Easy Plan에서 Process Simulate study를 생성하고 열 수 있다.',url:easy},
- {a:'easy',b:'plant',d:'M400 146 V184 H690 V240',label:'공정 계획 활용',lx:545,ly:174,official:true,desc:'Easy Plan 공정 계획 데이터를 Plant Simulation의 흐름·생산능력 분석에 활용할 수 있다.',url:easy},
- {a:'line',b:'plant',d:'M510 278 H580',label:'레이아웃',lx:545,ly:267,official:true,desc:'NX Line Designer 레이아웃을 Plant Simulation에서 활용하는 네이티브 연계 사례가 있다.',url:layout},
- {a:'process',b:'plant',d:'M735 146 V240',label:'공정시간',lx:779,ly:199,official:false,desc:'검증된 공정시간을 흐름 모델의 입력으로 활용하는 업무 흐름 예시이며 직접 커넥터를 의미하지 않는다.',url:plant},
- {a:'plant',b:'aps',d:'M800 278 H870',label:'계획·모델',lx:835,ly:267,official:true,both:true,desc:'Siemens는 Plant Simulation–Opcenter APS 연계 및 APS 주문·일정 데이터 활용 사례를 공개한다. 실제 방향과 객체는 프로젝트별 확인.',url:aps},
- {a:'mfg',b:'mes',d:'M510 -72 H980 V70',label:'승인된 제조 기준 → 실행 (개념)',lx:745,ly:-82,official:false,desc:'승인된 MBOM·BOP·작업지침 등을 MES 실행 기준으로 연결하는 개념적 흐름. 특정 버전의 표준 전송을 보장하지 않는다.',url:tc},
- {a:'aps',b:'mes',d:'M980 240 V146',label:'일정·실적',lx:1027,ly:195,official:false,both:true,desc:'계획 일정과 생산 실적의 교환은 업무상 연계 예시이며 실제 인터페이스는 구축 시 확인한다.',url:op},
- {a:'cad',b:'cam',d:'M229 448 H290',label:'형상',lx:260,ly:437,official:true,desc:'NX의 통합 CAD/CAM 환경에서 설계 형상을 가공 준비에 활용한다.',url:nx},
- {a:'eda',b:'valor',d:'M800 448 H870',label:'PCB 데이터',lx:835,ly:437,official:false,desc:'PCB 설계 정보를 조립·검사 준비에 활용하는 기능적 흐름. EDA 제품별 데이터 형식과 인터페이스 확인 필요.',url:valor},
+ {a:'plm',b:'mfg',d:'M126 70 V-72 H290',label:'제품 구조',lx:205,ly:-82,desc:'Manufacturing Process Planner에서 설계 BOM과 제조 BOM을 열어 공정 계획과 함께 검토합니다.',source:'Manufacturing Process Planning 2606 · 31쪽'},
+ {a:'mfg',b:'easy',d:'M400 -34 V70',label:'Study 관리',lx:463,ly:5,desc:'제조 공정 계획과 Easy Plan에서 검토 단위인 Study의 상태와 분류를 지정할 수 있습니다.',source:'Easy Plan Usage 2606 · 15쪽'},
+ {a:'plm',b:'alp',d:'M126 146 V240',label:'제품 구조',lx:126,ly:195,desc:'제품의 부품 구성을 바탕으로 조립 작업과 필요한 자원을 계획하는 예입니다.',source:''},
+ {a:'easy',b:'process',d:'M510 108 H580',label:'Study',lx:545,ly:97,desc:'작업대의 공정·부품·자원을 Study로 묶고 Process Simulate에서 검증 범위를 구체화합니다.',source:'Easy Plan Usage 2606 · 418쪽'},
+ {a:'plm',b:'plant',d:'M229 130 H258 V186 H690 V240',label:'Study 가져오기',lx:470,ly:176,desc:'Plant Simulation의 Study Manager에서 Teamcenter의 Study를 가져옵니다. Teamcenter Manufacturing Access 확장과 Active Workspace 설정이 필요합니다.',source:'Plant Simulation Help 2606 · 10585쪽'},
+ {a:'line',b:'plant',d:'M510 278 H580',label:'배치도',lx:545,ly:267,desc:'설비 위치와 이동 거리를 생산 흐름 모델에 반영하는 예입니다.',source:''},
+ {a:'process',b:'plant',d:'M735 146 V240',label:'공정 시간',lx:779,ly:199,desc:'검증한 작업 시간을 생산 흐름 모델의 입력값으로 활용하는 예입니다.',source:''},
+ {a:'plant',b:'aps',d:'M800 278 H870',label:'생산 능력',lx:835,ly:267,both:true,desc:'생산계획을 시뮬레이션하고 예상 처리량을 일정 조정에 활용하는 예입니다.',source:''},
+ {a:'mfg',b:'mes',d:'M510 -72 H980 V70',label:'제조 기준',lx:745,ly:-82,desc:'승인된 제조 BOM, 공정 순서와 작업지침을 현장 작업의 기준으로 사용하는 예입니다.',source:''},
+ {a:'aps',b:'mes',d:'M980 240 V146',label:'일정·실적',lx:1027,ly:195,both:true,desc:'작업 일정을 현장에 전달하고 생산 실적을 반영해 다음 일정을 조정하는 예입니다.',source:''},
+ {a:'cad',b:'cam',d:'M229 448 H290',label:'형상',lx:260,ly:437,desc:'설계한 부품 형상을 기준으로 공구 경로를 작성하는 예입니다.',source:''},
+ {a:'eda',b:'valor',d:'M800 448 H870',label:'설계 데이터',lx:835,ly:437,desc:'Process Preparation의 CAD Import로 여러 EDA 시스템에서 작성한 기판 설계를 가져옵니다.',source:'Process Preparation Import Formats 2410 · 9쪽'},
 ]
 const name=(id:string)=>nodes.find(n=>n.id===id)?.name
 const driveFile = (id:string) => 'https://drive.google.com/file/d/' + id
@@ -86,23 +86,23 @@ export default function OpsSWDMMap(){
  useEffect(()=>{if(opened&&!dialog.current?.open){dialog.current?.showModal();dialog.current?.scrollTo(0,0)}},[opened])
  const selectProduct=(id:string)=>{setSelected(id);setOpened(true)}
  const [mode,setMode]=useState<'all'|'official'>('all')
- const visible=edges.filter(e=>mode==='all'||e.official)
+ const visible=edges.filter(e=>mode==='all'||Boolean(e.source))
  const node=nodes.find(n=>n.id===selected)!
  const related=visible.filter(e=>e.a===selected||e.b===selected)
  const connected=new Set(related.flatMap(e=>[e.a,e.b]))
  return <section className="os-panel dm-map" aria-labelledby="dm-map-title">
-  <div className="dm-map-head"><div><small>DIGITAL MANUFACTURING · PRODUCT RELATIONSHIP</small><h3 id="dm-map-title">DM 제품 간 관계도</h3><p>제조 기준 · 라인 설계 · 가상 검증 · 제조 준비 · 생산 운영의 관계를 한눈에 확인합니다.</p></div><div className="os-chips"><button type="button" className={mode==='all'?'selected':''} aria-pressed={mode==='all'} onClick={()=>setMode('all')}>전체 흐름</button><button type="button" className={mode==='official'?'selected':''} aria-pressed={mode==='official'} onClick={()=>setMode('official')}>공개 연계만</button></div></div>
-  <div className="dm-map-legend"><span><i/> 공개 자료에서 확인된 관계</span><span><i className="concept"/> 개념적 업무 흐름</span><span>제품을 선택하면 설명이 열리고 관련 연결선이 강조됩니다.</span></div>
+  <div className="dm-map-head"><div><small>DIGITAL MANUFACTURING · PRODUCT RELATIONSHIP</small><h3 id="dm-map-title">DM 제품 간 관계도</h3><p>제조 기준 · 라인 설계 · 가상 검증 · 제조 준비 · 생산 운영의 관계를 한눈에 확인합니다.</p></div><div className="os-chips"><button type="button" className={mode==='all'?'selected':''} aria-pressed={mode==='all'} onClick={()=>setMode('all')}>전체 흐름</button><button type="button" className={mode==='official'?'selected':''} aria-pressed={mode==='official'} onClick={()=>setMode('official')}>매뉴얼 확인만</button></div></div>
+  <div className="dm-map-legend"><span><i/> 매뉴얼에서 확인한 관계</span><span><i className="concept"/> 업무 흐름 예시</span><span>제품을 선택하면 설명이 열리고 관련 연결선이 강조됩니다.</span></div>
   <div className="dm-map-scroll" tabIndex={0} aria-label="DM 관계도, 화면 너비에 자동 맞춤">
    <div className="dm-map-canvas">
     <svg className="dm-map-lines" viewBox="-24 0 1220 1090" aria-hidden="true">
      <defs><marker id="dm-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="context-stroke"/></marker></defs>
      <g transform="translate(0 120)">
      <rect x="10" y="50" width="514" height="284" rx="12" fill="#e9f3f4"/><rect x="563" y="50" width="254" height="284" rx="12" fill="#edf0fb"/><rect x="853" y="50" width="254" height="284" rx="12" fill="#e8f5ed"/>
-     <text x="24" y="64" className="dm-zone">제조 기준 · 라인 계획</text><text x="580" y="64" className="dm-zone">가상 검증 · 시뮬레이션</text><text x="870" y="64" className="dm-zone">생산 운영 (인접)</text>
-     <rect x="10" y="380" width="1097" height="126" rx="12" fill="#f5f2ea"/><text x="24" y="401" className="dm-zone">제조 준비 · 별도 적용 경로</text>
+     <text x="24" y="64" className="dm-zone">제조 기준 · 라인 계획</text><text x="580" y="64" className="dm-zone">가상 검증 · 시뮬레이션</text><text x="870" y="64" className="dm-zone">생산 운영</text>
+     <rect x="10" y="380" width="1097" height="126" rx="12" fill="#f5f2ea"/><text x="24" y="401" className="dm-zone">제조 준비 · 부품 가공과 전자 조립</text>
      <rect x="10" y="535" width="1097" height="110" rx="12" fill="#e8f5ed"/><text x="24" y="547" className="dm-zone">IT / MES 통합</text><rect x="10" y="690" width="1097" height="270" rx="12" fill="#edf0fb"/><text x="24" y="708" className="dm-zone">OT / 설비 연결</text>
-     {visible.map(e=>{const active=e.a===selected||e.b===selected;return <g key={e.a+e.b} className={'dm-edge '+(active?'active':'')+(e.official?'':' concept')}><path d={e.d} markerEnd="url(#dm-arrow)" markerStart={e.both?'url(#dm-arrow)':undefined}/><text x={e.lx} y={e.ly} textAnchor="middle">{e.label}</text></g>})}
+     {visible.map(e=>{const active=e.a===selected||e.b===selected;return <g key={e.a+e.b} className={'dm-edge '+(active?'active':'')+(e.source?'':' concept')}><path d={e.d} markerEnd="url(#dm-arrow)" markerStart={e.both?'url(#dm-arrow)':undefined}/><text x={e.lx} y={e.ly} textAnchor="middle">{e.label}</text></g>})}
      </g>
     </svg>
     {nodes.map(n=><button type="button" key={n.id} onClick={()=>selectProduct(n.id)} aria-pressed={selected===n.id} className={'dm-map-node '+n.kind+(selected===n.id?' active':connected.has(n.id)?' linked':'')} style={{left:((n.x+24)/1220*100)+'%',top:((n.id==='mfg'?n.y:n.y+120)/1090*100)+'%',width:(n.w/1220*100)+'%'}}><b>{n.name}</b><span>{n.sub}</span></button>)}
@@ -114,8 +114,8 @@ export default function OpsSWDMMap(){
     {opened && <ProductInfo key={selected} id={selected} description={node.desc}/>}
    </div>
   </dialog>
-  <div className="dm-map-detail" aria-live="polite"><div><small>선택 제품</small><h4>{node.name}</h4><p>{node.desc}</p><a className="os-ref" href={node.url} target="_blank" rel="noreferrer">공식 제품 자료 <ArrowUpRight size={13}/></a>{node.detail&&<a className="os-ref" href={'#siemens/ops-sw/product-'+node.detail}>WHATIS 상세 정보 <ArrowUpRight size={13}/></a>}</div><div><small>연결 관계 · {related.length}개</small>{related.length?related.map(e=><div className="dm-map-relation" key={e.a+e.b}><b>{name(e.a)} {e.both?'↔':'→'} {name(e.b)}</b><span className={e.official?'dm-confirm':'dm-concept'}>{e.official?'공개 근거':'개념 흐름'}</span><p>{e.desc}</p><a className="os-ref" href={e.url} target="_blank" rel="noreferrer">Siemens 근거 <ArrowUpRight size={12}/></a></div>):<p>선택한 필터에 표시할 연결이 없습니다. 전체 흐름을 확인할 수 있습니다.</p>}</div></div>
-  <p className="os-note">Teamcenter Manufacturing은 기능 영역이며 Easy Plan의 별도 선행 설치 제품을 뜻하지 않습니다. 이 그림은 제품 역할과 공개 연계 정보를 재구성한 학습용 관계도이며 Siemens 공식 배치도 또는 필수 설치 순서가 아닙니다. 실선도 모든 에디션·버전의 기본 커넥터를 보장하지 않으며, 점선은 업무상 데이터 활용 예시입니다. 제조 준비 두 경로는 고객 산업에 따라 선택합니다. IT/OT 연결선의 프로토콜은 구성 후보이며 버전별 지원 여부는 구축 환경에서 확인하세요.</p>
+  <div className="dm-map-detail" aria-live="polite"><div><small>선택 제품</small><h4>{node.name}</h4><p>{node.desc}</p><a className="os-ref" href={node.url} target="_blank" rel="noreferrer">공식 제품 자료 <ArrowUpRight size={13}/></a>{node.detail&&<a className="os-ref" href={'#siemens/ops-sw/product-'+node.detail}>WHATIS 상세 정보 <ArrowUpRight size={13}/></a>}</div><div><small>연결 관계 · {related.length}개</small>{related.length?related.map(e=><div className="dm-map-relation" key={e.a+e.b}><b>{name(e.a)} {e.both?'↔':'→'} {name(e.b)}</b><span className={e.source?'dm-confirm':'dm-concept'}>{e.source?'매뉴얼 확인':'업무 예시'}</span><p>{e.desc}</p>{e.source && <small>{e.source}</small>}</div>):<p>선택한 필터에 표시할 연결이 없습니다. 전체 흐름을 확인할 수 있습니다.</p>}</div></div>
+  <p className="os-note">화살표는 업무 흐름을 나타냅니다. 실선은 매뉴얼에 나온 기능이나 구성 사례이며, 실제 연결에는 제품별 설정이 필요할 수 있습니다.</p>
   <a className="os-ref" href="#siemens/opcenter/dm">DM 고객 소개 전체 자료 <ArrowUpRight size={14}/></a>
  </section>
 }
