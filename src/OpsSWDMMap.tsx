@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { ArrowUpRight } from 'lucide-react'
+import { productInfo } from './dm-product-info'
 import './ops-sw-dm-map.css'
 
 const easy='https://www.siemens.com/en-us/products/tecnomatix/offerings/teamcenter-easy-plan/faq/'
@@ -63,11 +64,33 @@ const edges=[
  {a:'eda',b:'valor',d:'M800 448 H870',label:'PCB 데이터',lx:835,ly:437,official:false,desc:'PCB 설계 정보를 조립·검사 준비에 활용하는 기능적 흐름. EDA 제품별 데이터 형식과 인터페이스 확인 필요.',url:valor},
 ]
 const name=(id:string)=>nodes.find(n=>n.id===id)?.name
+const driveFile = (id:string) => 'https://drive.google.com/file/d/' + id
+
+function ProductInfo({id}:{id:string}) {
+ const {example,screen,help}=productInfo[id]
+ const [preview,setPreview]=useState(false)
+ return <>
+  <p className="dm-use">{example}</p>
+  {help && <a className="os-ref" href={driveFile(help)+'/view'} target="_blank" rel="noreferrer">NX 2512 도움말 · Drive ↗</a>}
+  {screen && <section className="dm-screen">
+   <strong>{screen.title}</strong>
+   <p>{screen.caption}</p>
+   <div className="dm-screen-actions">
+    <button type="button" aria-expanded={preview} onClick={()=>setPreview(!preview)}>{preview?'화면 접기':'화면 캡처 보기'}</button>
+    <a href={driveFile(screen.image)+'/view'} target="_blank" rel="noreferrer">캡처 새 창 ↗</a>
+    <a href={driveFile(screen.pdf)+'/view#page='+screen.page} target="_blank" rel="noreferrer">원본 PDF · {screen.page}쪽 ↗</a>
+   </div>
+   {preview && <iframe title={screen.title} src={driveFile(screen.image)+'/preview'} referrerPolicy="no-referrer" />}
+   <small>화면과 원문은 접근 권한이 있는 Google 계정으로 볼 수 있습니다.</small>
+  </section>}
+ </>
+}
+
 export default function OpsSWDMMap(){
  const [selected,setSelected]=useState('mfg')
  const dialog=useRef<HTMLDialogElement>(null)
  const [opened,setOpened]=useState(false)
- useEffect(()=>{if(opened&&!dialog.current?.open)dialog.current?.showModal()},[opened])
+ useEffect(()=>{if(opened&&!dialog.current?.open){dialog.current?.showModal();dialog.current?.scrollTo(0,0)}},[opened])
  const selectProduct=(id:string)=>{setSelected(id);setOpened(true)}
  const [mode,setMode]=useState<'all'|'official'>('all')
  const visible=edges.filter(e=>mode==='all'||e.official)
@@ -96,10 +119,11 @@ export default function OpsSWDMMap(){
    <div className="dm-dialog-inner">
     <header><h3 id="dm-dialog-title">{node.name}</h3><button type="button" onClick={()=>dialog.current?.close()} aria-label="닫기" autoFocus>✕</button></header>
     <p id="dm-dialog-desc">{node.desc}</p>
+    {opened && <ProductInfo key={selected} id={selected}/>}
    </div>
   </dialog>
   <div className="dm-map-detail" aria-live="polite"><div><small>선택 제품</small><h4>{node.name}</h4><p>{node.desc}</p><a className="os-ref" href={node.url} target="_blank" rel="noreferrer">공식 제품 자료 <ArrowUpRight size={13}/></a>{node.detail&&<a className="os-ref" href={'#siemens/ops-sw/product-'+node.detail}>WHATIS 상세 정보 <ArrowUpRight size={13}/></a>}</div><div><small>연결 관계 · {related.length}개</small>{related.length?related.map(e=><div className="dm-map-relation" key={e.a+e.b}><b>{name(e.a)} {e.both?'↔':'→'} {name(e.b)}</b><span className={e.official?'dm-confirm':'dm-concept'}>{e.official?'공개 근거':'개념 흐름'}</span><p>{e.desc}</p><a className="os-ref" href={e.url} target="_blank" rel="noreferrer">Siemens 근거 <ArrowUpRight size={12}/></a></div>):<p>선택한 필터에 표시할 연결이 없습니다. 전체 흐름을 확인할 수 있습니다.</p>}</div></div>
-  <p className="os-note">Teamcenter Manufacturing은 기능 영역이며 Easy Plan의 별도 선행 설치 제품을 뜻하지 않습니다. 이 그림은 제품 역할과 공개 연계 정보를 재구성한 학습용 관계도이며 Siemens 공식 배치도 또는 필수 설치 순서가 아닙니다. 실선도 모든 에디션·버전의 기본 커넥터를 보장하지 않으며, 점선은 업무상 데이터 활용 예시입니다. 제조 준비 두 경로는 고객 산업에 따라 선택합니다. IT/OT 연결선의 프로토콜은 구성 후보이며 지정 Drive 내부 매뉴얼 및 버전별 지원 여부는 미확인입니다.</p>
+  <p className="os-note">Teamcenter Manufacturing은 기능 영역이며 Easy Plan의 별도 선행 설치 제품을 뜻하지 않습니다. 이 그림은 제품 역할과 공개 연계 정보를 재구성한 학습용 관계도이며 Siemens 공식 배치도 또는 필수 설치 순서가 아닙니다. 실선도 모든 에디션·버전의 기본 커넥터를 보장하지 않으며, 점선은 업무상 데이터 활용 예시입니다. 제조 준비 두 경로는 고객 산업에 따라 선택합니다. IT/OT 연결선의 프로토콜은 구성 후보이며 버전별 지원 여부는 구축 환경에서 확인하세요.</p>
   <a className="os-ref" href="#siemens/opcenter/dm">DM 고객 소개 전체 자료 <ArrowUpRight size={14}/></a>
  </section>
 }
