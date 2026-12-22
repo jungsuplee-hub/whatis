@@ -1,7 +1,7 @@
 type ProductInfo = {
   example: string
   help?: string
-  screen?: { title: string; caption: string; page: number; image: string; pdf: string }
+  screen?: { title: string; caption: string; image: string }
 }
 
 export const productInfo: Record<string, ProductInfo> = {
@@ -10,9 +10,7 @@ export const productInfo: Record<string, ProductInfo> = {
     "screen": {
       "title": "Easy Plan 2606 · BOM Alignment",
       "caption": "왼쪽 설계 BOM과 오른쪽 제조 BOM을 비교해 부품 배정 상태와 속성 차이를 확인합니다.",
-      "page": 205,
-      "image": "1FzIk-3b37sHnGfGiKO0aCvqqjfUzwYU0",
-      "pdf": "1HfzGUumhZr4q_wmMsiFLk-p9DtKshfvn"
+      "image": "1FzIk-3b37sHnGfGiKO0aCvqqjfUzwYU0"
     }
   },
   "easy": {
@@ -20,9 +18,7 @@ export const productInfo: Record<string, ProductInfo> = {
     "screen": {
       "title": "Easy Plan 2606 · Product BOP",
       "caption": "선택한 부품이 어느 공정에 배정됐는지 작업 트리에서 찾는 화면입니다.",
-      "page": 248,
-      "image": "1n3qFowYRiO646qWkGgjPy5UCZjOIi8X-",
-      "pdf": "1HfzGUumhZr4q_wmMsiFLk-p9DtKshfvn"
+      "image": "1n3qFowYRiO646qWkGgjPy5UCZjOIi8X-"
     }
   },
   "plm": {
@@ -30,9 +26,7 @@ export const productInfo: Record<string, ProductInfo> = {
     "screen": {
       "title": "관련 화면 · Easy Plan 2606",
       "caption": "설계 BOM이 제조 BOM과 어떻게 연결되는지 보여주는 Easy Plan의 비교 화면입니다.",
-      "page": 205,
-      "image": "1FzIk-3b37sHnGfGiKO0aCvqqjfUzwYU0",
-      "pdf": "1HfzGUumhZr4q_wmMsiFLk-p9DtKshfvn"
+      "image": "1FzIk-3b37sHnGfGiKO0aCvqqjfUzwYU0"
     }
   },
   "plant": {
@@ -40,9 +34,7 @@ export const productInfo: Record<string, ProductInfo> = {
     "screen": {
       "title": "Plant Simulation 2606 · Statistics Report",
       "caption": "공정별 가동·대기·막힘 시간의 비율을 비교해 작업이 지연되는 지점을 찾습니다.",
-      "page": 2669,
-      "image": "10be_Iigy3IWPezCJHJMbqhHwICtP-wv6",
-      "pdf": "1uqjAEPwPOc2EDp7mtu31LKk-8QoOnPzJ"
+      "image": "10be_Iigy3IWPezCJHJMbqhHwICtP-wv6"
     }
   },
   "process": {
@@ -50,9 +42,7 @@ export const productInfo: Record<string, ProductInfo> = {
     "screen": {
       "title": "Process Simulate 2606 · Study",
       "caption": "왼쪽의 객체 목록에서 설비를 찾고 3D 작업 공간에서 배치와 동작을 검토합니다.",
-      "page": 56,
-      "image": "1NrBdHUAmlagJ2Trp_hDLFYYzX_ns3NE7",
-      "pdf": "15uYivTVq4Rn2sZSqWoBMzQ-0MrtlmaRt"
+      "image": "1NrBdHUAmlagJ2Trp_hDLFYYzX_ns3NE7"
     }
   },
   "aps": {
@@ -60,9 +50,7 @@ export const productInfo: Record<string, ProductInfo> = {
     "screen": {
       "title": "Opcenter APS 2606 · Primary Calendar Templates",
       "caption": "설비의 가동 가능 시간과 휴무 시간을 반복 일정으로 설정하는 화면입니다.",
-      "page": 390,
-      "image": "1wxrTk9JtVBAHpwlB4y_I9_5_GawVZt6y",
-      "pdf": "1dn2wWdNxmeTMqVevjpuZde1Zy5Xf1qRl"
+      "image": "1wxrTk9JtVBAHpwlB4y_I9_5_GawVZt6y"
     }
   },
   "mes": {
@@ -70,9 +58,7 @@ export const productInfo: Record<string, ProductInfo> = {
     "screen": {
       "title": "Opcenter MES 2607 · Operational View",
       "caption": "공장 배치도에서 설비를 선택해 현재 상태와 해당 상태가 지속된 시간을 확인합니다.",
-      "page": 11,
-      "image": "12_XcnwueMv4oRFEYiYhSKclk9NdfiaTV",
-      "pdf": "1SSI3KgR_DaLa_KWGds_5qCkNn62Xb3es"
+      "image": "12_XcnwueMv4oRFEYiYhSKclk9NdfiaTV"
     }
   },
   "connect": {
@@ -80,9 +66,7 @@ export const productInfo: Record<string, ProductInfo> = {
     "screen": {
       "title": "Connect MOM 2604.0001 · Kafka Adapter",
       "caption": "Kafka를 통해 메시지를 주고받을 때 사용하는 어댑터 설정 화면입니다.",
-      "page": 109,
-      "image": "1ELT85BrjBCMNVThInSWWuwakrVdaJKfn",
-      "pdf": "1KG4yCElEnzs8cmfHhO_UsPSBokZ_wDV8"
+      "image": "1ELT85BrjBCMNVThInSWWuwakrVdaJKfn"
     }
   },
   "ce": {
@@ -90,9 +74,7 @@ export const productInfo: Record<string, ProductInfo> = {
     "screen": {
       "title": "Connect Electronics 2607 · Gateway Level View",
       "caption": "선택한 기간의 라인별 상태, 성능, 이용률을 한 화면에서 확인합니다.",
-      "page": 21,
-      "image": "1Cr6TC8azjpiXP7kBGDY59xkFXm8JRPgd",
-      "pdf": "1etQiUNLph0pzo87ZsBSzF_k7uwGW1rYY"
+      "image": "1Cr6TC8azjpiXP7kBGDY59xkFXm8JRPgd"
     }
   },
   "valor": {
@@ -100,9 +82,7 @@ export const productInfo: Record<string, ProductInfo> = {
     "screen": {
       "title": "Process Preparation 2410 · BOM Editor",
       "caption": "부품 목록에서 열별로 값을 필터링해 필요한 부품을 찾습니다.",
-      "page": 34,
-      "image": "1oyAbXFFc5C5EXAp1LCvfeqVz-O8sorV-",
-      "pdf": "1unKX7pAs4-8blgrpNE8KiPKkzI6uI2oX"
+      "image": "1oyAbXFFc5C5EXAp1LCvfeqVz-O8sorV-"
     }
   },
   "eda": {
@@ -110,9 +90,7 @@ export const productInfo: Record<string, ProductInfo> = {
     "screen": {
       "title": "관련 화면 · Process Preparation 2410",
       "caption": "설계 이후 제조 준비 단계에서 Board Editor로 기판의 층 구성을 확인하는 예입니다.",
-      "page": 64,
-      "image": "1yxn2DRMpl2JLudqJ92ciafQs27z_psSH",
-      "pdf": "1ESwLDxXP7qJ7LfNtsOb9PZtDDc6ygor4"
+      "image": "1yxn2DRMpl2JLudqJ92ciafQs27z_psSH"
     }
   },
   "smt": {
@@ -120,9 +98,7 @@ export const productInfo: Record<string, ProductInfo> = {
     "screen": {
       "title": "관련 화면 · Process Preparation 2410",
       "caption": "조립 작업을 준비할 때 Auto-Assembly에서 생산라인을 선택하는 화면입니다.",
-      "page": 13,
-      "image": "12RZjNFadjg_A8SQpOUtMcOLaRPyLNoxK",
-      "pdf": "1rVp1m7gSdYJxS4KZ614pRk3QAhhzOL_O"
+      "image": "12RZjNFadjg_A8SQpOUtMcOLaRPyLNoxK"
     }
   },
   "plc": {
@@ -130,9 +106,7 @@ export const productInfo: Record<string, ProductInfo> = {
     "screen": {
       "title": "관련 화면 · Connect MOM 2604.0001",
       "caption": "설비 데이터를 받는 시스템에서 OPC UA 어댑터를 설정하는 예입니다.",
-      "page": 151,
-      "image": "16cvTkK8jXEhTqH9PSAXYdz0CeNu1nA-y",
-      "pdf": "1KG4yCElEnzs8cmfHhO_UsPSBokZ_wDV8"
+      "image": "16cvTkK8jXEhTqH9PSAXYdz0CeNu1nA-y"
     }
   },
   "gateway": {

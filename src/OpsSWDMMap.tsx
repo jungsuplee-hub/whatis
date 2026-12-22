@@ -66,23 +66,16 @@ const edges=[
 const name=(id:string)=>nodes.find(n=>n.id===id)?.name
 const driveFile = (id:string) => 'https://drive.google.com/file/d/' + id
 
-function ProductInfo({id}:{id:string}) {
+function ProductInfo({id,description}:{id:string;description:string}) {
  const {example,screen,help}=productInfo[id]
- const [preview,setPreview]=useState(false)
  return <>
+  {screen && <figure className="dm-screen">
+   <iframe title={screen.title} src={driveFile(screen.image)+'/preview'} referrerPolicy="no-referrer" />
+   <figcaption><strong>{screen.title}</strong>{screen.caption}</figcaption>
+  </figure>}
+  <p id="dm-dialog-desc">{description}</p>
   <p className="dm-use">{example}</p>
   {help && <a className="os-ref" href={driveFile(help)+'/view'} target="_blank" rel="noreferrer">NX 2512 도움말 · Drive ↗</a>}
-  {screen && <section className="dm-screen">
-   <strong>{screen.title}</strong>
-   <p>{screen.caption}</p>
-   <div className="dm-screen-actions">
-    <button type="button" aria-expanded={preview} onClick={()=>setPreview(!preview)}>{preview?'화면 접기':'화면 캡처 보기'}</button>
-    <a href={driveFile(screen.image)+'/view'} target="_blank" rel="noreferrer">캡처 새 창 ↗</a>
-    <a href={driveFile(screen.pdf)+'/view#page='+screen.page} target="_blank" rel="noreferrer">원본 PDF · {screen.page}쪽 ↗</a>
-   </div>
-   {preview && <iframe title={screen.title} src={driveFile(screen.image)+'/preview'} referrerPolicy="no-referrer" />}
-   <small>화면과 원문은 접근 권한이 있는 Google 계정으로 볼 수 있습니다.</small>
-  </section>}
  </>
 }
 
@@ -118,8 +111,7 @@ export default function OpsSWDMMap(){
   <dialog ref={dialog} className="dm-product-dialog" onClose={()=>setOpened(false)} onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close()}} aria-labelledby="dm-dialog-title" aria-describedby="dm-dialog-desc">
    <div className="dm-dialog-inner">
     <header><h3 id="dm-dialog-title">{node.name}</h3><button type="button" onClick={()=>dialog.current?.close()} aria-label="닫기" autoFocus>✕</button></header>
-    <p id="dm-dialog-desc">{node.desc}</p>
-    {opened && <ProductInfo key={selected} id={selected}/>}
+    {opened && <ProductInfo key={selected} id={selected} description={node.desc}/>}
    </div>
   </dialog>
   <div className="dm-map-detail" aria-live="polite"><div><small>선택 제품</small><h4>{node.name}</h4><p>{node.desc}</p><a className="os-ref" href={node.url} target="_blank" rel="noreferrer">공식 제품 자료 <ArrowUpRight size={13}/></a>{node.detail&&<a className="os-ref" href={'#siemens/ops-sw/product-'+node.detail}>WHATIS 상세 정보 <ArrowUpRight size={13}/></a>}</div><div><small>연결 관계 · {related.length}개</small>{related.length?related.map(e=><div className="dm-map-relation" key={e.a+e.b}><b>{name(e.a)} {e.both?'↔':'→'} {name(e.b)}</b><span className={e.official?'dm-confirm':'dm-concept'}>{e.official?'공개 근거':'개념 흐름'}</span><p>{e.desc}</p><a className="os-ref" href={e.url} target="_blank" rel="noreferrer">Siemens 근거 <ArrowUpRight size={12}/></a></div>):<p>선택한 필터에 표시할 연결이 없습니다. 전체 흐름을 확인할 수 있습니다.</p>}</div></div>
