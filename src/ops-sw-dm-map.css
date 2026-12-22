@@ -74,3 +74,6 @@
 .dm-pages .dm-work p{font-size:15px;line-height:1.75;margin:0;color:#25494b}
 .dm-work dl{display:flex;gap:10px;border-top:1px solid #ccdfdb;margin:12px 0 0;padding-top:10px;font-size:14px}
 .dm-work dt{flex:none;color:#006962;font-weight:750}.dm-work dd{margin:0}
+.dm-work .m1-photo{margin:14px 0 0}
+.dm-work .m1-photo img{width:100%;display:block;aspect-ratio:1.54;object-fit:cover;border-radius:9px}
+.dm-work .m1-photo figcaption{margin-top:5px;color:#486364;font-size:12px}

@@ -1,3 +1,4 @@
+const sceneImages = import.meta.glob<string>("./motor-scenes/*.webp", { eager:true, import:"default", query:"?url" })
 import { scenes } from './dm-story'
 import { flow, focus } from './dm-flow'
 import { useState, useRef, useEffect } from 'react'
@@ -85,7 +86,7 @@ function ProductInfo({id,description,links}:{id:string;description:string;links:
  return <>
   {screen && <figure className="dm-screen">
    <iframe title={screen.title} src={driveFile(screen.image)+'/preview'} referrerPolicy="no-referrer" />
-   <figcaption><strong>{screen.title}</strong>{screen.caption}</figcaption>
+   <figcaption><strong>실제 화면 캡처 · {screen.title}</strong>{screen.caption}</figcaption>
   </figure>}
   <p id="dm-dialog-desc">{description}</p>
   {focus[id] && <div className="dm-usecase"><b>주요 기능</b><p>{focus[id][0]}</p><small>{focus[id][1]}</small></div>}
@@ -161,14 +162,14 @@ export default function OpsSWDMMap(){
  return <section className="os-panel dm-map" aria-labelledby="dm-map-title">
   <div className="dm-map-head"><div><small>DIGITAL MANUFACTURING · PRODUCT RELATIONSHIP</small><h3 id="dm-map-title">DM 제품 간 관계도</h3><p>제조 기준 · 라인 설계 · 가상 검증 · 제조 준비 · 생산 운영의 관계를 한눈에 확인합니다.</p></div><div className="os-chips"><button type="button" className={mode==='all'?'selected':''} aria-pressed={mode==='all'} onClick={()=>setMode('all')}>전체 흐름</button><button type="button" className={mode==='official'?'selected':''} aria-pressed={mode==='official'} onClick={()=>setMode('official')}>매뉴얼 확인만</button></div></div>
   <button type="button" className="dm-cover" onClick={()=>{setChapter(0);setWide(false);setReading(true)}}>
-   <span><small>한 제품으로 읽는 제조 이야기 · 25장면</small><strong>바람 소리</strong>언덕을 오를 때만 들리는 ‘톡’ 소리. 모터 백 대를 출하하기까지 남은 시간은 닷새.</span>
+   <span><small>한 제품으로 읽는 제조 이야기 · 25장면</small><strong>솔 M1 모터의 소음 원인을 찾아라</strong>설계 변경부터 71번째 모터의 재검사와 100대 출하까지</span>
    <b>이야기 읽기 →</b>
   </button>
   <div className="dm-map-legend"><span><i/> 매뉴얼에서 확인한 관계</span><span><i className="concept"/> 업무 흐름 예시</span><span>제품을 누르면 주요 기능을, 선이나 글자를 누르면 전달 정보를 볼 수 있습니다.</span></div>
   {!reading && diagram}
-  <dialog className="dm-novel" ref={book} aria-label="바람 소리 · 솔 M1의 일주일" onClose={()=>setReading(false)}>
+  <dialog className="dm-novel" ref={book} aria-label="솔 M1 소음 조사 · 솔 M1의 일주일" onClose={()=>setReading(false)}>
    {reading && <div className="dm-reader">
-    <header><div><b>바람 소리</b><span>솔 M1의 일주일 · 가상 사례</span></div><button type="button" onClick={()=>book.current?.close()}>관계도로 돌아가기 ×</button></header>
+    <header><div><b>솔 M1 소음 조사</b><span>솔 M1의 일주일 · 가상 사례</span></div><button type="button" onClick={()=>book.current?.close()}>관계도로 돌아가기 ×</button></header>
     <div className="dm-spread">
      <aside>
       <div className="dm-spot"><button type="button" onClick={()=>selectProduct(spot)}>{name(spot)} ↗</button><button type="button" onClick={()=>setWide(!wide)}>{wide?'확대':'전체 지도'}</button></div>
@@ -185,6 +186,10 @@ export default function OpsSWDMMap(){
         <div>실무 예시</div>
         <h4>{role}</h4>
         <p>{task}</p>
+        <figure className="m1-photo">
+         <img src={sceneImages['./motor-scenes/'+(i+1)+'.webp']} alt={title+' 작업 예시'} loading="lazy"/>
+         <figcaption>솔 M1 · AI로 제작한 업무 예시</figcaption>
+        </figure>
         <dl><dt>산출물</dt><dd>{result}</dd></dl>
        </section>
       </article>)}
