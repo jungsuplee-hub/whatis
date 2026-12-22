@@ -1,3 +1,4 @@
+import { scenes } from './dm-story'
 import { flow, focus } from './dm-flow'
 import { useState, useRef, useEffect } from 'react'
 import { ArrowUpRight } from 'lucide-react'
@@ -103,15 +104,46 @@ export default function OpsSWDMMap(){
  const selectProduct=(id:string)=>{setEdge(null);setSelected(id);setOpened(true)}
  const openEdge=(e:Edge)=>{setEdge(e);setOpened(true)}
  const [mode,setMode]=useState<'all'|'official'>('all')
- const visible=edges.filter(e=>mode==='all'||Boolean(e.source))
+ const book=useRef<HTMLDialogElement>(null)
+ const pages=useRef<HTMLDivElement>(null)
+ const [reading,setReading]=useState(false)
+ const [chapter,setChapter]=useState(0)
+ const [wide,setWide]=useState(false)
+ const spot=reading?scenes[chapter][0]:selected
+ const target=nodes.find(n=>n.id===spot)!
+ const viewport=useRef<HTMLDivElement>(null)
+ const [ratio,setRatio]=useState(1)
+ useEffect(()=>{
+  const el=viewport.current
+  if(!reading||!el)return
+  const observer=new ResizeObserver(()=>setRatio(el.clientWidth*1090/1220/el.clientHeight))
+  observer.observe(el)
+  return ()=>observer.disconnect()
+ },[reading])
+ const scale=wide?Math.min(1,1/ratio):ratio>1.2?2.35:1.85
+ const pan=(center:number)=>Math.min(0,Math.max(1-scale,.5-center*scale))*100
+ const panX=pan((target.x+24+target.w/2)/1220)
+ const y=(target.y+(spot==='mfg'?0:120)+38)/1090
+ const panY=wide?0:Math.min(0,Math.max(1-scale*ratio,.5-y*scale*ratio))*100
+ const jump=(i:number)=>{
+  const el=pages.current
+  if(el && el.children[i]){el.scrollTop=(el.children[i] as HTMLElement).offsetTop;setChapter(i)}
+ }
+ const track=()=>{
+  const el=pages.current
+  if(!el)return
+  let i=0
+  while(i+1<el.children.length && (el.children[i+1] as HTMLElement).offsetTop<=el.scrollTop+Math.min(140,el.clientHeight*.28))i++
+  setChapter(i)
+ }
+ useEffect(()=>{if(reading){book.current?.showModal();pages.current?.focus()}},[reading])
+ const visible=edges.filter(e=>reading||mode==='all'||Boolean(e.source))
  const node=nodes.find(n=>n.id===selected)!
  const related=visible.filter(e=>e.a===selected||e.b===selected)
- const connected=new Set(related.flatMap(e=>[e.a,e.b]))
- return <section className="os-panel dm-map" aria-labelledby="dm-map-title">
-  <div className="dm-map-head"><div><small>DIGITAL MANUFACTURING · PRODUCT RELATIONSHIP</small><h3 id="dm-map-title">DM 제품 간 관계도</h3><p>제조 기준 · 라인 설계 · 가상 검증 · 제조 준비 · 생산 운영의 관계를 한눈에 확인합니다.</p></div><div className="os-chips"><button type="button" className={mode==='all'?'selected':''} aria-pressed={mode==='all'} onClick={()=>setMode('all')}>전체 흐름</button><button type="button" className={mode==='official'?'selected':''} aria-pressed={mode==='official'} onClick={()=>setMode('official')}>매뉴얼 확인만</button></div></div>
-  <div className="dm-map-legend"><span><i/> 매뉴얼에서 확인한 관계</span><span><i className="concept"/> 업무 흐름 예시</span><span>제품을 누르면 주요 기능을, 선이나 글자를 누르면 전달 정보를 볼 수 있습니다.</span></div>
-  <div className="dm-map-scroll" tabIndex={0} aria-label="DM 관계도, 화면 너비에 자동 맞춤">
-   <div className="dm-map-canvas">
+ const neighbours=new Set(visible.filter(e=>e.a===spot||e.b===spot).flatMap(e=>[e.a,e.b]))
+ const diagram=(
+  <div ref={viewport} className="dm-map-scroll" tabIndex={0} aria-label="DM 관계도, 화면 너비에 자동 맞춤">
+   <div className="dm-map-canvas" style={reading?{width:scale*100+"%",left:panX+"%",top:panY+"%"}:undefined}>
     <svg className="dm-map-lines" viewBox="-24 0 1220 1090" aria-label="제품 간 전달 정보">
      <defs><marker id="dm-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="context-stroke"/></marker></defs>
      <g transform="translate(0 120)">
@@ -119,12 +151,47 @@ export default function OpsSWDMMap(){
      <text x="24" y="64" className="dm-zone">제조 기준 · 라인 계획</text><text x="580" y="64" className="dm-zone">가상 검증 · 시뮬레이션</text><text x="870" y="64" className="dm-zone">생산 운영</text>
      <rect x="10" y="380" width="1097" height="126" rx="12" fill="#f5f2ea"/><text x="24" y="401" className="dm-zone">제조 준비 · 부품 가공과 전자 조립</text>
      <rect x="10" y="535" width="1097" height="110" rx="12" fill="#e8f5ed"/><text x="24" y="547" className="dm-zone">IT / MES 통합</text><rect x="10" y="690" width="1097" height="270" rx="12" fill="#edf0fb"/><text x="24" y="708" className="dm-zone">OT / 설비 연결</text>
-     {visible.map(e=>{const active=e.a===selected||e.b===selected;return <g key={e.a+e.b} role="button" tabIndex={0} aria-label={edgeName(e)} onClick={()=>openEdge(e)} onKeyDown={event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openEdge(e)}}} className={'dm-edge '+(active?'active':'')+(e.source?'':' concept')}><path className="dm-hit" d={e.d}/><path d={e.d} markerEnd="url(#dm-arrow)" markerStart={e.both?'url(#dm-arrow)':undefined}/><text x={e.lx} y={e.ly} textAnchor="middle">{e.label}</text></g>})}
+     {visible.map(e=>{const active=e.a===spot||e.b===spot;return <g key={e.a+e.b} role="button" tabIndex={0} aria-label={edgeName(e)} onClick={()=>openEdge(e)} onKeyDown={event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openEdge(e)}}} className={'dm-edge '+(active?'active':'')+(e.source?'':' concept')}><path className="dm-hit" d={e.d}/><path d={e.d} markerEnd="url(#dm-arrow)" markerStart={e.both?'url(#dm-arrow)':undefined}/><text x={e.lx} y={e.ly} textAnchor="middle">{e.label}</text></g>})}
      </g>
     </svg>
-    {nodes.map(n=><button type="button" key={n.id} onClick={()=>selectProduct(n.id)} aria-pressed={selected===n.id} className={'dm-map-node '+n.kind+(selected===n.id?' active':connected.has(n.id)?' linked':'')} style={{left:((n.x+24)/1220*100)+'%',top:((n.id==='mfg'?n.y:n.y+120)/1090*100)+'%',width:(n.w/1220*100)+'%'}}><b>{n.name}</b><span>{n.sub}</span></button>)}
+    {nodes.map(n=><button type="button" key={n.id} onClick={()=>selectProduct(n.id)} aria-pressed={spot===n.id} className={'dm-map-node '+n.kind+(spot===n.id?' active':neighbours.has(n.id)?' linked':'')} style={{left:((n.x+24)/1220*100)+'%',top:((n.id==='mfg'?n.y:n.y+120)/1090*100)+'%',width:(n.w/1220*100)+'%'}}><b>{n.name}</b><span>{n.sub}</span></button>)}
    </div>
   </div>
+ )
+ return <section className="os-panel dm-map" aria-labelledby="dm-map-title">
+  <div className="dm-map-head"><div><small>DIGITAL MANUFACTURING · PRODUCT RELATIONSHIP</small><h3 id="dm-map-title">DM 제품 간 관계도</h3><p>제조 기준 · 라인 설계 · 가상 검증 · 제조 준비 · 생산 운영의 관계를 한눈에 확인합니다.</p></div><div className="os-chips"><button type="button" className={mode==='all'?'selected':''} aria-pressed={mode==='all'} onClick={()=>setMode('all')}>전체 흐름</button><button type="button" className={mode==='official'?'selected':''} aria-pressed={mode==='official'} onClick={()=>setMode('official')}>매뉴얼 확인만</button></div></div>
+  <button type="button" className="dm-cover" onClick={()=>{setChapter(0);setWide(false);setReading(true)}}>
+   <span><small>한 제품으로 읽는 제조 이야기 · 25장면</small><strong>바람 소리</strong>언덕을 오를 때만 들리는 ‘톡’ 소리. 모터 백 대를 출하하기까지 남은 시간은 닷새.</span>
+   <b>이야기 읽기 →</b>
+  </button>
+  <div className="dm-map-legend"><span><i/> 매뉴얼에서 확인한 관계</span><span><i className="concept"/> 업무 흐름 예시</span><span>제품을 누르면 주요 기능을, 선이나 글자를 누르면 전달 정보를 볼 수 있습니다.</span></div>
+  {!reading && diagram}
+  <dialog className="dm-novel" ref={book} aria-label="바람 소리 · 솔 M1의 일주일" onClose={()=>setReading(false)}>
+   {reading && <div className="dm-reader">
+    <header><div><b>바람 소리</b><span>솔 M1의 일주일 · 가상 사례</span></div><button type="button" onClick={()=>book.current?.close()}>관계도로 돌아가기 ×</button></header>
+    <div className="dm-spread">
+     <aside>
+      <div className="dm-spot"><button type="button" onClick={()=>selectProduct(spot)}>{name(spot)} ↗</button><button type="button" onClick={()=>setWide(!wide)}>{wide?'확대':'전체 지도'}</button></div>
+      {diagram}
+     </aside>
+     <div className="dm-pages" ref={pages} tabIndex={0} aria-label="이야기 본문" onScroll={track}>
+      {scenes.map(([id,time,title,copy],i)=><article data-scene={i} key={i} aria-current={i===chapter?'step':undefined}>
+       <small>{String(i+1).padStart(2,'0')}　{time}</small>
+       <h3>{title}</h3>
+       <button type="button" onClick={()=>{jump(i);selectProduct(id)}}>{name(id)} ↗</button>
+       {copy.split('\n').map((line,j)=><p key={j}>{line}</p>)}
+       {i===scenes.length-1&&<b>끝</b>}
+      </article>)}
+     </div>
+    </div>
+    <footer>
+     <button type="button" disabled={!chapter} onClick={()=>jump(chapter-1)}>이전</button>
+     <select aria-label="장면 선택" value={chapter} onChange={e=>jump(Number(e.target.value))}>{scenes.map(([id,,title],i)=><option key={i} value={i}>{i+1}/{scenes.length} · {title} — {name(id)}</option>)}</select>
+     <button type="button" onClick={()=>jump((chapter+1)%scenes.length)}>{chapter===scenes.length-1?'처음':'다음'}</button>
+    </footer>
+    <progress value={chapter+1} max={scenes.length}/>
+   </div>}
+  </dialog>
   <dialog ref={dialog} className="dm-product-dialog" onClose={()=>setOpened(false)} onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close()}} aria-labelledby="dm-dialog-title" aria-describedby={edge?undefined:"dm-dialog-desc"}>
    <div className="dm-dialog-inner">
     <header><h3 id="dm-dialog-title">{edge?edgeName(edge):node.name}</h3><button type="button" onClick={()=>dialog.current?.close()} aria-label="닫기" autoFocus>✕</button></header>
