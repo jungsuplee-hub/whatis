@@ -1,3 +1,4 @@
+import { flow, focus } from './dm-flow'
 import { useState, useRef, useEffect } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { productInfo } from './dm-product-info'
@@ -66,7 +67,19 @@ const edges=[
 const name=(id:string)=>nodes.find(n=>n.id===id)?.name
 const driveFile = (id:string) => 'https://drive.google.com/file/d/' + id
 
-function ProductInfo({id,description}:{id:string;description:string}) {
+type Edge = typeof edges[number]
+const edgeName=(e:Edge)=>name(e.a)+(e.both?' ↔ ':' → ')+name(e.b)
+function Exchange({edge:e}:{edge:Edge}){
+ const [forward,use,reverse]=flow[e.a+'-'+e.b]
+ return <div className="dm-exchange">
+  <small>{e.source?'매뉴얼 확인 · '+e.source:'업무 예시 · 실제 연동 항목은 구축 환경에 따라 달라집니다.'}</small>
+  <b>{name(e.a)} → {name(e.b)}</b><p>{forward}</p>
+  {reverse && <><b>{name(e.b)} → {name(e.a)}</b><p>{reverse}</p></>}
+  <b>업무에서 어떻게 쓰나요?</b><p>{use}</p>
+ </div>
+}
+
+function ProductInfo({id,description,links}:{id:string;description:string;links:Edge[]}) {
  const {example,screen,help}=productInfo[id]
  return <>
   {screen && <figure className="dm-screen">
@@ -74,7 +87,9 @@ function ProductInfo({id,description}:{id:string;description:string}) {
    <figcaption><strong>{screen.title}</strong>{screen.caption}</figcaption>
   </figure>}
   <p id="dm-dialog-desc">{description}</p>
-  <p className="dm-use">{example}</p>
+  {focus[id] && <div className="dm-usecase"><b>주요 기능</b><p>{focus[id][0]}</p><small>{focus[id][1]}</small></div>}
+  <div className="dm-usecase"><b>업무 예시</b><p>{example}</p></div>
+  {links.length>0 && <div className="dm-links"><b>주고받는 정보</b>{links.map(e=><details key={e.a+e.b}><summary>{edgeName(e)}</summary><Exchange edge={e}/></details>)}</div>}
   {help && <a className="os-ref" href={driveFile(help)+'/view'} target="_blank" rel="noreferrer">NX 2512 도움말 · Drive ↗</a>}
  </>
 }
@@ -82,9 +97,11 @@ function ProductInfo({id,description}:{id:string;description:string}) {
 export default function OpsSWDMMap(){
  const [selected,setSelected]=useState('mfg')
  const dialog=useRef<HTMLDialogElement>(null)
+ const [edge,setEdge]=useState<Edge|null>(null)
  const [opened,setOpened]=useState(false)
  useEffect(()=>{if(opened&&!dialog.current?.open){dialog.current?.showModal();dialog.current?.scrollTo(0,0)}},[opened])
- const selectProduct=(id:string)=>{setSelected(id);setOpened(true)}
+ const selectProduct=(id:string)=>{setEdge(null);setSelected(id);setOpened(true)}
+ const openEdge=(e:Edge)=>{setEdge(e);setOpened(true)}
  const [mode,setMode]=useState<'all'|'official'>('all')
  const visible=edges.filter(e=>mode==='all'||Boolean(e.source))
  const node=nodes.find(n=>n.id===selected)!
@@ -92,29 +109,29 @@ export default function OpsSWDMMap(){
  const connected=new Set(related.flatMap(e=>[e.a,e.b]))
  return <section className="os-panel dm-map" aria-labelledby="dm-map-title">
   <div className="dm-map-head"><div><small>DIGITAL MANUFACTURING · PRODUCT RELATIONSHIP</small><h3 id="dm-map-title">DM 제품 간 관계도</h3><p>제조 기준 · 라인 설계 · 가상 검증 · 제조 준비 · 생산 운영의 관계를 한눈에 확인합니다.</p></div><div className="os-chips"><button type="button" className={mode==='all'?'selected':''} aria-pressed={mode==='all'} onClick={()=>setMode('all')}>전체 흐름</button><button type="button" className={mode==='official'?'selected':''} aria-pressed={mode==='official'} onClick={()=>setMode('official')}>매뉴얼 확인만</button></div></div>
-  <div className="dm-map-legend"><span><i/> 매뉴얼에서 확인한 관계</span><span><i className="concept"/> 업무 흐름 예시</span><span>제품을 선택하면 설명이 열리고 관련 연결선이 강조됩니다.</span></div>
+  <div className="dm-map-legend"><span><i/> 매뉴얼에서 확인한 관계</span><span><i className="concept"/> 업무 흐름 예시</span><span>제품을 누르면 주요 기능을, 선이나 글자를 누르면 전달 정보를 볼 수 있습니다.</span></div>
   <div className="dm-map-scroll" tabIndex={0} aria-label="DM 관계도, 화면 너비에 자동 맞춤">
    <div className="dm-map-canvas">
-    <svg className="dm-map-lines" viewBox="-24 0 1220 1090" aria-hidden="true">
+    <svg className="dm-map-lines" viewBox="-24 0 1220 1090" aria-label="제품 간 전달 정보">
      <defs><marker id="dm-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="context-stroke"/></marker></defs>
      <g transform="translate(0 120)">
      <rect x="10" y="50" width="514" height="284" rx="12" fill="#e9f3f4"/><rect x="563" y="50" width="254" height="284" rx="12" fill="#edf0fb"/><rect x="853" y="50" width="254" height="284" rx="12" fill="#e8f5ed"/>
      <text x="24" y="64" className="dm-zone">제조 기준 · 라인 계획</text><text x="580" y="64" className="dm-zone">가상 검증 · 시뮬레이션</text><text x="870" y="64" className="dm-zone">생산 운영</text>
      <rect x="10" y="380" width="1097" height="126" rx="12" fill="#f5f2ea"/><text x="24" y="401" className="dm-zone">제조 준비 · 부품 가공과 전자 조립</text>
      <rect x="10" y="535" width="1097" height="110" rx="12" fill="#e8f5ed"/><text x="24" y="547" className="dm-zone">IT / MES 통합</text><rect x="10" y="690" width="1097" height="270" rx="12" fill="#edf0fb"/><text x="24" y="708" className="dm-zone">OT / 설비 연결</text>
-     {visible.map(e=>{const active=e.a===selected||e.b===selected;return <g key={e.a+e.b} className={'dm-edge '+(active?'active':'')+(e.source?'':' concept')}><path d={e.d} markerEnd="url(#dm-arrow)" markerStart={e.both?'url(#dm-arrow)':undefined}/><text x={e.lx} y={e.ly} textAnchor="middle">{e.label}</text></g>})}
+     {visible.map(e=>{const active=e.a===selected||e.b===selected;return <g key={e.a+e.b} role="button" tabIndex={0} aria-label={edgeName(e)} onClick={()=>openEdge(e)} onKeyDown={event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openEdge(e)}}} className={'dm-edge '+(active?'active':'')+(e.source?'':' concept')}><path className="dm-hit" d={e.d}/><path d={e.d} markerEnd="url(#dm-arrow)" markerStart={e.both?'url(#dm-arrow)':undefined}/><text x={e.lx} y={e.ly} textAnchor="middle">{e.label}</text></g>})}
      </g>
     </svg>
     {nodes.map(n=><button type="button" key={n.id} onClick={()=>selectProduct(n.id)} aria-pressed={selected===n.id} className={'dm-map-node '+n.kind+(selected===n.id?' active':connected.has(n.id)?' linked':'')} style={{left:((n.x+24)/1220*100)+'%',top:((n.id==='mfg'?n.y:n.y+120)/1090*100)+'%',width:(n.w/1220*100)+'%'}}><b>{n.name}</b><span>{n.sub}</span></button>)}
    </div>
   </div>
-  <dialog ref={dialog} className="dm-product-dialog" onClose={()=>setOpened(false)} onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close()}} aria-labelledby="dm-dialog-title" aria-describedby="dm-dialog-desc">
+  <dialog ref={dialog} className="dm-product-dialog" onClose={()=>setOpened(false)} onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close()}} aria-labelledby="dm-dialog-title" aria-describedby={edge?undefined:"dm-dialog-desc"}>
    <div className="dm-dialog-inner">
-    <header><h3 id="dm-dialog-title">{node.name}</h3><button type="button" onClick={()=>dialog.current?.close()} aria-label="닫기" autoFocus>✕</button></header>
-    {opened && <ProductInfo key={selected} id={selected} description={node.desc}/>}
+    <header><h3 id="dm-dialog-title">{edge?edgeName(edge):node.name}</h3><button type="button" onClick={()=>dialog.current?.close()} aria-label="닫기" autoFocus>✕</button></header>
+    {opened && (edge?<Exchange edge={edge}/>:<ProductInfo links={related} key={selected} id={selected} description={node.desc}/>)}
    </div>
   </dialog>
-  <div className="dm-map-detail" aria-live="polite"><div><small>선택 제품</small><h4>{node.name}</h4><p>{node.desc}</p><a className="os-ref" href={node.url} target="_blank" rel="noreferrer">공식 제품 자료 <ArrowUpRight size={13}/></a>{node.detail&&<a className="os-ref" href={'#siemens/ops-sw/product-'+node.detail}>WHATIS 상세 정보 <ArrowUpRight size={13}/></a>}</div><div><small>연결 관계 · {related.length}개</small>{related.length?related.map(e=><div className="dm-map-relation" key={e.a+e.b}><b>{name(e.a)} {e.both?'↔':'→'} {name(e.b)}</b><span className={e.source?'dm-confirm':'dm-concept'}>{e.source?'매뉴얼 확인':'업무 예시'}</span><p>{e.desc}</p>{e.source && <small>{e.source}</small>}</div>):<p>선택한 필터에 표시할 연결이 없습니다. 전체 흐름을 확인할 수 있습니다.</p>}</div></div>
+  <div className="dm-map-detail" aria-live="polite"><div><small>선택 제품</small><h4>{node.name}</h4><p>{node.desc}</p><a className="os-ref" href={node.url} target="_blank" rel="noreferrer">공식 제품 자료 <ArrowUpRight size={13}/></a>{node.detail&&<a className="os-ref" href={'#siemens/ops-sw/product-'+node.detail}>WHATIS 상세 정보 <ArrowUpRight size={13}/></a>}</div><div><small>연결 관계 · {related.length}개</small>{related.length?related.map(e=><div className="dm-map-relation" key={e.a+e.b}><b>{name(e.a)} {e.both?'↔':'→'} {name(e.b)}</b><span className={e.source?'dm-confirm':'dm-concept'}>{e.source?'매뉴얼 확인':'업무 예시'}</span><p>{e.desc}</p><button type="button" className="dm-more" onClick={()=>openEdge(e)}>전달 정보 보기</button>{e.source && <small>{e.source}</small>}</div>):<p>선택한 필터에 표시할 연결이 없습니다. 전체 흐름을 확인할 수 있습니다.</p>}</div></div>
   <p className="os-note">화살표는 업무 흐름을 나타냅니다. 실선은 매뉴얼에 나온 기능이나 구성 사례이며, 실제 연결에는 제품별 설정이 필요할 수 있습니다.</p>
   <a className="os-ref" href="#siemens/opcenter/dm">DM 고객 소개 전체 자료 <ArrowUpRight size={14}/></a>
  </section>

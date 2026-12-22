@@ -16,3 +16,16 @@
 .dm-screen figcaption{font-size:14px;line-height:1.55;color:#40555e}
 .dm-screen strong{display:block;font-size:15px;color:#00686b;margin-bottom:4px}
 @media(max-width:480px){.dm-dialog-inner{padding:15px}}
+.dm-edge{cursor:pointer}
+.dm-map-lines .dm-edge path.dm-hit{stroke:transparent;stroke-width:18;stroke-dasharray:none;pointer-events:stroke}
+.dm-edge:is(:hover,:focus-visible) path:not(.dm-hit){stroke:#005d61;stroke-width:4}
+.dm-edge:is(:hover,:focus-visible) text{fill:#005d61;text-decoration:underline}
+.dm-dialog-inner .dm-usecase p,.dm-dialog-inner .dm-exchange p{font-size:15px;line-height:1.65;margin:4px 0}
+.dm-exchange{display:grid;gap:4px}
+.dm-exchange b,.dm-usecase b,.dm-links>b{color:#00666b;font-size:15px}
+.dm-exchange b{margin-top:8px}
+.dm-exchange small,.dm-usecase small{color:#52666d;font-size:12px;line-height:1.5}
+.dm-links details{margin-top:8px;padding:0 12px;background:#f1f7f7;border-radius:8px}
+.dm-links summary{font-size:14px;font-weight:650;cursor:pointer;padding:12px 0}
+.dm-links .dm-exchange{padding-bottom:12px}
+.dm-more{cursor:pointer;font:inherit;font-weight:650;color:#00666b;background:transparent;border:none;padding:6px 0;text-align:left}
