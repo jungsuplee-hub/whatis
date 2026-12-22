@@ -175,12 +175,18 @@ export default function OpsSWDMMap(){
       {diagram}
      </aside>
      <div className="dm-pages" ref={pages} tabIndex={0} aria-label="이야기 본문" onScroll={track}>
-      {scenes.map(([id,time,title,copy],i)=><article data-scene={i} key={i} aria-current={i===chapter?'step':undefined}>
+      {scenes.map(([id,time,title,copy,role,task,result],i)=><article data-scene={i} key={i} aria-current={i===chapter?'step':undefined}>
        <small>{String(i+1).padStart(2,'0')}　{time}</small>
        <h3>{title}</h3>
        <button type="button" onClick={()=>{jump(i);selectProduct(id)}}>{name(id)} ↗</button>
        {copy.split('\n').map((line,j)=><p key={j}>{line}</p>)}
        {i===scenes.length-1&&<b>끝</b>}
+       <section className="dm-work" aria-label="실무 예시">
+        <div>실무 예시</div>
+        <h4>{role}</h4>
+        <p>{task}</p>
+        <dl><dt>산출물</dt><dd>{result}</dd></dl>
+       </section>
       </article>)}
      </div>
     </div>

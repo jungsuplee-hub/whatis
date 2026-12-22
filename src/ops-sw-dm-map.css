@@ -68,3 +68,9 @@
 .dm-spread .dm-map-node b{font-size:7.6cqw}
 .dm-spread .dm-map-node span{font-size:5.8cqw}
 @media(min-width:781px){.dm-spread aside{grid-template-columns:100%;grid-template-rows:auto auto}.dm-spread .dm-map-scroll{width:min(100%,calc(100dvh - 224px))}}
+.dm-pages .dm-work{margin-top:22px;background:#eef6f4;border-left:3px solid #087872;padding:15px 18px;border-radius:0 10px 10px 0;font-size:15px;line-height:1.65;color:#25494b}
+.dm-pages .dm-work>div{font-size:12px;letter-spacing:.06em;font-weight:800;color:#006962}
+.dm-pages .dm-work h4{font-size:16px;line-height:1.5;margin:3px 0 7px;color:#123939}
+.dm-pages .dm-work p{font-size:15px;line-height:1.75;margin:0;color:#25494b}
+.dm-work dl{display:flex;gap:10px;border-top:1px solid #ccdfdb;margin:12px 0 0;padding-top:10px;font-size:14px}
+.dm-work dt{flex:none;color:#006962;font-weight:750}.dm-work dd{margin:0}
