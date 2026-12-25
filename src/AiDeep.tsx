@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Head, Analogy, Block, Takeaways, Terms, Pill, Switch } from './AiParts'
+import { Analogy, Block, Takeaways, Terms, Pill, Switch } from './AiParts'
 
 type Lesson = 'rag' | 'agent' | 'safety' | 'mcp'
 
@@ -91,11 +91,6 @@ function RagLesson() {
 
   return (
     <>
-      <Head
-        tag="심화 1 · RAG"
-        title="AI에게 오픈북 시험을 보게 해요"
-        lead="AI가 우리 회사 문서를 본 적이 없다면, 먼저 문서를 찾아 보여 주면 돼요. 이 방식을 RAG라고 불러요. 직접 질문을 바꾸며 찾기가 어떻게 답을 바꾸는지 봐요."
-      />
       <Analogy>
         <b>도서관 사서와 학생.</b> 학생(AI)은 똑똑하지만 이 회사의 규정집은 읽어 본 적이 없어요. 그래서 사서(검색)가 질문에 맞는 쪽을 먼저 꺼내 오고, 학생은 그 쪽을 읽고 답해요. 사서가 엉뚱한 쪽을 가져오면 학생도 엉뚱하게 답해요.
       </Analogy>
@@ -265,11 +260,6 @@ function AgentLesson() {
 
   return (
     <>
-      <Head
-        tag="심화 2 · 도구와 에이전트"
-        title="말만 하던 AI가 손을 얻으면"
-        lead="AI에게 계산기, 파일, 서버 같은 도구를 쥐여 주면 '말하는 AI'가 '일하는 AI'가 돼요. 한 단계씩 따라가며 AI가 무엇을 하고, 사람은 어디서 멈출 수 있는지 봐요."
-      />
       <Analogy>
         <b>일을 맡은 신입 비서.</b> 비서는 할 일을 생각하고, 도구를 쓰고, 결과를 확인한 뒤 다음 일을 정해요. 돈이나 파일을 바꾸는 일은 상사에게 먼저 물어보고, 끝나면 "한 일과 못 한 일"을 솔직하게 보고해야 믿을 수 있어요.
       </Analogy>
@@ -385,11 +375,6 @@ function SafetyLesson() {
 
   return (
     <>
-      <Head
-        tag="심화 3 · 환각과 가드레일"
-        title="그럴듯한 오답을 걸러내는 법"
-        lead="AI는 자신 있게 틀릴 수 있어요. 틀림을 완전히 없앨 수는 없지만, 여러 겹의 안전장치로 줄이고 막을 수 있어요. 장치를 하나씩 켜면서 무엇이 달라지는지 봐요."
-      />
       <Analogy>
         <b>공항 보안 검색대.</b> 신분증 확인, 짐 검사, 금속 탐지가 따로 있는 건 한 곳이 놓친 것을 다른 곳이 잡기 때문이에요. AI의 안전장치도 한 겹만으로는 부족하고, 서로 다른 실수를 잡는 여러 겹이 필요해요.
       </Analogy>
@@ -524,11 +509,6 @@ function McpLesson() {
 
   return (
     <>
-      <Head
-        tag="심화 4 · MCP"
-        title="도구를 꽂는 공통 콘센트"
-        lead="AI가 쓰는 도구마다 연결 방식이 다르면 일일이 따로 만들어야 해요. MCP는 AI 앱과 도구가 같은 방식으로 대화하게 해 주는 공통 규칙이에요. 서버를 연결하고 요청을 보내 보세요."
-      />
       <Analogy>
         <b>공통 충전 규격.</b> 기기마다 충전기가 달랐던 시절에는 서랍이 충전기로 가득 찼어요. 규격이 하나로 모이자 어떤 기기든 같은 선으로 꽂을 수 있게 됐어요. MCP는 AI 앱과 도구 사이의 그런 규격이에요. 다만 꽂았다고 모든 일이 허락되는 건 아니고, 각 도구가 허락한 범위 안에서만 움직여요.
       </Analogy>

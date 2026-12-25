@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Head, Analogy, Block, Pill } from './AiParts'
+import { Analogy, Block } from './AiParts'
 import { PageRef, BookNote, ExamSheet, CompareTable, MiniQuiz, Interview, Deeper, PicSummary, Vs, Chips, type ExamItem, type QuizItem } from './CompParts'
 
 /* ==================================================== 1. 작은 CPU 시뮬레이터 */
@@ -280,7 +280,7 @@ const EXAM: ExamItem[] = [
   },
 ]
 
-const QUIZ: QuizItem[] = [
+export const QUIZ: QuizItem[] = [
   {
     q: '현재 수행 중인 명령어를 저장하고 있는 레지스터는 무엇일까요?',
     options: ['PC (프로그램 카운터)', 'IR (명령 레지스터)', 'AC (누산기)', 'ALU'],
@@ -345,7 +345,6 @@ function VonNeumann() {
 export default function CompCh1() {
   return (
     <>
-      <Head tag="1장 · 컴퓨터의 심장" title="CPU는 명령을 어떻게 처리할까요" lead="컴퓨터가 하는 일은 명령을 하나씩 가져와 해석하고 실행하는 일의 반복이에요. 그림과 작은 CPU로 큰 흐름만 잡아요." />
       <PageRef pages="17–23쪽" />
       <VonNeumann />
       <Analogy><b>주방의 요리사.</b> 메모리는 레시피 책, PC는 "지금 몇 번째 줄"을 가리키는 손가락, ALU는 칼, 레지스터는 도마, 클록은 박자를 맞추는 메트로놈이에요.</Analogy>
@@ -414,7 +413,6 @@ export default function CompCh1() {
       </Deeper>
 
       <MiniQuiz id="cc1-quiz" items={QUIZ} />
-      <Pill tone="info">다음 장에서는 이 네 단계를 겹치고 나눠서 훨씬 빠르게 만드는 방법을 봐요.</Pill>
     </>
   )
 }

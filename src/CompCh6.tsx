@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Head, Analogy, Block, Pill } from './AiParts'
+import { Analogy, Block } from './AiParts'
 import { PageRef, ExamSheet, CompareTable, MiniQuiz, Interview, Deeper, PicSummary, Vs, Chips, StepFlow, type ExamItem, type QuizItem } from './CompParts'
 
 /* ======================================================== 1. 주소 변환 실습 */
@@ -174,7 +174,7 @@ const EXAM: ExamItem[] = [
   { term: '스래싱과 작업 세트', def: '페이지 부재가 지나치게 잦아 실제 실행보다 페이지 교체에 시간을 더 쓰는 현상이 스래싱.', points: ['원인: 다중 프로그래밍 정도가 너무 높음', '작업 세트(Working Set): 일정 시간 동안 자주 참조하는 페이지 집합을 메모리에 유지', 'PFF: 페이지 부재 빈도로 프레임 수 조절'] },
 ]
 
-const QUIZ: QuizItem[] = [
+export const QUIZ: QuizItem[] = [
   { q: '가상 메모리 덕분에 할 수 있는 일로 알맞은 것은?', options: ['CPU 클록을 높인다', '실제 메모리보다 큰 프로그램을 실행한다', '디스크를 없앤다', '캐시를 키운다'], answer: 1, why: '당장 필요한 페이지만 메모리에 올리고 나머지는 디스크에 두기 때문에 실제 메모리보다 큰 프로그램도 돌릴 수 있어요.' },
   { q: '접근하려는 페이지가 메모리에 없을 때 일어나는 일은?', options: ['캐시 적중', '페이지 부재(Page Fault)', '교착상태', '문맥 교환만 일어남'], answer: 1, why: '페이지 부재가 나면 운영체제가 디스크에서 그 페이지를 가져오고, 메모리가 꽉 찼다면 다른 페이지를 내보내요.' },
   { q: '프로그램을 너무 많이 띄워서 페이지를 넣고 빼느라 오히려 느려지는 현상은?', options: ['스래싱', '스와핑', '스풀링', '캐싱'], answer: 0, why: '메모리가 모자라 페이지 부재가 끊임없이 일어나면 CPU는 거의 놀고 디스크만 바빠져요. 이것이 스래싱이에요.' },
@@ -186,7 +186,6 @@ const QUIZ: QuizItem[] = [
 export default function CompCh6() {
   return (
     <>
-      <Head tag="6장 · 메모리의 착시" title="가상 메모리" lead="모든 프로그램은 '메모리를 혼자 다 쓴다'고 믿고 돌아가요. 운영체제가 그렇게 보이도록 주소를 바꿔 주기 때문이에요. 지도처럼 그려서 봐요." />
       <PageRef pages="99–111, 123–134쪽" />
       <div className="cc-open">
         <h2>가상 메모리를 그림 한 장으로</h2>
@@ -259,7 +258,6 @@ export default function CompCh6() {
       </Deeper>
 
       <MiniQuiz id="cc6-quiz" items={QUIZ} />
-      <Pill tone="info">다음 장은 디스크와 장치에서 데이터를 주고받는 방법이에요.</Pill>
     </>
   )
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Head, Analogy, Block, Pill } from './AiParts'
+import { Analogy, Block } from './AiParts'
 import { PageRef, ExamSheet, CompareTable, MiniQuiz, Interview, Deeper, PicSummary, Vs, Chips, type ExamItem, type QuizItem } from './CompParts'
 
 /* ======================================================= 여는 그림: 흐름 */
@@ -146,7 +146,7 @@ const EXAM: ExamItem[] = [
   { term: '클라우드 컴퓨팅', def: '인터넷을 통해 서버·저장소·소프트웨어 같은 자원을 필요할 때 빌려 쓰는 컴퓨팅.', points: ['서비스 모델: IaaS · PaaS · SaaS', '배치 모델: 퍼블릭 · 프라이빗 · 하이브리드 · 커뮤니티', '특징(NIST): 셀프서비스, 넓은 네트워크 접근, 자원 풀링, 빠른 탄력성, 사용량 측정'] },
 ]
 
-const QUIZ: QuizItem[] = [
+export const QUIZ: QuizItem[] = [
   { q: '서버와 운영체제는 클라우드 회사가 관리하고, 나는 내 프로그램 코드만 올려서 실행하면 되는 모델은?', options: ['IaaS', 'PaaS', 'SaaS', '온프레미스'], answer: 1, why: 'PaaS는 실행 환경까지 제공해서 개발자는 애플리케이션과 데이터만 신경 쓰면 돼요. IaaS는 운영체제부터 내가, SaaS는 완성된 프로그램을 그냥 써요.' },
   { q: 'Gmail이나 Microsoft 365처럼 완성된 프로그램을 웹으로 바로 쓰는 것은?', options: ['IaaS', 'PaaS', 'SaaS', '그리드'], answer: 2, why: 'SaaS는 소프트웨어 자체를 서비스로 받아요. 여러 고객이 같은 시스템을 함께 쓰는 멀티테넌시 구조가 특징이에요.' },
   { q: '요청이 많을 때 서버를 늘리고 적을 때 줄여, 쓴 만큼만 비용을 내는 클라우드의 특징은?', options: ['탄력성(Elasticity)', '지역성', '교착상태', '스래싱'], answer: 0, why: '빠른 탄력성 덕분에 가장 바쁠 때에 맞춰 서버를 미리 사 두지 않아도 돼요.' },
@@ -158,7 +158,6 @@ const QUIZ: QuizItem[] = [
 export default function CompCh10() {
   return (
     <>
-      <Head tag="10장 · 사지 말고 빌려 쓰기" title="서비스가 된 컴퓨팅" lead="예전에는 회사마다 서버를 사서 전산실에 두었어요. 이제는 필요한 만큼 인터넷으로 빌려 써요. 어떤 흐름으로 여기까지 왔고, 무엇을 얼마나 빌리는지 그림으로 봐요." />
       <PageRef pages="205–268쪽" />
       <EraLine />
       <Analogy><b>전기처럼.</b> 집집마다 발전기를 두지 않고 전력 회사에서 전기를 받아 쓴 만큼 내죠. 클라우드는 서버와 프로그램을 그렇게 쓰는 방식이에요.</Analogy>
@@ -220,7 +219,6 @@ export default function CompCh10() {
       </Deeper>
 
       <MiniQuiz id="cc10-quiz" items={QUIZ} />
-      <Pill tone="good">코스를 모두 마쳤어요. 코스 지도에서 다시 보고 싶은 장으로 돌아갈 수 있어요.</Pill>
     </>
   )
 }

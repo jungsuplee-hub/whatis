@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Head, Analogy, Block, Pill } from './AiParts'
+import { Analogy, Block } from './AiParts'
 import { PageRef, ExamSheet, CompareTable, MiniQuiz, Interview, Deeper, PicSummary, Vs, Chips, type ExamItem, type QuizItem } from './CompParts'
 
 /* ========================================================= 1. 경쟁 상태 (ATM) */
@@ -157,7 +157,7 @@ const EXAM: ExamItem[] = [
   { term: '교착상태 처리', def: '예방, 회피, 발견, 회복의 네 가지 접근.', points: ['예방: 네 조건 중 하나를 원천 제거', '회피: 안전 상태일 때만 자원 할당 (은행원 알고리즘)', '발견: 자원 할당 그래프로 순환을 찾음', '회복: 프로세스 종료 또는 자원 선점'] },
 ]
 
-const QUIZ: QuizItem[] = [
+export const QUIZ: QuizItem[] = [
   { q: '두 ATM이 같은 통장에서 동시에 돈을 뺄 때 잔액이 틀어지는 현상을 무엇이라 할까요?', options: ['교착상태', '경쟁 상태(Race Condition)', '기아 상태', '스래싱'], answer: 1, why: '여러 실행 흐름이 공유 데이터를 동시에 건드려 결과가 실행 순서에 따라 달라지는 것을 경쟁 상태라고 해요. 상호 배제(잠금)로 막아요.' },
   { q: '교착상태가 생기려면 네 가지 조건이 어떻게 되어야 할까요?', options: ['하나만 있으면 된다', '두 개 이상', '네 가지 모두 동시에', '조건과 상관없다'], answer: 2, why: '상호 배제, 점유와 대기, 비선점, 순환 대기가 모두 성립해야 해요. 그래서 하나만 깨도 예방할 수 있어요.' },
   { q: '자리가 3개인 주차장처럼, 동시에 3개까지 들어갈 수 있게 관리하는 도구는?', options: ['계수 세마포어', '캐시', '파이프라인', '페이지 테이블'], answer: 0, why: '세마포어 값이 남은 자리 수예요. 들어갈 때 P로 줄이고, 나올 때 V로 늘려요. 자리가 1개면 뮤텍스와 같아요.' },
@@ -169,7 +169,6 @@ const QUIZ: QuizItem[] = [
 export default function CompCh5() {
   return (
     <>
-      <Head tag="5장 · 함께 쓰는 법" title="동기화와 교착상태" lead="여러 프로그램이 같은 데이터나 장치를 함께 쓰면 문제가 생겨요. 값이 틀어지거나, 서로 기다리다 영원히 멈추기도 해요. 세 장면으로 봐요." />
       <PageRef pages="86–98쪽" />
       <div className="cc-open">
         <h2>이 장의 세 장면</h2>
@@ -227,7 +226,6 @@ export default function CompCh5() {
       </Deeper>
 
       <MiniQuiz id="cc5-quiz" items={QUIZ} />
-      <Pill tone="info">다음 장은 메모리보다 큰 프로그램을 돌리는 마법, 가상 메모리예요.</Pill>
     </>
   )
 }

@@ -1,14 +1,14 @@
 import { useState } from 'react'
-import { Head, Analogy, Block, Pill } from './AiParts'
+import { Analogy, Block } from './AiParts'
 import { PageRef, ExamSheet, CompareTable, MiniQuiz, Interview, Deeper, PicSummary, Vs, Chips, StepFlow, type ExamItem, type QuizItem } from './CompParts'
 
 /* =========================================================== 여는 그림: OS 층 */
 
 const OS_ROLES = [
   { k: '프로세스 관리', d: '어떤 프로그램에 CPU를 얼마나 줄지 정해요. (이 장)' },
-  { k: '메모리 관리', d: '프로그램마다 메모리 공간을 나눠 주고 서로 침범하지 못하게 막아요. (6장)' },
+  { k: '메모리 관리', d: '프로그램마다 메모리 공간을 나눠 주고 서로 침범하지 못하게 막아요. (‘가상 메모리’ 강의)' },
   { k: '파일 관리', d: '디스크의 데이터를 파일과 폴더로 보이게 해 줘요.' },
-  { k: '장치 관리', d: '키보드, 디스크, 네트워크 같은 장치를 대신 다뤄 줘요. (7장)' },
+  { k: '장치 관리', d: '키보드, 디스크, 네트워크 같은 장치를 대신 다뤄 줘요. (‘입출력과 디스크’ 강의)' },
 ]
 
 function OsLayers() {
@@ -157,7 +157,7 @@ const EXAM: ExamItem[] = [
   { term: 'RTOS (실시간 운영체제)', def: '정해진 시간 안에 반드시 응답해야 하는 시스템을 위한 운영체제.', points: ['경성 실시간: 기한을 넘기면 실패 (항공, 의료)', '연성 실시간: 기한을 넘겨도 품질만 저하 (동영상)', '임베디드 OS: 작은 기기에 맞춘 OS'] },
 ]
 
-const QUIZ: QuizItem[] = [
+export const QUIZ: QuizItem[] = [
   { q: '실행 중인 프로세스가 파일 읽기를 요청하면 어떤 상태로 갈까요?', options: ['준비', '대기', '종료', '생성'], answer: 1, why: '결과가 올 때까지 CPU를 쓸 일이 없으니 대기 상태로 가고, 그동안 CPU는 다른 프로세스에 넘어가요.' },
   { q: '프로세스와 스레드의 차이로 알맞은 것은?', options: ['스레드는 메모리를 공유하지 않는다', '같은 프로세스 안의 스레드들은 메모리(코드·데이터)를 공유한다', '프로세스가 스레드보다 만들기 가볍다', '둘은 같은 말이다'], answer: 1, why: '스레드는 한 프로세스 안에서 메모리를 함께 쓰는 실행 흐름이라 가볍지만, 하나의 문제가 전체에 번질 수 있어요.' },
   { q: '평균 대기 시간을 가장 짧게 만드는 방식이지만 긴 작업이 굶을 수 있는 것은?', options: ['FCFS', 'SJF', 'RR', 'FIFO'], answer: 1, why: '짧은 작업을 먼저 처리하면 평균 대기 시간은 최소가 되지만, 짧은 작업이 계속 들어오면 긴 작업이 기아 상태에 빠질 수 있어요.' },
@@ -169,7 +169,6 @@ const QUIZ: QuizItem[] = [
 export default function CompCh4() {
   return (
     <>
-      <Head tag="4장 · 운영체제" title="프로그램 여러 개가 CPU를 나눠 쓰는 법" lead="CPU는 한 번에 하나(코어당)밖에 못 하는데, 컴퓨터에서는 수십 개 프로그램이 동시에 돌아가요. 운영체제가 아주 빠르게 번갈아 주기 때문이에요." />
       <PageRef pages="45–85쪽" />
       <OsLayers />
       <Analogy><b>식당 매니저.</b> 손님(프로그램)은 많고 요리사(CPU)는 적어요. 매니저(운영체제)가 주문 순서를 정하고, 재료(메모리)를 나눠 주고, 오래 걸리는 주문은 잠시 옆으로 빼 둬요.</Analogy>
@@ -234,7 +233,6 @@ export default function CompCh4() {
       </Deeper>
 
       <MiniQuiz id="cc4-quiz" items={QUIZ} />
-      <Pill tone="info">다음 장은 여러 프로세스가 같은 데이터를 건드릴 때 생기는 문제와 해결법이에요.</Pill>
     </>
   )
 }

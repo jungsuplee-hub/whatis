@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Head, Analogy, Block, Pill } from './AiParts'
+import { Analogy, Block } from './AiParts'
 import { PageRef, ExamSheet, CompareTable, MiniQuiz, Interview, Deeper, PicSummary, Vs, Chips, type ExamItem, type QuizItem } from './CompParts'
 
 /* ============================================================ 1. 가용성 9의 개수 */
@@ -143,7 +143,7 @@ const EXAM: ExamItem[] = [
   { term: '재해 복구 (DR)', def: '재해로 주 센터가 멈출 때 다른 곳에서 업무를 이어 가는 체계.', points: ['RPO: 복구 시 잃어도 되는 데이터의 시점(얼마나 잃나)', 'RTO: 서비스 재개까지 걸리는 시간(얼마나 멈추나)', '미러 → 핫 → 웜 → 콜드 사이트 순으로 비용과 복구 속도 감소', 'BCP(업무 연속성 계획)의 일부'] },
 ]
 
-const QUIZ: QuizItem[] = [
+export const QUIZ: QuizItem[] = [
   { q: '가용성 99.99%(포 나인)이면 1년에 대략 얼마까지 멈춰도 될까요?', options: ['약 3.7일', '약 8.8시간', '약 53분', '약 5분'], answer: 2, why: '1년은 약 52만 5천 분이고, 그 0.01%가 약 53분이에요. 99.9%는 약 8.8시간, 99.999%는 약 5분이에요.' },
   { q: '주 서버가 멈추면 대기 서버가 하트비트로 감지하고 서비스를 넘겨받는 것을 무엇이라 할까요?', options: ['페일오버', '스래싱', '스와핑', '인터리빙'], answer: 0, why: '페일오버(장애 조치)는 고가용성(HA) 구성의 핵심 동작이에요.' },
   { q: '재해가 났을 때 "데이터를 얼마나 잃어도 되는가"를 나타내는 지표는?', options: ['RTO', 'RPO', 'MTBF', 'TPS'], answer: 1, why: 'RPO는 복구했을 때 되돌아가는 시점, 즉 잃어도 되는 데이터의 양이고, RTO는 서비스가 다시 열리기까지의 시간이에요.' },
@@ -155,7 +155,6 @@ const QUIZ: QuizItem[] = [
 export default function CompCh9() {
   return (
     <>
-      <Head tag="9장 · 멈추면 안 되니까" title="멈추지 않는 시스템" lead="장비는 언젠가 반드시 고장 나요. 그래서 고장이 나도 서비스가 이어지게 미리 준비해요. 얼마나 멈춰도 되는지, 어떻게 넘겨받는지, 큰 재해에는 어떻게 대비하는지 그림으로 봐요." />
       <PageRef pages="183–204쪽" />
       <div className="cc-open">
         <h2>대비의 세 단계</h2>
@@ -219,7 +218,6 @@ export default function CompCh9() {
       </Deeper>
 
       <MiniQuiz id="cc9-quiz" items={QUIZ} />
-      <Pill tone="info">마지막 장은 이런 컴퓨팅 자원을 서비스로 빌려 쓰는 클라우드 이야기예요.</Pill>
     </>
   )
 }

@@ -1,174 +1,40 @@
-import { lazy, Suspense, useState } from 'react'
-import { ArrowLeft, ArrowRight } from 'lucide-react'
-import './ai-course.css'
-import type { AdvLesson } from './AiAdvanced'
+import { useState } from 'react'
+import { Fig } from './course/Fig'
 
-const AiDeep = lazy(() => import('./AiDeep'))
-const AiAdvanced = lazy(() => import('./AiAdvanced'))
-
-export const COURSE = [
-  { id: 'first', tag: '첫걸음', title: '다음 말 맞히기부터', sub: '문장 만들기 · 토큰 · 모를 때의 해결법', group: 'start' },
-  { id: 'rag', tag: '심화 1', title: '자료를 찾아서 답하기', sub: 'RAG', group: 'core' },
-  { id: 'agent', tag: '심화 2', title: '도구를 쓰는 AI', sub: '도구 사용 · 에이전트', group: 'core' },
-  { id: 'safety', tag: '심화 3', title: '틀림과 안전장치', sub: '환각 · 가드레일', group: 'core' },
-  { id: 'mcp', tag: '심화 4', title: '도구를 꽂는 공통 규격', sub: 'MCP', group: 'core' },
-  { id: 'prompt', tag: '심화 5', title: '부탁 잘하는 법', sub: '프롬프트', group: 'more' },
-  { id: 'context', tag: '심화 6', title: 'AI의 책상 크기', sub: '컨텍스트 창', group: 'more' },
-  { id: 'embed', tag: '심화 7', title: '뜻을 좌표로 바꾸기', sub: '임베딩', group: 'more' },
-  { id: 'tune', tag: '심화 8', title: '어떤 방법을 먼저 쓸까', sub: '프롬프트 · RAG · 추가 학습', group: 'more' },
-  { id: 'eval', tag: '심화 9', title: '잘하는지 확인하기', sub: '평가', group: 'more' },
-  { id: 'cost', tag: '심화 10', title: '비용과 속도 어림하기', sub: '토큰 경제', group: 'more' },
-  { id: 'build', tag: '심화 11', title: '서비스로 설계하기', sub: '종합', group: 'more' },
-] as const
-
-const GROUPS = [
-  { id: 'start', label: '먼저' },
-  { id: 'core', label: '핵심 개념 · AI가 일하는 방식 (심화 1–4)' },
-  { id: 'more', label: '확장 · 잘 쓰고 잘 만들기 (심화 5–11)' },
-] as const
-
-type DeepId = 'rag' | 'agent' | 'safety' | 'mcp'
-const isDeep = (x: string): x is DeepId => x === 'rag' || x === 'agent' || x === 'safety' || x === 'mcp'
-
-export type CourseId = (typeof COURSE)[number]['id']
-export const courseIds: string[] = COURSE.map(c => c.id)
-
-/* ---------------------------------------------------------------- shell */
-
-export default function AiCourse({ view, onNavigate }: { view?: string; onNavigate: (id?: string) => void }) {
-  const found = COURSE.find(c => c.id === view)
-  const id: CourseId = found ? found.id : 'first'
-  const idx = COURSE.findIndex(c => c.id === id)
-  const prev = idx > 0 ? COURSE[idx - 1] : undefined
-  const next = idx < COURSE.length - 1 ? COURSE[idx + 1] : undefined
-  const go = (cid: string) => onNavigate(cid === 'first' ? undefined : cid)
-
-  return (
-    <div className="aic">
-      <nav className="aic-nav" aria-label="AI 코스 단계">
-        {GROUPS.map(g => (
-          <div key={g.id} className="aic-navgroup">
-            <span className="aic-navlabel">{g.label}</span>
-            <div className="aic-navgrid">
-              {COURSE.map((c, i) => c.group !== g.id ? null : (
-                <button
-                  key={c.id}
-                  type="button"
-                  className={c.id === id ? 'on' : ''}
-                  aria-current={c.id === id ? 'step' : undefined}
-                  onClick={() => go(c.id)}
-                >
-                  <b>{c.tag}</b>
-                  <span>{c.title}</span>
-                  <i aria-hidden="true">{i + 1}</i>
-                </button>
-              ))}
-            </div>
-          </div>
-        ))}
-      </nav>
-
-      <section key={id} className="aic-body">
-        {id === 'first' ? (
-          <FirstSteps onStartDeep={() => go('rag')} onGo={go} />
-        ) : (
-          <Suspense fallback={<div className="aic-loading" role="status">실습을 준비하고 있어요.</div>}>
-            {isDeep(id) ? <AiDeep lesson={id} /> : <AiAdvanced lesson={id as AdvLesson} />}
-          </Suspense>
-        )}
-      </section>
-
-      <footer className="aic-pager">
-        {prev ? (
-          <button type="button" onClick={() => go(prev.id)}>
-            <ArrowLeft size={18} />
-            <span><small>{prev.tag}</small>{prev.title}</span>
-          </button>
-        ) : <span />}
-        {next ? (
-          <button type="button" className="next" onClick={() => go(next.id)}>
-            <span><small>다음 · {next.tag}</small>{next.title}</span>
-            <ArrowRight size={18} />
-          </button>
-        ) : (
-          <button type="button" className="next" onClick={() => go('first')}>
-            <span><small>처음으로</small>첫걸음 다시 보기</span>
-            <ArrowRight size={18} />
-          </button>
-        )}
-      </footer>
-    </div>
-  )
-}
-
-/* ------------------------------------------------------------ 첫걸음 */
-
-function jumpTo(id: string) {
-  const el = document.getElementById(id)
-  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-}
-
-const ROADMAP: { id: string; q: string }[] = [
-  { id: 'rag', q: 'AI가 우리 회사 문서를 모르는데 어떻게 답하게 하죠?' },
-  { id: 'agent', q: 'AI가 직접 여러 단계의 일을 하게 하려면요?' },
-  { id: 'safety', q: 'AI가 그럴듯하게 틀린 말을 하면 어떡하죠?' },
-  { id: 'mcp', q: 'AI를 여러 도구와 데이터에 연결하는 방법은요?' },
-  { id: 'prompt', q: '부탁을 어떻게 해야 AI가 제대로 알아들을까요?' },
-  { id: 'context', q: '대화가 길어지면 AI는 왜 앞의 내용을 놓칠까요?' },
-  { id: 'embed', q: '컴퓨터는 뜻이 비슷한 글을 어떻게 찾아내죠?' },
-  { id: 'tune', q: '프롬프트, RAG, 추가 학습 중 무엇부터 해야 하죠?' },
-  { id: 'eval', q: '고쳤더니 좋아진 것 같은데, 정말일까요?' },
-  { id: 'cost', q: 'AI 서비스를 만들면 비용이 얼마나 들까요?' },
-  { id: 'build', q: '배운 것을 모아서 서비스를 설계해 보고 싶어요.' },
-]
-
-function FirstSteps({ onStartDeep, onGo }: { onStartDeep: () => void; onGo: (id: string) => void }) {
+/** 첫 강의: 다음 말 맞히기 */
+export default function FirstSteps() {
   return (
     <>
-      <header className="aic-hero">
-        <span className="aic-eyebrow">처음 만나는 인공지능</span>
-        <h1>AI는 <mark>다음에 올 말</mark>을<br />맞히는 기계예요</h1>
-        <p className="aic-lead">
-          어려운 용어는 맨 뒤에 모았어요. 먼저 직접 눌러 보면서, AI가 어떻게 문장을 만들고 모르는 것을 어떻게 해결하는지 느껴 보세요.
-        </p>
-        <div className="aic-chips">
-          <button type="button" onClick={() => jumpTo('aic-predict')}><b>1</b>다음 말 맞히기</button>
-          <button type="button" onClick={() => jumpTo('aic-pieces')}><b>2</b>조각으로 읽기</button>
-          <button type="button" onClick={() => jumpTo('aic-unknown')}><b>3</b>모를 때는</button>
-          <button type="button" onClick={() => jumpTo('aic-words')}><b>4</b>용어 사전</button>
-        </div>
-      </header>
-
-      <section className="aic-lesson" id="aic-predict">
-        <span className="aic-eyebrow">1 / 4</span>
+      <section className="aic-lesson">
         <h2>문장은 한 조각씩 이어 붙여서 만들어져요</h2>
         <p>
           AI는 답 전체를 한꺼번에 떠올리지 않아요. 지금까지 쓴 글을 보고, 다음에 올 만한 조각마다 점수를 매겨요. 그중 하나를 골라 붙이고, 또 같은 일을 반복해요. 아래에서 직접 후보를 골라 보세요.
         </p>
+        <Fig of="first/next" />
         <NextWordDemo />
         <p className="aic-note">
           슬라이더를 엉뚱함 쪽으로 밀면 점수가 낮은 후보도 뽑힐 확률이 올라가요. 실제 서비스에서는 이 값을 조절해서 답변이 얼마나 창의적일지 정해요. 화면의 퍼센트는 이해를 돕는 예시 숫자이고, 실제 모델은 수만 개의 조각을 놓고 계산해요.
         </p>
       </section>
 
-      <section className="aic-lesson" id="aic-pieces">
-        <span className="aic-eyebrow">2 / 4</span>
+      <section className="aic-lesson">
         <h2>컴퓨터는 글자가 아니라 번호를 읽어요</h2>
         <p>
           AI는 문장을 작은 조각으로 나누고, 조각마다 번호표를 붙여요. 이 조각을 토큰이라고 불러요. AI가 계산하는 대상은 글자 모양이 아니라 이 번호예요. 아래 칸에 아무 문장이나 써 보세요.
         </p>
+        <Fig of="first/token" />
         <TokenDemo />
         <p className="aic-note">
           조각을 나누는 규칙과 번호는 설명용 예시예요. 실제 모델마다 나누는 방식과 번호가 달라요. 한 번에 읽을 수 있는 조각 수에는 한계가 있고, 이 한계를 컨텍스트 창이라고 불러요. 책상 위에 한꺼번에 펼칠 수 있는 종이의 양이라고 생각하면 쉬워요.
         </p>
       </section>
 
-      <section className="aic-lesson" id="aic-unknown">
-        <span className="aic-eyebrow">3 / 4</span>
+      <section className="aic-lesson">
         <h2>모르는 건 어떻게 해결할까요?</h2>
         <p>
           AI는 학습할 때 본 내용으로 답해요. 학습이 끝난 뒤에 생긴 일, 우리 회사 안에만 있는 문서, 컴퓨터에서 직접 해야 하는 일은 혼자서 알 수 없어요. 그래서 도움을 세 단계로 나눠 생각해요.
         </p>
+        <Fig of="first/office" />
         <ol className="aic-ladder">
           <li>
             <span className="n">1</span>
@@ -196,38 +62,11 @@ function FirstSteps({ onStartDeep, onGo }: { onStartDeep: () => void; onGo: (id:
         <HelpQuiz />
       </section>
 
-      <section className="aic-lesson" id="aic-words">
-        <span className="aic-eyebrow">4 / 4</span>
+      <section className="aic-lesson">
         <h2>이제 용어를 만나도 낯설지 않아요</h2>
         <p>앞에서 해 본 일에 이름이 붙은 것뿐이에요. 눌러서 펼쳐 보세요.</p>
         <Glossary />
       </section>
-
-      <section className="aic-lesson" id="aic-roadmap">
-        <span className="aic-eyebrow">길 안내</span>
-        <h2>궁금한 것부터 골라서 들어가요</h2>
-        <p>심화 과정은 열한 개 레슨이에요. 처음이라면 심화 1부터 4까지를 차례로 보는 것을 권하고, 5부터는 순서에 상관없이 궁금한 질문을 골라도 좋아요. 심화 7(임베딩)은 심화 1을 먼저 보면 더 잘 이해돼요.</p>
-        <ul className="aic-roadmap">
-          {ROADMAP.map(r => (
-            <li key={r.id}>
-              <button type="button" onClick={() => onGo(r.id)}>
-                <small>{COURSE.find(c => c.id === r.id)?.tag}</small>
-                <span>{r.q}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="aic-next">
-        <div>
-          <span className="aic-eyebrow">다음 단계</span>
-          <h2>이제 한 걸음 더 깊이 들어가 볼까요?</h2>
-          <p>첫걸음에서 맛본 "찾기", "도구", "틀림"을 하나씩 직접 만져 보는 심화 과정이 이어져요. 차례대로 시작하려면 심화 1로 가세요.</p>
-        </div>
-        <button type="button" className="aic-btn" onClick={onStartDeep}>심화 1 · 자료 찾아 답하기 <ArrowRight size={17} /></button>
-      </section>
-
       <p className="aic-foot">
         공개된 원리를 쉽게 단순화한 설명이에요. 특정 서비스의 비공개 내부 동작을 그대로 보여 주는 것이 아니에요. 화면의 확률과 조각 번호는 이해를 돕기 위한 예시예요.
       </p>
@@ -463,16 +302,16 @@ function HelpQuiz() {
 /* ------------------------------------------------------------ 4. 용어 */
 
 const GLOSSARY: { term: string; one: string; body: string; real: string }[] = [
-  { term: '토큰', one: '문장을 자른 작은 조각', body: 'AI가 글을 읽고 쓰는 가장 작은 단위예요. 글자 하나일 수도, 단어의 일부일 수도 있어요.', real: '보통 사용량이나 요금도 토큰 수로 계산해요. 심화 10에서 비용을 어림해 봐요.' },
-  { term: '컨텍스트 창', one: '한 번에 펼칠 수 있는 책상', body: 'AI가 한 번에 볼 수 있는 대화와 자료의 양이에요. 책상이 가득 차면 앞쪽 내용부터 놓치게 돼요.', real: '모델마다 크기가 달라요. 심화 6에서 직접 해 봐요.' },
-  { term: '환각', one: '그럴듯하지만 사실이 아닌 답', body: '다음 말을 자연스럽게 이어 붙이는 데 집중하다 보면, 없는 사실을 만들어 낼 수 있어요.', real: '줄이는 방법으로는 자료를 찾아 근거를 붙이게 하는 것이 있어요. 심화 3에서 직접 해 봐요.' },
-  { term: 'RAG', one: '자료를 찾아 보고 답하기', body: '오픈북 시험과 같아요. 질문과 관련된 문서를 먼저 찾아서 AI에게 보여 주고, 그 내용으로 답하게 해요.', real: '영어 Retrieval-Augmented Generation의 줄임말이에요. 심화 1에서 직접 해 봐요.' },
-  { term: '에이전트', one: '여러 단계를 스스로 진행하는 AI', body: '목표를 받으면 할 일을 나누고, 도구를 쓰고, 결과를 확인하면서 다음 단계로 가요. 끝나면 한 일과 못 한 일을 구분해서 알려 줘야 믿을 수 있어요.', real: '파일을 고치거나 서버를 바꾸는 일은 사람의 승인 지점을 두는 경우가 많아요. 심화 2에서 직접 해 봐요.' },
-  { term: 'MCP', one: '도구를 꽂는 공통 콘센트', body: 'AI 앱이 여러 도구와 데이터에 같은 방식으로 연결되게 해 주는 규칙이에요. 기기마다 충전기가 달랐던 시절에서 공통 규격으로 바뀐 것과 비슷해요.', real: '연결이 되더라도 AI가 무엇이든 할 수 있는 건 아니에요. 각 도구가 허락한 범위 안에서만 움직여요. 심화 4에서 직접 해 봐요.' },
-  { term: '프롬프트', one: 'AI에게 하는 부탁과 설명', body: 'AI는 말하지 않은 부분을 가장 그럴듯하게 짐작해서 채워요. 역할, 상황, 형식, 예시, 제약을 챙기면 짐작할 부분이 줄어요.', real: '심화 5에서 직접 해 봐요.' },
-  { term: '임베딩', one: '뜻을 숫자 좌표로 바꾼 것', body: '문장의 뜻을 숫자 목록으로 바꿔서, 뜻이 비슷한 것끼리 가깝게 놓아요. 글자가 달라도 뜻이 같은 말을 찾을 수 있어요.', real: 'RAG의 검색에 널리 쓰여요. 심화 7에서 직접 해 봐요.' },
-  { term: '파인튜닝', one: '만들어진 모델을 조금 더 학습시키기', body: '정답이 붙은 예시를 모아 모델을 한 번 더 학습시켜서 일정한 형식과 판단을 익히게 해요.', real: '프롬프트와 RAG로 풀리지 않을 때 검토해요. 심화 8에서 직접 해 봐요.' },
-  { term: '가드레일', one: '넘으면 안 되는 안전 울타리', body: '민감한 정보를 보여 주지 않고, 권한이 없는 일은 하지 못하게 막는 장치예요. 입력과 출력을 검사하고 도구 실행 권한을 따로 확인해요.', real: '부탁하는 문장 하나로 모든 보안을 대신할 수는 없어요. 심화 3에서 직접 해 봐요.' },
+  { term: '토큰', one: '문장을 자른 작은 조각', body: 'AI가 글을 읽고 쓰는 가장 작은 단위예요. 글자 하나일 수도, 단어의 일부일 수도 있어요.', real: '보통 사용량이나 요금도 토큰 수로 계산해요. ‘비용과 속도 어림하기’ 강의에서 비용을 어림해 봐요.' },
+  { term: '컨텍스트 창', one: '한 번에 펼칠 수 있는 책상', body: 'AI가 한 번에 볼 수 있는 대화와 자료의 양이에요. 책상이 가득 차면 앞쪽 내용부터 놓치게 돼요.', real: '모델마다 크기가 달라요. ‘AI의 책상 크기’ 강의에서 직접 해 봐요.' },
+  { term: '환각', one: '그럴듯하지만 사실이 아닌 답', body: '다음 말을 자연스럽게 이어 붙이는 데 집중하다 보면, 없는 사실을 만들어 낼 수 있어요.', real: '줄이는 방법으로는 자료를 찾아 근거를 붙이게 하는 것이 있어요. ‘틀림과 안전장치’ 강의에서 직접 해 봐요.' },
+  { term: 'RAG', one: '자료를 찾아 보고 답하기', body: '오픈북 시험과 같아요. 질문과 관련된 문서를 먼저 찾아서 AI에게 보여 주고, 그 내용으로 답하게 해요.', real: '영어 Retrieval-Augmented Generation의 줄임말이에요. ‘자료를 찾아서 답하기’ 강의에서 직접 해 봐요.' },
+  { term: '에이전트', one: '여러 단계를 스스로 진행하는 AI', body: '목표를 받으면 할 일을 나누고, 도구를 쓰고, 결과를 확인하면서 다음 단계로 가요. 끝나면 한 일과 못 한 일을 구분해서 알려 줘야 믿을 수 있어요.', real: '파일을 고치거나 서버를 바꾸는 일은 사람의 승인 지점을 두는 경우가 많아요. ‘도구를 쓰는 AI’ 강의에서 직접 해 봐요.' },
+  { term: 'MCP', one: '도구를 꽂는 공통 콘센트', body: 'AI 앱이 여러 도구와 데이터에 같은 방식으로 연결되게 해 주는 규칙이에요. 기기마다 충전기가 달랐던 시절에서 공통 규격으로 바뀐 것과 비슷해요.', real: '연결이 되더라도 AI가 무엇이든 할 수 있는 건 아니에요. 각 도구가 허락한 범위 안에서만 움직여요. ‘도구를 꽂는 공통 규격’ 강의에서 직접 해 봐요.' },
+  { term: '프롬프트', one: 'AI에게 하는 부탁과 설명', body: 'AI는 말하지 않은 부분을 가장 그럴듯하게 짐작해서 채워요. 역할, 상황, 형식, 예시, 제약을 챙기면 짐작할 부분이 줄어요.', real: '‘부탁 잘하는 법’ 강의에서 직접 해 봐요.' },
+  { term: '임베딩', one: '뜻을 숫자 좌표로 바꾼 것', body: '문장의 뜻을 숫자 목록으로 바꿔서, 뜻이 비슷한 것끼리 가깝게 놓아요. 글자가 달라도 뜻이 같은 말을 찾을 수 있어요.', real: 'RAG의 검색에 널리 쓰여요. ‘뜻을 좌표로 바꾸기’ 강의에서 직접 해 봐요.' },
+  { term: '파인튜닝', one: '만들어진 모델을 조금 더 학습시키기', body: '정답이 붙은 예시를 모아 모델을 한 번 더 학습시켜서 일정한 형식과 판단을 익히게 해요.', real: '프롬프트와 RAG로 풀리지 않을 때 검토해요. ‘어떤 방법을 먼저 쓸까’ 강의에서 직접 해 봐요.' },
+  { term: '가드레일', one: '넘으면 안 되는 안전 울타리', body: '민감한 정보를 보여 주지 않고, 권한이 없는 일은 하지 못하게 막는 장치예요. 입력과 출력을 검사하고 도구 실행 권한을 따로 확인해요.', real: '부탁하는 문장 하나로 모든 보안을 대신할 수는 없어요. ‘틀림과 안전장치’ 강의에서 직접 해 봐요.' },
 ]
 
 function Glossary() {

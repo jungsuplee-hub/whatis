@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Head, Analogy, Block, Pill } from './AiParts'
+import { Analogy, Block } from './AiParts'
 import { PageRef, ExamSheet, CompareTable, MiniQuiz, Interview, Deeper, PicSummary, Vs, Chips, StepFlow, type ExamItem, type QuizItem } from './CompParts'
 
 /* ======================================================= 1. 메모리 계층 피라미드 */
@@ -132,7 +132,7 @@ const EXAM: ExamItem[] = [
   { term: '캐시 교체 알고리즘', def: '캐시가 가득 찼을 때 어떤 블록을 내보낼지 정하는 방법.', points: ['LRU: 가장 오랫동안 사용하지 않은 것', 'LFU: 사용 횟수가 가장 적은 것', 'FIFO: 가장 먼저 들어온 것', 'Random: 무작위'] },
 ]
 
-const QUIZ: QuizItem[] = [
+export const QUIZ: QuizItem[] = [
   { q: '캐시가 성능을 높일 수 있는 근본적인 이유는?', options: ['메모리 용량이 커서', '프로그램이 쓰던 곳과 그 근처를 다시 쓰는 경향(지역성)이 있어서', '전기를 적게 써서', 'CPU 클록을 높여서'], answer: 1, why: '자주, 그리고 가까이 쓰는 데이터를 CPU 옆에 두면 대부분의 요청을 빠르게 처리할 수 있어요. 이 경향을 지역성이라고 해요.' },
   { q: '반복문 안에서 같은 변수를 계속 읽는 것은 어떤 지역성일까요?', options: ['시간 지역성', '공간 지역성', '순차 지역성', '지역성이 아님'], answer: 0, why: '방금 쓴 것을 곧 다시 쓰는 것이 시간 지역성이에요. 배열을 차례로 읽는 것은 공간 지역성이에요.' },
   { q: '캐시만 먼저 고치고, 메모리는 나중에 그 블록을 내보낼 때 고치는 쓰기 방식은?', options: ['Write-through', 'Write-back', 'Read-ahead', 'Round-robin'], answer: 1, why: 'Write-back은 쓰기가 빠르지만 잠시 캐시와 메모리 값이 다를 수 있어서, 바뀐 블록에 표시(Dirty bit)를 해 둬요.' },
@@ -144,7 +144,6 @@ const QUIZ: QuizItem[] = [
 export default function CompCh3() {
   return (
     <>
-      <Head tag="3장 · 기다림을 줄이는 법" title="메모리와 캐시" lead="CPU는 엄청 빠른데 메모리는 상대적으로 느려요. 그 차이를 메우는 장치가 캐시예요. 층층이 쌓인 기억 장치를 그림으로 봐요." />
       <PageRef pages="34–44쪽" />
       <Analogy><b>책상과 책장과 도서관.</b> 지금 보는 책은 책상(캐시)에, 자주 보는 책은 방 책장(RAM)에, 가끔 보는 책은 도서관(디스크)에 둬요. 책상이 좁아도 대부분은 책상에서 해결돼요.</Analogy>
 
@@ -212,7 +211,6 @@ export default function CompCh3() {
       </Deeper>
 
       <MiniQuiz id="cc3-quiz" items={QUIZ} />
-      <Pill tone="info">다음 장부터는 이 하드웨어를 여러 프로그램이 나눠 쓰게 해 주는 운영체제 이야기예요.</Pill>
     </>
   )
 }

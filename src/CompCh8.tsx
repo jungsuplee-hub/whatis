@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Head, Analogy, Block, Pill } from './AiParts'
+import { Analogy, Block } from './AiParts'
 import { PageRef, ExamSheet, CompareTable, MiniQuiz, Interview, Deeper, PicSummary, Vs, Chips, type ExamItem, type QuizItem } from './CompParts'
 
 /* ======================================================= 1. DAS · NAS · SAN 그림 */
@@ -102,7 +102,7 @@ const EXAM: ExamItem[] = [
   { term: 'HSM · VTL · FAN', def: '데이터를 효율적으로 보관·관리하는 기술들.', points: ['HSM: 사용 빈도에 따라 빠른/느린 저장 매체로 자동 이동', 'VTL: 디스크를 테이프 라이브러리처럼 보이게 해 백업 속도 향상', 'FAN: 여러 파일 서버와 NAS를 하나의 이름 공간으로 묶어 관리'] },
 ]
 
-const QUIZ: QuizItem[] = [
+export const QUIZ: QuizItem[] = [
   { q: '공유 폴더처럼 "파일" 단위로 네트워크에서 저장 공간을 빌려주는 방식은?', options: ['DAS', 'NAS', 'SAN', 'RAID'], answer: 1, why: 'NAS는 파일 시스템을 장비 안에 두고, 일반 네트워크로 파일 단위 공유를 해 줘요. SAN은 블록 단위예요.' },
   { q: '저장장치만을 위한 고속 전용 네트워크를 깔아, 서버에 자기 디스크처럼 보이게 하는 방식은?', options: ['DAS', 'NAS', 'SAN', 'HSM'], answer: 2, why: 'SAN은 광채널이나 iSCSI로 블록 단위를 주고받아 데이터베이스처럼 빠른 작업에 알맞아요.' },
   { q: '자주 안 쓰는 데이터를 자동으로 싼 저장 매체로 옮겨 비용을 줄이는 기술은?', options: ['HSM', 'DMA', 'TLB', 'SMP'], answer: 0, why: '계층형 저장 관리(HSM)는 데이터의 사용 빈도에 따라 SSD → HDD → 테이프처럼 옮겨요.' },
@@ -114,7 +114,6 @@ const QUIZ: QuizItem[] = [
 export default function CompCh8() {
   return (
     <>
-      <Head tag="8장 · 데이터 창고" title="스토리지 시스템" lead="회사의 데이터는 서버 한 대에 담기엔 너무 많고 너무 중요해요. 저장장치를 어디에, 어떻게 연결해 함께 쓰는지 그림으로 비교해요." />
       <PageRef pages="150–182쪽" />
       <div className="cc-open">
         <h2>저장장치를 연결하는 세 가지 길</h2>
@@ -174,7 +173,6 @@ export default function CompCh8() {
       </Deeper>
 
       <MiniQuiz id="cc8-quiz" items={QUIZ} />
-      <Pill tone="info">다음 장은 장비가 고장 나도 서비스가 멈추지 않게 하는 방법이에요.</Pill>
     </>
   )
 }

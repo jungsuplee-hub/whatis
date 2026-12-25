@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Head, Analogy, Block, Pill } from './AiParts'
+import { Analogy, Block } from './AiParts'
 import { PageRef, BookNote, ExamSheet, CompareTable, MiniQuiz, Interview, Deeper, PicSummary, Vs, Chips, type ExamItem, type QuizItem } from './CompParts'
 
 /* ================================================ 1. 파이프라인 시간표 */
@@ -352,7 +352,7 @@ const EXAM: ExamItem[] = [
   },
 ]
 
-const QUIZ: QuizItem[] = [
+export const QUIZ: QuizItem[] = [
   {
     q: '분기 없이 명령 5개를 4단계 파이프라인으로 실행하면 모두 끝나기까지 몇 클록일까요? (순서대로 하면 20클록)',
     options: ['5클록', '8클록', '12클록', '20클록'],
@@ -384,7 +384,6 @@ const QUIZ: QuizItem[] = [
 export default function CompCh2() {
   return (
     <>
-      <Head tag="2장 · 더 빠르게" title="겹치고, 동시에, 나눠서" lead="박자(클록)를 마냥 빠르게 할 수는 없어요. 그래서 컴퓨터는 세 갈래로 빨라졌어요. 그림으로 하나씩 봐요." />
       <PageRef pages="24–33쪽" />
       <div className="cc-open">
         <h2>빨라지는 세 갈래</h2>
@@ -483,7 +482,6 @@ export default function CompCh2() {
       </Deeper>
 
       <MiniQuiz id="cc2-quiz" items={QUIZ} />
-      <Pill tone="info">다음 장은 빨라진 CPU를 기다리게 만드는 범인, 메모리와 캐시 이야기예요.</Pill>
     </>
   )
 }

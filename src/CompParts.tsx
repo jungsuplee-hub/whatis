@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
+import { Quiz, type QuizItem } from './course/Quiz'
 
 /** 장 머리에 붙는 책 쪽수 안내 */
 export function PageRef({ pages }: { pages: string }) {
-  return <p className="cc-pageref">이 장은 교재 {pages}를 바탕으로 다시 정리했어요.</p>
+  return <p className="cc-pageref">교재 {pages}를 바탕으로 다시 정리한 강의예요.</p>
 }
 
 /** 책의 설명을 바로잡거나 덧붙일 때 쓰는 알림 */
@@ -60,8 +61,8 @@ export type InterviewItem = { q: string; a: string }
 export function Interview({ items }: { items: InterviewItem[] }) {
   return (
     <section className="cc-interview">
-      <span className="aic-eyebrow">면접에서는 이렇게</span>
-      <h2>먼저 내 말로 답해 보고, 눌러서 비교해 보세요</h2>
+      <h2>면접에서 묻는다면</h2>
+      <p>먼저 내 말로 답해 보고, 눌러서 견줘 보세요.</p>
       {items.map(it => (
         <details key={it.q} className="cc-ans">
           <summary>Q. {it.q}</summary>
@@ -85,44 +86,10 @@ export function Deeper({ title, hint, children }: { title: string; hint?: string
 
 /* ------------------------------------------------------------------- 퀴즈 */
 
-export type QuizItem = { q: string; options: string[]; answer: number; why: string }
+export type { QuizItem } from './course/Quiz'
 
 export function MiniQuiz({ id, items }: { id: string; items: QuizItem[] }) {
-  const [picked, setPicked] = useState<(number | null)[]>(items.map(() => null))
-  const done = picked.filter(p => p !== null).length
-  const right = picked.filter((p, i) => p === items[i].answer).length
-  return (
-    <section className="cc-quiz" aria-labelledby={id + '-title'}>
-      <span className="aic-eyebrow">스스로 점검</span>
-      <h2 id={id + '-title'}>{items.length}문제로 확인해요</h2>
-      {items.map((it, qi) => {
-        const p = picked[qi]
-        return (
-          <div key={qi} className="cc-q">
-            <p className="aic-q"><b>{qi + 1}.</b> {it.q}</p>
-            <div className="aic-opts" role="group" aria-label={`${qi + 1}번 보기`}>
-              {it.options.map((o, oi) => (
-                <button
-                  key={oi}
-                  type="button"
-                  className={'aic-opt' + (p !== null && oi === it.answer ? ' right' : '') + (p === oi && oi !== it.answer ? ' wrong' : '')}
-                  disabled={p !== null}
-                  onClick={() => setPicked(picked.map((x, xi) => (xi === qi ? oi : x)))}
-                >{o}</button>
-              ))}
-            </div>
-            {p !== null && (
-              <p className="aic-fb"><b className={p === it.answer ? 'ok' : 'no'}>{p === it.answer ? '맞아요. ' : '아쉬워요. '}</b>{it.why}</p>
-            )}
-          </div>
-        )
-      })}
-      <div className="aic-row">
-        <span className="aic-note small" aria-live="polite">{done === items.length ? `${items.length}문제 중 ${right}문제를 맞혔어요.` : `${done} / ${items.length} 풀었어요.`}</span>
-        {done > 0 && <button type="button" className="aic-btn ghost" onClick={() => setPicked(items.map(() => null))}>다시 풀기</button>}
-      </div>
-    </section>
-  )
+  return <Quiz id={id} items={items} />
 }
 
 /* ---------------------------------------------------- 그림 칩 (작은 도식) */
@@ -145,8 +112,7 @@ export type PicCard = { pic: string[]; t: string; d: string }
 export function PicSummary({ items }: { items: PicCard[] }) {
   return (
     <section className="cc-pics">
-      <span className="aic-eyebrow">그림으로 정리</span>
-      <h2>이 장을 카드 {items.length}장으로</h2>
+      <h2>카드 {items.length}장으로 정리하면</h2>
       <div className="cc-picgrid">
         {items.map(c => (
           <article key={c.t} className="cc-pic">

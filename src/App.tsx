@@ -8,17 +8,18 @@ const TeamcenterSiteHandover=lazy(()=>import('./TeamcenterSiteHandover'))
 const TeamcenterCustomerDemo=lazy(()=>import('./teamcenter-demo/TeamcenterDemo'))
 const PolarionUserDemo=lazy(()=>import('./PolarionUserDemo'))
 const ComputerAtlas=lazy(()=>import('./ComputerAtlas'))
-const CompCourse=lazy(()=>import('./CompCourse'))
+const Course=lazy(()=>import('./course/Shell'))
 const PracticeLab=lazy(()=>import('./PracticeLab'))
 import type { Area } from './data'
-import AiCourse, { courseIds } from './AiCourse'
-import { compIds } from './compMeta'
+import { viewIds } from './course/meta'
 import './editorial.css'
 import './home-polish.css'
 import './mobile-clarity.css'
 import './siemens-navigation.css'
 
 type Route = {area: Area|'computer'; page:'home'|'category'|'topic'|'saved'|'tc-demo'|'polarion-demo'|'lab'|'siemens-old'|'teamcenter'|'ops-sw'|'opcenter'|'opcenter-ai'|'opcenter-lab'|'opcenter-dm'|'polarion-ops'|'pl-handover'|'tc-site-handover'|'tc-ops'|'tc-architecture'|'old';id?:string;detail?:boolean}
+const courseIds=viewIds('general')
+const compIds=viewIds('computer')
 const routeFromHash = ():Route => {
   const paths=decodeURIComponent(window.location.hash.slice(1)).split('/').filter(Boolean)
   if(paths[0]==='computer'){
@@ -114,7 +115,7 @@ function App(){
     window.addEventListener('hashchange',fn)
     return()=>window.removeEventListener('hashchange',fn)
   },[])
-  useEffect(()=>{if(route.area==='computer')return;document.title=(route.area==='general'?'AI 코스 | ':'')+'whatis. — 어렵지 않은 기술 이야기'},[route.area])
+  useEffect(()=>{if(route.area!=='siemens')return;document.title='whatis. — 어렵지 않은 기술 이야기'},[route.area])
   useEffect(()=>{
     const handler=(e:KeyboardEvent)=>{
       const active=e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement
@@ -148,9 +149,9 @@ function App(){
         <button type="button" className={['opcenter','opcenter-ai','opcenter-lab','opcenter-dm'].includes(route.page)?'active':''} aria-current={['opcenter','opcenter-ai','opcenter-lab','opcenter-dm'].includes(route.page)?'page':undefined} onClick={()=>navigate({area:'siemens',page:'opcenter'})}>Opcenter</button>
       </nav>}
     </header>
-    <main className="site-main">
+    <main className={'site-main'+(route.page==='home'&&route.area!=='siemens'?' full':'')}>
       {route.area==='siemens'&&route.page==='ops-sw'&&<Suspense fallback={<div className="computer-page-loading" role="status">Ops-SW 학습 화면을 준비하고 있습니다.</div>}><OpsSW view={route.id}/></Suspense>}
-      {route.page==='home'&&route.area==='general'&&<AiCourse view={route.id} onNavigate={id=>navigate({area:'general',page:'home',id})}/>}
+      {route.page==='home'&&route.area==='general'&&<Suspense fallback={<div className="computer-page-loading" role="status">강의를 준비하고 있습니다.</div>}><Course track="general" view={route.id} onNavigate={id=>navigate({area:'general',page:'home',id})}/></Suspense>}
       {route.page==='lab'&&route.area==='computer'&&<Suspense fallback={<div className="computer-page-loading" role="status">컴퓨터 구조 실습 연구실을 준비하고 있습니다.</div>}><PracticeLab domain="computer" startId={route.id} onBack={computerHome}/></Suspense>}
       {(route.page==='home'||route.page==='polarion-ops')&&route.area==='siemens'&&<Suspense fallback={<div className="computer-page-loading" role="status">Polarion 운영 가이드를 준비하고 있습니다.</div>}><PolarionOperations documentId={route.page==='polarion-ops'?route.id:undefined} onNavigate={id=>navigate(id&&id!=='print'?{area:'siemens',page:'polarion-ops',id}:{area:'siemens',page:'pl-handover'})} onDemo={()=>navigate({area:'siemens',page:'polarion-demo'})} onHandover={()=>navigate({area:'siemens',page:'pl-handover'})}/></Suspense>}
       {route.page==='pl-handover'&&route.area==='siemens'&&<Suspense fallback={<div className="computer-page-loading" role="status">Polarion 인수인계 자료를 준비하고 있습니다.</div>}><PolarionHandover id={route.id} onNavigate={id=>navigate({area:'siemens',page:'pl-handover',id})} onDemo={()=>navigate({area:'siemens',page:'polarion-demo'})}/></Suspense>}
@@ -166,7 +167,7 @@ function App(){
       </>}
       {route.page==='polarion-demo'&&route.area==='siemens'&&<Suspense fallback={<div className="computer-page-loading" role="status">Polarion 학습 화면을 준비하고 있습니다.</div>}><PolarionUserDemo onBack={()=>navigate({area:'siemens',page:'pl-handover'})}/></Suspense>}
       {route.area==='computer'&&['old','topic','category'].includes(route.page)&&<><div style={{display:'flex',flexWrap:'wrap',gap:'8px 14px',alignItems:'center',justifyContent:'center',padding:'10px 16px',background:'#fdf0cf',color:'#4b3500',fontSize:14,borderBottom:'1px solid #e3d9a8'}}><span>이전 버전 화면입니다. 새로 정리한 코스가 따로 있어요.</span><button type="button" style={{minHeight:36,padding:'4px 14px',border:'1px solid #242821',borderRadius:8,background:'#242821',color:'#fff',font:'inherit',fontWeight:600,cursor:'pointer'}} onClick={computerHome}>새 코스로 가기</button></div><Suspense fallback={<div className="computer-page-loading" role="status">컴퓨터 구조 학습 화면을 준비하고 있습니다.</div>}><ComputerAtlas view={route.page==='category'?'chapter':route.page==='topic'?'topic':'home'} id={route.id} onTopic={computerTopic} onChapter={computerChapter} onHome={computerOld} onLab={computerLab}/></Suspense></>}
-      {route.area==='computer'&&route.page==='home'&&<Suspense fallback={<div className="computer-page-loading" role="status">컴퓨터 구조 코스를 준비하고 있습니다.</div>}><CompCourse view={route.id} onNavigate={id=>navigate({area:'computer',page:'home',id})} onOld={oldChapterId=>oldChapterId?navigate({area:'computer',page:'category',id:oldChapterId}):computerOld()} onLab={()=>computerLab()}/></Suspense>}
+      {route.area==='computer'&&route.page==='home'&&<Suspense fallback={<div className="computer-page-loading" role="status">강의를 준비하고 있습니다.</div>}><Course track="computer" view={route.id} onNavigate={id=>navigate({area:'computer',page:'home',id})} more={<><button type="button" onClick={()=>computerLab()}><b>실습 연구실</b><span>명령을 직접 넣어 보는 연습 문제</span></button><button type="button" onClick={computerOld}><b>이전 화면</b><span>8개 장, 27개 이야기로 된 옛 버전</span></button></>}/></Suspense>}
     </main>
     <footer className="site-footer"><span>whatis. <i>알수록 가까워지는 기술</i></span><span>기술을 눈으로 이해하는 인터랙티브 학습</span></footer>
   </div>

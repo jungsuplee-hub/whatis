@@ -1,27 +1,23 @@
+import { Children, isValidElement } from 'react'
 import type { ReactNode } from 'react'
+import { Fig } from './course/Fig'
+import { CLIP } from './course/clips'
 
 /* ----------------------------------------------------------- shared bits */
-
-export function Head({ tag, title, lead }: { tag: string; title: string; lead: string }) {
-  return (
-    <header className="aic-hero deep">
-      <span className="aic-eyebrow">{tag}</span>
-      <h1>{title}</h1>
-      <p className="aic-lead">{lead}</p>
-    </header>
-  )
-}
 
 export function Analogy({ children }: { children: ReactNode }) {
   return <div className="aic-callout"><p>{children}</p></div>
 }
 
-export function Block({ no, title, children }: { no: string; title: string; children: ReactNode }) {
+/** 한 주제. 짝이 되는 짧은 그림이 있으면 첫 문단 바로 뒤에 넣는다 */
+export function Block({ title, children, fig }: { no?: string; title: string; children: ReactNode; fig?: string }) {
+  const of = fig ?? CLIP[title]
+  const kids = Children.toArray(children)
+  const first = isValidElement(kids[0]) && kids[0].type === 'p' ? 1 : 0
   return (
     <section className="aic-lesson">
-      <span className="aic-eyebrow">{no}</span>
       <h2>{title}</h2>
-      {children}
+      {of ? <>{kids.slice(0, first)}<Fig of={of} />{kids.slice(first)}</> : children}
     </section>
   )
 }

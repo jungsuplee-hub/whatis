@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Head, Analogy, Block, Pill } from './AiParts'
+import { Analogy, Block } from './AiParts'
 import { PageRef, ExamSheet, CompareTable, MiniQuiz, Interview, Deeper, PicSummary, Vs, Chips, StepFlow, type ExamItem, type QuizItem } from './CompParts'
 
 /* ===================================================== 1. 폴링 · 인터럽트 · DMA */
@@ -146,7 +146,7 @@ const EXAM: ExamItem[] = [
   { term: 'RAID', def: '여러 디스크를 묶어 성능이나 안정성을 높이는 기술.', points: ['RAID 0: 스트라이핑, 중복 없음', 'RAID 1: 미러링', 'RAID 2: 해밍 코드, RAID 3: 바이트 단위 + 전용 패리티 디스크', 'RAID 4: 블록 단위 + 전용 패리티 디스크(병목)', 'RAID 5: 블록 + 패리티 분산', 'RAID 6: 이중 패리티, 디스크 2개 고장까지', 'RAID 10: 미러링 후 스트라이핑'] },
 ]
 
-const QUIZ: QuizItem[] = [
+export const QUIZ: QuizItem[] = [
   { q: 'CPU를 거치지 않고 장치와 메모리 사이 데이터를 직접 옮겨 CPU 부담을 줄이는 방식은?', options: ['폴링', 'DMA', '스와핑', '파이프라인'], answer: 1, why: 'DMA 제어기가 데이터를 직접 옮기고, CPU는 시작 지시와 끝났다는 인터럽트만 처리해요.' },
   { q: '디스크 헤드가 엘리베이터처럼 한 방향으로 끝까지 가며 요청을 처리하고 돌아오는 방식은?', options: ['FCFS', 'SSTF', 'SCAN', 'LRU'], answer: 2, why: 'SCAN은 이동 거리가 짧으면서도 멀리 있는 요청이 오래 굶지 않아요. SSTF는 거리는 짧지만 기아가 생길 수 있어요.' },
   { q: '디스크 4개로 RAID 5를 구성했어요. 몇 개까지 고장 나도 데이터를 지킬 수 있을까요?', options: ['0개', '1개', '2개', '4개'], answer: 1, why: 'RAID 5는 패리티로 디스크 1개의 내용을 계산해 되살려요. 2개까지 견디려면 이중 패리티인 RAID 6을 써요.' },
@@ -158,7 +158,6 @@ const QUIZ: QuizItem[] = [
 export default function CompCh7() {
   return (
     <>
-      <Head tag="7장 · 밖과 주고받기" title="입출력과 디스크" lead="키보드, 디스크, 네트워크는 CPU보다 훨씬 느려요. 느린 장치를 기다리지 않는 법, 디스크를 덜 움직이는 법, 디스크가 고장 나도 버티는 법을 그림으로 봐요." />
       <PageRef pages="112–122, 135–149쪽" />
       <div className="cc-open">
         <h2>이 장의 세 가지 질문</h2>
@@ -228,7 +227,6 @@ export default function CompCh7() {
       </Deeper>
 
       <MiniQuiz id="cc7-quiz" items={QUIZ} />
-      <Pill tone="info">다음 장은 디스크를 여러 서버가 함께 쓰는 스토리지 시스템이에요.</Pill>
     </>
   )
 }
