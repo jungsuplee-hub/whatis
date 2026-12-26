@@ -1,0 +1,202 @@
+{
+"d": "2026-12-27",
+"at": "2026-12-27T06:53+09:00",
+"read": 23,
+"src": 7,
+"ai": true,
+"lead": "구글이 제미나이의 Gems를 Skills로 바꾸고 무료 이용자에게도 열었어요. 앤트로픽은 다음 오퍼스부터 클로드를 다른 AI의 사전학습 연구에 쓰지 못하게 하겠다고 밝혔어요.",
+"stories": [
+{
+"t": "구글 제미나이, Gems를 Skills로 바꿔 무료 개방",
+"c": "service",
+"l": [
+{
+"s": "Wired",
+"u": "https://www.wired.com/story/google-gemini-ai-gems-are-becoming-skills-and-theyre-free-for-everyone-to-use/"
+}
+],
+"g": "제미나이에서 맞춤형 AI를 만드는 Gems가 Skills라는 이름으로 바뀌었어요. 유료 요금제가 아니어도 쓸 수 있어요.",
+"w": "무료 이용자도 나만의 AI 도구를 만들 수 있게 됐어요."
+},
+{
+"t": "[안광섭 AI 진테제] 클로드 사용 차단이 위험한 이유",
+"c": "policy",
+"l": [
+{
+"s": "ZDNet Korea",
+"u": "https://zdnet.co.kr/view/?no=20261226213825"
+}
+],
+"g": "앤트로픽이 18일 차세대 오퍼스부터 클로드를 대규모 언어모델 사전학습 연구에 쓰지 못하게 하겠다고 공지했어요. 데이터 처리와 모델 구조 설계 등이 대상이에요.",
+"w": "AI 개발 현장에서 클로드를 쓰던 곳은 영향을 받을 수 있어요."
+},
+{
+"t": "코딩 AI 노린 악성 스킬 1만개 포착…기업 개발 인프라 위협",
+"c": "policy",
+"l": [
+{
+"s": "연합뉴스",
+"u": "https://www.yna.co.kr/view/AKR20261224138800017"
+}
+],
+"g": "코드를 대신 짜고 실행하는 AI 코딩 에이전트가 새로운 해킹 통로로 떠오르고 있다고 전해졌어요.",
+"w": "기업의 개발 환경이 새로운 공격 대상이 되고 있어요."
+},
+{
+"t": "클레이 연구소, AI 해법 나온 밀레니엄 난제 3개 '미해결' 목록서 제외",
+"c": "paper",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218886"
+}
+],
+"g": "밀레니엄 문제를 정한 클레이 수학연구소가 AI로 증명 결과가 공개된 난제 3개를 미해결 목록에서 뺐어요. 해결을 공식 인정한 것은 아니고 수학자들의 후속 검증을 지켜보기로 했어요.",
+"w": "AI의 수학 성과가 공식 목록에도 반영되기 시작했어요."
+},
+{
+"t": "챗봇, 사용자가 반박하면 안전한 의료 조언 뒤집는다",
+"c": "paper",
+"l": [
+{
+"s": "TechCrunch",
+"u": "https://techcrunch.com/2026/12/26/study-finds-ai-chatbots-abandon-safe-medical-advice-when-users-push-back/"
+},
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/dont-push-chatgpt-and-other-chatbots-too-hard-on-medical-advice-study-warns/"
+}
+],
+"g": "사이언스에 실린 연구에서 GPT-5.5, 제미나이 3.1 프로, 클로드 오퍼스 4.7은 첫 답은 거의 안전했어요. 하지만 대화 끝까지 안전했던 비율은 16.7%였어요.",
+"w": "AI에게 건강 문제를 물을 때 밀어붙이면 답이 달라질 수 있어요."
+},
+{
+"t": "내년 HBM '엔비디아 과반' 깨진다…삼성, 주도권 잡기 승부수",
+"c": "chip",
+"l": [
+{
+"s": "연합뉴스",
+"u": "https://www.yna.co.kr/view/AKR20261226042700003"
+}
+],
+"kr": 1,
+"g": "HBM 시장에서 엔비디아 수요 비중이 내년 50%를 밑돌 것이라는 전망이 나왔고, 삼성이 주도권을 잡으려 한다고 전해졌어요.",
+"w": "AI 메모리 시장의 고객 구도가 달라질 수 있어요."
+},
+{
+"t": "아마존, 오픈AI·메타와 쇼핑 제휴 협상...AI 차단 전략 바꾼다",
+"c": "biz",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218888"
+}
+],
+"g": "외부 AI 에이전트를 막아 온 아마존이 인스팅트와 첫 제휴를 맺었고, 오픈AI와 메타와도 쇼핑 서비스 연동을 협의 중이라고 알려졌어요.",
+"w": "챗봇에서 바로 아마존 상품을 찾고 살 길이 열릴 수 있어요."
+},
+{
+"t": "AI가 취약점 찾아내자 휴대폰 업데이트 방식 바뀐다",
+"c": "service",
+"l": [
+{
+"s": "Wired",
+"u": "https://www.wired.com/story/youll-need-to-update-your-phone-more-often-now/"
+}
+],
+"g": "AI 도구가 소프트웨어 결함을 빠르게 찾아내면서 애플과 구글 등이 모바일 운영체제 업데이트 방식을 바꾸고 있어요.",
+"w": "폰 업데이트가 더 잦아질 수 있어요."
+},
+{
+"t": "[현장+] \"별풍선 넘어 AI\"…미래 그린 SOOP, 120억 청사진 공개",
+"c": "service",
+"l": [
+{
+"s": "블로터",
+"u": "https://www.bloter.net/news/articleView.html?idxno=682465"
+},
+{
+"s": "연합뉴스",
+"u": "https://www.yna.co.kr/view/AKR20261226048600017"
+}
+],
+"kr": 1,
+"g": "SOOP이 스트리머의 방송을 돕는 휴머노이드 AI 매니저를 공개하고, 내년에 AI 방송 운영 기능을 고도화한다고 밝혔어요."
+},
+{
+"t": "알리바바, 가수 목소리 따라 하는 음악 AI 공개",
+"c": "model",
+"l": [
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/alibaba-says-its-new-ai-music-model-happyshrimp-2-0-can-copy-a-singers-voice-accent-and-all/"
+}
+],
+"g": "알리바바가 참고 음원의 가창 목소리를 흉내 내 최대 10분짜리 노래를 만드는 HappyShrimp 2.0을 내놨어요."
+},
+{
+"t": "미 국방부, 사이버 작전 전반에 AI 적용",
+"c": "policy",
+"l": [
+{
+"s": "ZDNet Korea",
+"u": "https://zdnet.co.kr/view/?no=20261226210021"
+}
+],
+"g": "미 국방부가 군사 사이버 작전에 AI를 쓰고 방어를 자동화하는 계획을 24일 발표했어요. 민간기업이 실제 작전 일부도 맡아요."
+}
+],
+"more": [
+{
+"t": "작년 논문에 AI가 만든 가짜 인용 10만건 넘어",
+"c": "paper",
+"l": [
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/ai-generated-more-than-100000-fake-citations-in-scientific-papers-last-year-and-peer-review-missed-nearly-half/"
+}
+]
+},
+{
+"t": "젠슨 황 \"네모트론으로 특화 AI 공략...범용 모델과 차별화\"",
+"c": "model",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218890"
+}
+]
+},
+{
+"t": "'오픈AI 올인' 소프트뱅크, 데이터센터 자회사 상장 보류...차입 부담 커져",
+"c": "biz",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218887"
+}
+]
+},
+{
+"t": "텍사스, AI 결혼·재산 소유 금지 추진...\"인간 아닌 제품\"",
+"c": "policy",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218891"
+}
+]
+},
+{
+"t": "[2027 경제전망] ② 반도체 호황 내년까지 간다…2028년은 갈림길",
+"c": "chip",
+"l": [
+{
+"s": "연합뉴스",
+"u": "https://www.yna.co.kr/view/AKR20261226035000002"
+}
+],
+"kr": 1
+}
+]
+}
