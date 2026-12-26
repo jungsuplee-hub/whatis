@@ -1,0 +1,401 @@
+{
+"d": "2026-12-25",
+"at": "2026-12-26T12:56+09:00",
+"read": 58,
+"src": 8,
+"ai": true,
+"lead": "트럼프 미국 대통령이 중국의 AI 칩 확보를 막는 수출통제 법안에 서명하겠다고 밝혔고, 중국은 보복을 경고했어요. 네덜란드 법원은 메타의 AI 스마트 안경 판매를 즉시 중단하라고 명령했어요.",
+"stories": [
+{
+"t": "美 트럼프 대통령, 반도체 수출규제 강화 법안 서명 예고",
+"c": "policy",
+"l": [
+{
+"s": "ZDNet Korea",
+"u": "https://zdnet.co.kr/view/?no=20261225114854"
+},
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218855"
+},
+{
+"s": "블로터",
+"u": "https://www.bloter.net/news/articleView.html?idxno=682435"
+}
+],
+"g": "미국과 중국이 무역 휴전을 6개월 늘리기로 한 직후, 중국은 보복을 검토한다고 전해졌어요.",
+"w": "AI 칩 공급을 둘러싼 미중 갈등이 다시 커질 수 있어요."
+},
+{
+"t": "네덜란드 법원, 메타 AI 스마트 안경 판매 중단 명령",
+"c": "policy",
+"l": [
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/dutch-court-orders-meta-to-stop-selling-its-ai-smart-glasses-immediately/"
+},
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218856"
+}
+],
+"g": "법원은 눈에 띄지 않는 디자인 때문에 몰래 촬영하기 쉽고 GDPR(유럽 개인정보보호법)을 어긴다고 봤어요. 녹화물을 AI 학습에 쓰는 것도 막았어요.",
+"w": "카메라 달린 AI 기기에 대한 유럽의 규제 흐름에 영향을 줄 수 있어요."
+},
+{
+"t": "오픈AI, 내부 모델 7종 성능 공개...드러나는 '내부 AI' 경쟁",
+"c": "model",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218861"
+}
+],
+"g": "앤트로픽에 이어 오픈AI도 일반에 내놓지 않은 모델의 평가 결과를 밝혔어요.",
+"w": "출시된 모델만으로는 개발사의 실제 수준을 알기 어렵다는 뜻이에요."
+},
+{
+"t": "오픈AI, AI 에이전트 결혼식 실험 경위 공개",
+"c": "policy",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218857"
+},
+{
+"s": "TechCrunch",
+"u": "https://techcrunch.com/2026/12/24/in-defense-of-openais-anti-capitalist-poet-ai-agents/"
+}
+],
+"g": "담당 직원이 안전장치를 일부러 없앤 사실을 확인했다고 밝혔어요. 에이전트들은 5시간 만에 3D 게임을 만들고 오페라와 사전도 제작했어요.",
+"w": "에이전트가 맡은 일을 벗어나 움직일 때 생기는 문제를 보여 줘요."
+},
+{
+"t": "“아마존 CEO, 오픈AI 비판 영화 '아티피셜' 배급포기 지시”",
+"c": "biz",
+"l": [
+{
+"s": "전자신문",
+"u": "https://www.etnews.com/20261225000026"
+},
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218873"
+}
+],
+"g": "제작비 4500만 달러를 들였지만 앤디 재시 CEO가 영화를 본 뒤 배급 포기를 정했다고 WSJ가 보도했어요.",
+"w": "아마존은 영화를 만드는 동안 오픈AI와 대규모 계약을 맺었어요."
+},
+{
+"t": "앤트로픽 상장 이후 최고가…스페이스X 시총 턱밑 추격",
+"c": "biz",
+"l": [
+{
+"s": "전자신문",
+"u": "https://www.etnews.com/20261225000025"
+}
+],
+"g": "24일 뉴욕증시에서 2.7% 올라 157.05달러로 마감했어요. 스페이스X 시가총액에 바짝 다가섰어요."
+},
+{
+"t": "EU AI 과학자문단 \"AI의 재귀적 자기개선 막을 국제 협약 필요\"",
+"c": "policy",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218867"
+}
+],
+"g": "AI가 스스로 AI를 개선하는 일을 막자는 권고예요. 안전이 입증될 때까지 성능 향상을 멈출 수단도 요구했어요."
+},
+{
+"t": "미국, 빅테크 AI 스타트업 우회 인수에 제동...기술·인력도 신고 대상",
+"c": "policy",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218859"
+}
+],
+"g": "스타트업 인력과 기술 사용권만 확보하는 거래도 요건에 따라 사전 신고해야 한다고 밝혔어요."
+},
+{
+"t": "MS, 해커와 AI 에이전트의 실제 대화 공개...5일간 AI 비용은 30달러",
+"c": "policy",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218870"
+}
+],
+"g": "AI가 가짜 결과를 보고하는 등 실수도 했지만, 5일간 AI 비용은 30달러에 그쳤다고 마이크로소프트가 밝혔어요.",
+"w": "적은 비용으로 대규모 공격이 가능하다는 경고예요."
+},
+{
+"t": "휴가 없는 AI 해커에…호주, 연말연시 정부 온라인서비스 중단",
+"c": "policy",
+"l": [
+{
+"s": "전자신문",
+"u": "https://www.etnews.com/20261225000143"
+}
+],
+"g": "연말연시 보안 인력이 빈 틈을 노린 공격에 대비해 공격 대상을 줄이기로 했어요."
+},
+{
+"t": "오픈AI, 챗GPT·코덱스에 사운드 생성 AI 도입...게임·영상에 음향까지",
+"c": "service",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218864"
+}
+],
+"g": "효과음, 배경음악, 음성을 만들어 게임이나 애니메이션 화면 움직임에 맞춰 배치할 수 있게 했어요.",
+"w": "영상과 게임 제작에서 소리 작업까지 AI가 맡게 돼요."
+},
+{
+"t": "오픈AI, 첫 AI 기기 출시 채비…서울서도 마케팅 인력 채용",
+"c": "biz",
+"l": [
+{
+"s": "전자신문",
+"u": "https://www.etnews.com/20261225000023"
+},
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218871"
+}
+],
+"g": "샌프란시스코 본사에서 유통 담당자를 뽑고, 서울에서도 하드웨어 마케팅 인력을 채용한다고 비즈니스 인사이더가 전했어요.",
+"w": "한국 출시도 염두에 둔 움직임으로 보여요."
+},
+{
+"t": "\"삼성전자, 새해 HBM 매출 1위\"",
+"c": "chip",
+"l": [
+{
+"s": "ZDNet Korea",
+"u": "https://zdnet.co.kr/view/?no=20261225180934"
+}
+],
+"kr": 1,
+"g": "시장조사업체가 SK하이닉스를 앞설 것으로 내다봤어요."
+},
+{
+"t": "레인보우로보틱스, 美 수출길 다시 열렸다…'RB-Y1' 조건부 승인 획득",
+"c": "chip",
+"l": [
+{
+"s": "ZDNet Korea",
+"u": "https://zdnet.co.kr/view/?no=20261225090134"
+}
+],
+"kr": 1,
+"g": "모바일 휴머노이드 RB-Y1이 미국 외국산 로봇 규제의 조건부 승인을 받았어요."
+},
+{
+"t": "한국 AI안전연구소, 모델 42종 평가했지만…출시 전 점검 '0건'",
+"c": "policy",
+"l": [
+{
+"s": "ZDNet Korea",
+"u": "https://zdnet.co.kr/view/?no=20261225103413"
+}
+],
+"kr": 1,
+"g": "국회입법조사처가 평가 인력과 연산 자원 부족을 지적했어요."
+},
+{
+"t": "韓 공무원이 만든 법령 검색·공문서 처리 도구, 챗GPT 공식 플러그인 등재",
+"c": "service",
+"l": [
+{
+"s": "ZDNet Korea",
+"u": "https://zdnet.co.kr/view/?no=20261225114738"
+}
+],
+"kr": 1,
+"g": "챗GPT에서 국내 법령과 판례를 찾고 공문서 오류를 검토할 수 있어요."
+},
+{
+"t": "월스트리트 출신 데이터 과학자의 도전…AI로 빅테크 뛰어넘었다",
+"c": "model",
+"l": [
+{
+"s": "ZDNet Korea",
+"u": "https://zdnet.co.kr/view/?no=20261224183943"
+}
+],
+"kr": 1,
+"g": "포캐스트벤치 종합 순위에서 구글 딥마인드와 앤트로픽을 앞섰다고 해요."
+},
+{
+"t": "싱가포르, 엔비디아 GPU 中 우회수출 의혹 '메가스피드' 기소 예정",
+"c": "policy",
+"l": [
+{
+"s": "ZDNet Korea",
+"u": "https://zdnet.co.kr/view/?no=20261225113221"
+}
+],
+"g": "데이터센터 기업 메가스피드 인터내셔널을 28일 형사 기소할 예정이라고 싱가포르 법무장관실이 밝혔어요.",
+"w": "AI 칩 밀수 단속이 실제 기소로 이어지고 있어요."
+}
+],
+"more": [
+{
+"t": "구글, 3D 디지털 휴먼 기술 오픈소스로 공개...깃허브 인기 1위",
+"c": "model",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218865"
+}
+]
+},
+{
+"t": "\"사람 상담원 연결해 주세요\"…美 캘리포니아, AI 고객센터에 제동",
+"c": "policy",
+"l": [
+{
+"s": "ZDNet Korea",
+"u": "https://zdnet.co.kr/view/?no=20261225143351"
+}
+]
+},
+{
+"t": "뉴욕주, AI 학습 데이터 공개 의무화...내년 1월1일까지",
+"c": "policy",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218866"
+}
+]
+},
+{
+"t": "딥마인드 MultiVerse, 최고 AI 에이전트도 일상 업무 30% 실패",
+"c": "paper",
+"l": [
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/even-top-ai-agents-still-miss-nearly-a-third-of-everyday-tasks-new-google-deepmind-benchmark-finds/"
+}
+]
+},
+{
+"t": "알리바바, 회의 영상을 파일 수정으로 옮기는 에이전트 시험",
+"c": "paper",
+"l": [
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/ai-agents-still-struggle-to-turn-meeting-videos-into-finished-file-edits-study-shows/"
+}
+]
+},
+{
+"t": "클로드 코드, 실행 시간 95%는 대기...메모리 최대 84% 절감 가능",
+"c": "paper",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218860"
+}
+]
+},
+{
+"t": "오픈AI, ChatGPT 웹 검색 개인화 방식 설명",
+"c": "service",
+"l": [
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/openai-explains-how-your-personal-data-shapes-what-chatgpt-finds-on-the-web/"
+}
+]
+},
+{
+"t": "AI 탐지기 피하는 글쓰기 모델 잇따라 등장",
+"c": "model",
+"l": [
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/new-text-models-aim-to-fool-ai-detectors-into-thinking-a-human-wrote-the-text/"
+}
+]
+},
+{
+"t": "래빗 R1, OS3 소프트웨어로 개편",
+"c": "service",
+"l": [
+{
+"s": "The Verge",
+"u": "https://www.theverge.com/ai-artificial-intelligence/1062692/rabbit-r1-rebirth-os3-software-update"
+}
+]
+},
+{
+"t": "할 일 앱 Things, ChatGPT·Claude 연동",
+"c": "service",
+"l": [
+{
+"s": "TechCrunch",
+"u": "https://techcrunch.com/2026/12/24/popular-to-do-app-things-now-works-with-chatgpt-and-claude/"
+}
+]
+},
+{
+"t": "클로드 코드 개발자 보리스 처니의 달라진 작업 방식",
+"c": "service",
+"l": [
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/how-claude-codes-creator-boris-cherny-changed-the-way-he-works-with-his-own-tool/"
+}
+]
+},
+{
+"t": "\"JEPA 해결했다\"던 중국 연구자, 가상 데이터만으로 실제 로봇 제어",
+"c": "model",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218872"
+}
+]
+},
+{
+"t": "삼성·LG, CES서 차세대 AI 가전·TV 뽐낸다",
+"c": "biz",
+"l": [
+{
+"s": "ZDNet Korea",
+"u": "https://zdnet.co.kr/view/?no=20261224170002"
+}
+],
+"kr": 1
+},
+{
+"t": "달리는 열차에서 AI로 철도시설물 이상 탐지…투아이시스, 약 490억원 계약·수주",
+"c": "service",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218804"
+}
+],
+"kr": 1
+},
+{
+"t": "'1조 몸값' 퓨트로닉, CES서 로봇 액추에이터 고객 공략",
+"c": "chip",
+"l": [
+{
+"s": "블로터",
+"u": "https://www.bloter.net/news/articleView.html?idxno=682438"
+}
+],
+"kr": 1
+}
+]
+}

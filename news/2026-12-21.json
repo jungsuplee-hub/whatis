@@ -1,0 +1,83 @@
+{
+"d": "2026-12-21",
+"at": "2026-12-26T12:54+09:00",
+"read": 11,
+"src": 5,
+"ai": true,
+"lead": "오픈AI가 보안 전용 모델 GPT-6.2 Cyber를 내놓고, 물리학 연구에 쓰인 GPT-Ada 사례도 공개했어요. 미국에서는 데이터센터를 둘러싼 반발이 이어졌어요.",
+"stories": [
+{
+"t": "오픈AI, 보안 모델 GPT-6.2 Cyber 공개",
+"c": "model",
+"l": [
+{
+"s": "OpenAI",
+"u": "https://openai.com/index/introducing-gpt-6-2-cyber"
+}
+],
+"g": "취약점 연구와 바이너리 역공학(실행 파일을 거꾸로 분석하는 일)을 위한 모델이에요. Daybreak Red를 통해 먼저 써 볼 수 있어요.",
+"w": "AI가 보안 분야에 특화된 모델로 나오고 있어요."
+},
+{
+"t": "오픈AI GPT-Ada, 물리학 난제 연구에 활용",
+"c": "paper",
+"l": [
+{
+"s": "OpenAI",
+"u": "https://openai.com/index/gpt-ada-physics"
+}
+],
+"g": "물리학자들이 논문 두 편에서 GPT-Ada의 도움으로 가속 팽창하는 우주를 모델링하고, 표준모형을 실시간으로 시뮬레이션하는 데 한 걸음 다가갔다고 밝혔어요.",
+"w": "AI가 과학 연구의 도구로 쓰이고 있어요."
+},
+{
+"t": "오픈AI, 차세대 AI 접근 프로그램 Voyager 공개",
+"c": "service",
+"l": [
+{
+"s": "OpenAI",
+"u": "https://openai.com/index/voyager"
+}
+],
+"g": "기업과 연구자가 다음 단계의 AI 능력을 먼저 쓰고 오랜 문제를 풀도록 돕는 프로그램이라고 소개했어요."
+},
+{
+"t": "미국 데이터센터 반대 여론, 2027년 AI의 변수로",
+"c": "policy",
+"l": [
+{
+"s": "Ars Technica",
+"u": "https://arstechnica.com/tech-policy/2026/12/the-answer-is-no-what-comes-next-after-americans-voted-against-data-centers/"
+},
+{
+"s": "Wired",
+"u": "https://www.wired.com/story/expired-tired-wired-why-people-hate-data-centers/"
+}
+],
+"g": "미국인들이 데이터센터 건설에 반대하는 흐름이 거세졌다고 짚었어요. 와이어드는 물과 전기 문제에 더해 AI 자체에 대한 반감이 새 이유가 됐다고 전했어요.",
+"w": "AI 인프라 확대가 지역 사회의 반대에 부딪히고 있어요."
+}
+],
+"more": [
+{
+"t": "오픈AI, GPT-Ada로 2주 만에 게임 두 개 제작",
+"c": "service",
+"l": [
+{
+"s": "OpenAI",
+"u": "https://openai.com/index/next-generation-game-development"
+}
+]
+},
+{
+"t": "2026년은 기술 기업 CEO가 물러나도 돌아온 해",
+"c": "biz",
+"l": [
+{
+"s": "Wired",
+"u": "https://www.wired.com/story/expired-tired-wired-too-big-to-fire-ceo/"
+}
+]
+}
+]
+}

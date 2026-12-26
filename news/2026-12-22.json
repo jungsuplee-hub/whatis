@@ -1,0 +1,210 @@
+{
+"d": "2026-12-22",
+"at": "2026-12-26T12:55+09:00",
+"read": 35,
+"src": 14,
+"ai": true,
+"lead": "앤트로픽이 Claude Opus 5.6과 Sonnet 5.6을 내놓았어요. 같은 날 미국 의회의 AI 칩 중국 수출 제한과 구글 딥마인드 연구원의 사임 소식도 나왔어요.",
+"stories": [
+{
+"t": "앤트로픽, Claude Opus 5.6·Sonnet 5.6 공개",
+"c": "model",
+"l": [
+{
+"s": "Simon Willison",
+"u": "https://simonwillison.net/2026/Dec/21/claude-5-6/"
+},
+{
+"s": "TechCrunch",
+"u": "https://techcrunch.com/2026/12/21/anthropic-releases-new-sonnet-and-opus-models-with-enhanced-3d-skills/"
+},
+{
+"s": "AWS",
+"u": "https://aws.amazon.com/blogs/machine-learning/introducing-claude-opus-5-6-and-claude-sonnet-5-6-on-aws/"
+}
+],
+"g": "가격은 이전 모델과 같고 사용 한도는 2배로 늘었어요. Artificial Analysis 평가에서 Opus 5.6은 65점으로 1위에 올랐고, 작업당 비용은 기존 1위 Fable 5.2의 절반 미만이라고 해요.",
+"w": "성능은 오르고 값은 그대로라 쓰는 사람의 부담이 줄어요."
+},
+{
+"t": "미국 의회, 중국 겨냥 AI 칩 제한 조치 통과",
+"c": "policy",
+"l": [
+{
+"s": "Wired",
+"u": "https://www.wired.com/story/congress-just-took-the-ai-chip-war-against-china-into-its-own-hands/"
+}
+],
+"g": "엔비디아 젠슨 황 CEO를 둘러싼 논란이 의회를 움직여, 중국의 첨단 AI 개발을 늦추려는 광범위한 조치가 통과됐다고 해요.",
+"w": "AI 반도체 수출 규칙이 더 엄격해질 수 있어요."
+},
+{
+"t": "나델라, AI 연구소의 보안 위기 조장과 수익 챙기기 비판",
+"c": "policy",
+"l": [
+{
+"s": "TechCrunch",
+"u": "https://techcrunch.com/2026/12/21/microsoft-ceo-blasts-ai-labs-for-creating-a-cybersecurity-crises-then-cashing-in-on-it/"
+}
+],
+"g": "마이크로소프트 CEO 사티아 나델라가 개인 블로그 글에서, AI 연구소들이 사이버 보안 위기를 만들고 그 위기로 돈까지 번다고 지적했어요.",
+"w": "빅테크 수장이 AI 업계의 보안 책임을 공개로 따졌어요."
+},
+{
+"t": "딥마인드 닐 난다, AI 발전 속도 우려로 사임",
+"c": "policy",
+"l": [
+{
+"s": "TechCrunch",
+"u": "https://techcrunch.com/2026/12/21/another-ai-employee-leaves-google-over-frontier-pacing-concerns/"
+}
+],
+"g": "구글 딥마인드에서 AI 내부를 들여다보는 해석 가능성을 연구하던 닐 난다가 그만뒀어요. 기존 안전장치가 쓸모없어질 수 있다며 정부가 최전선 AI 개발 속도를 늦춰야 한다고 밝혔어요.",
+"w": "AI 안전 연구자가 직접 개발 속도 제한을 요구했어요."
+},
+{
+"t": "미스트랄, 과학자용 연구팀 Mistral Discovery 출범",
+"c": "model",
+"l": [
+{
+"s": "Mistral AI",
+"u": "https://mistral.ai/news/mistral-discovery/"
+}
+],
+"g": "물리, 화학, 수학 분야 과학자들과 함께 오픈 모델, 데이터셋, 도구를 만드는 새 연구팀이에요.",
+"w": "AI 기업들의 과학 연구 경쟁이 유럽으로도 번져요."
+},
+{
+"t": "앤트로픽, 입증 안 된 과학 가설 250여 개 공개",
+"c": "paper",
+"l": [
+{
+"s": "MIT Tech Review",
+"u": "https://www.technologyreview.com/2026/12/21/1154381/why-biologists-sense-an-ai-reckoning-ahead/"
+}
+],
+"g": "상어 유전자부터 자가면역질환까지 다양한 주제의 가설을 AI가 만들어 내놓았어요. 생물학자들은 AI가 연구 방식을 바꿀 시점이 다가온다고 보고 있어요.",
+"w": "AI가 가설을 대량으로 내는 시대가 가까워졌어요."
+},
+{
+"t": "구글 딥마인드, AI 에이전트 실시간 보안 감독 에이전트 평가",
+"c": "policy",
+"l": [
+{
+"s": "Google DeepMind",
+"u": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/"
+}
+],
+"g": "AI 에이전트의 행동을 실시간으로 지켜보는 내장 보안 감독 에이전트에 대한 초기 평가 결과를 밝혔어요.",
+"w": "AI가 스스로 일하는 시대에 감시 장치가 중요해져요."
+},
+{
+"t": "오픈AI, 학습 시작과 중단을 정하는 안전성 논증 방식 설명",
+"c": "policy",
+"l": [
+{
+"s": "OpenAI",
+"u": "https://openai.com/index/openai-safety-cases-update"
+}
+],
+"g": "모델 학습을 시작하거나 멈출 때 안전성 논증을 쓴다고 밝혔어요. 팀들이 정렬, 격리, 모니터링을 어떻게 평가하는지도 설명했어요.",
+"w": "AI 회사가 학습 단계의 안전 판단 기준을 공개했어요."
+},
+{
+"t": "인도 비영리단체, 메타 Muse의 WhatsApp 탑재 차단 요청",
+"c": "policy",
+"l": [
+{
+"s": "TechCrunch",
+"u": "https://techcrunch.com/2026/12/22/indian-nonprofit-asks-competition-regulator-to-block-muse-on-whatsapp-unless-rival-ai-assistants-are-allowed/"
+}
+],
+"g": "경쟁 AI 비서를 허용하지 않으면 메타의 Muse를 WhatsApp에서 막아 달라고 인도 공정위에 요청했어요. Muse 출시 며칠 만이에요.",
+"w": "AI 비서를 메신저에 끼워 넣는 방식에 독점 논란이 붙었어요."
+},
+{
+"t": "AWS, 네트워크 어댑터 EFAv5 공개",
+"c": "chip",
+"l": [
+{
+"s": "AWS",
+"u": "https://aws.amazon.com/blogs/machine-learning/introducing-efav5-nearly-a-decade-of-engineering-in-the-making/"
+}
+],
+"g": "AI 서버끼리 데이터를 주고받는 5세대 어댑터로, 이전 세대보다 메시지 처리율이 최대 10배, 처리량은 4배 늘었다고 해요.",
+"w": "대형 AI 학습용 서버의 통신 속도가 크게 빨라져요."
+}
+],
+"more": [
+{
+"t": "구글, AI 검색과 트래픽 감소 글 삭제는 편집상 실수라고 해명",
+"c": "service",
+"l": [
+{
+"s": "TechCrunch",
+"u": "https://techcrunch.com/2026/12/21/google-blames-editorial-lapse-for-deleted-blog-post-on-ai-search-and-traffic-declines/"
+}
+]
+},
+{
+"t": "LFM3, DFlash2로 노트북과 폰에서 최대 4.5배 빨라져",
+"c": "model",
+"l": [
+{
+"s": "Hugging Face",
+"u": "https://huggingface.co/blog/LiquidAI/lfm3-dflash2"
+}
+]
+},
+{
+"t": "태양광 발전소 짓는 로봇, 하루 패널 600장 설치",
+"c": "chip",
+"l": [
+{
+"s": "Ars Technica",
+"u": "https://arstechnica.com/ai/2026/12/robots-build-solar-farms-as-us-solar-power-growth-faces-labor-shortage/"
+}
+]
+},
+{
+"t": "오픈AI, 캐나다 토론토에 사무실 열고 현지 채용",
+"c": "biz",
+"l": [
+{
+"s": "OpenAI",
+"u": "https://openai.com/index/opening-an-openai-office-in-canada"
+}
+]
+},
+{
+"t": "MIT 테크리뷰, 과학 분야 AI에 대한 질문 다섯 가지 정리",
+"c": "paper",
+"l": [
+{
+"s": "MIT Tech Review",
+"u": "https://www.technologyreview.com/2026/12/22/1151371/ai-science-5-existential-questions-answered/"
+}
+]
+},
+{
+"t": "개발자들, 스트라바 유료 연말 결산을 무료 카드로 대체",
+"c": "service",
+"l": [
+{
+"s": "Ars Technica",
+"u": "https://arstechnica.com/ai/2026/12/vibe-coders-take-on-stravas-80-year-in-sport-paywall/"
+}
+]
+},
+{
+"t": "맥OS용 오픈소스 로컬 AI 앱 cross-app-local-ai 공개",
+"c": "service",
+"l": [
+{
+"s": "AWS",
+"u": "https://aws.amazon.com/blogs/machine-learning/open-source-local-ai-for-text-speech-and-llms-with-memory-on-macos/"
+}
+]
+}
+]
+}

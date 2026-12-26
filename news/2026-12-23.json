@@ -1,0 +1,281 @@
+{
+"d": "2026-12-23",
+"at": "2026-12-26T12:55+09:00",
+"read": 63,
+"src": 13,
+"ai": true,
+"lead": "오픈AI가 금융 서비스용 ChatGPT에 GPT-6.3 Astra를 얹었고, 문샷AI는 값싼 Kimi K3.2 Flash를 내놓았어요. 피규어AI는 휴머노이드 400대가 함께 배우는 시설을 공개했어요.",
+"stories": [
+{
+"t": "오픈AI, 금융 서비스용 ChatGPT에 GPT-6.3 Astra 적용",
+"c": "service",
+"l": [
+{
+"s": "OpenAI",
+"u": "https://openai.com/index/chatgpt-financial-services-updates"
+}
+],
+"g": "금융 추론과 금융 검색이 좋아졌고, 기업을 걸러 보는 도구와 더 넓어진 금융 데이터도 들어갔어요.",
+"w": "금융 업무에 맞춘 AI 도구 경쟁이 이어지고 있어요."
+},
+{
+"t": "문샷AI, 비용 낮추고 실무 능력 높인 ‘키미 K3.2 플래시’ 공개…100만 토큰 멀티모달 지원",
+"c": "model",
+"l": [
+{
+"s": "인공지능신문",
+"u": "https://www.aitimes.kr/news/articleView.html?idxno=43385"
+}
+],
+"g": "중국 문샷AI가 처리 속도와 비용 효율에 맞춘 첫 Flash 모델을 내놓았어요. 100만 토큰 입력과 멀티모달을 지원해요.",
+"w": "일상 업무와 대규모 에이전트 운용에 맞춘 값싼 모델이 늘고 있어요."
+},
+{
+"t": "\"휴머노이드 400대, 5분마다 집단학습!\"…피규어AI, 실세계 강화학습 시설 ‘더 루프’ 공개",
+"c": "chip",
+"l": [
+{
+"s": "인공지능신문",
+"u": "https://www.aitimes.kr/news/articleView.html?idxno=43400"
+}
+],
+"g": "한 로봇이 겪은 성공과 실패를 수백 대가 나누고, 개선된 AI 모델을 다시 전체 로봇에 배포하는 방식이에요. 400대가 5분마다 학습한다고 밝혔어요.",
+"w": "로봇이 현실에서 경험을 모아 빠르게 배우는 흐름이에요."
+},
+{
+"t": "수천 개 AI 에이전트가 기업 경영을 설계한다…SAP, 피그먼트 인수 추진",
+"c": "biz",
+"l": [
+{
+"s": "인공지능신문",
+"u": "https://www.aitimes.kr/news/articleView.html?idxno=43380"
+}
+],
+"g": "AI 기반 기업 경영계획 플랫폼 피그먼트를 사들이려 해요. 경영계획부터 의사결정과 실행까지 에이전트로 잇는 자율기업을 내세워요.",
+"w": "기업용 소프트웨어 경쟁이 업무 자동화를 넘어 경영 전반으로 번지고 있어요."
+},
+{
+"t": "앤트로픽, 오픈소스 보안 패치 보고서 공개",
+"c": "policy",
+"l": [
+{
+"s": "Wired",
+"u": "https://www.wired.com/story/theres-good-news-and-bad-news-in-anthropics-new-open-source-patch-report/"
+}
+],
+"g": "Claude가 취약점을 찾는 데 그치지 않고 쓸 만한 패치도 점점 잘 쓴다고 해요. 다만 방어하는 쪽은 여전히 쏟아지는 결함에 눌려 있어요.",
+"w": "AI가 보안 방어에 도움은 되지만 일손 부족은 여전해요."
+},
+{
+"t": "코그니션, AI 코딩 에이전트 Devin 아이폰·아이패드 출시",
+"c": "service",
+"l": [
+{
+"s": "TechCrunch",
+"u": "https://techcrunch.com/2026/12/22/cognition-brings-its-ai-coding-agent-devin-to-iphone-and-ipad/"
+}
+],
+"g": "개발자가 컴퓨터 앞에 앉지 않고도 코딩 작업을 맡기고, 코드 검토와 병합까지 할 수 있어요.",
+"w": "코딩 에이전트를 휴대기기에서 부리는 단계로 가고 있어요."
+},
+{
+"t": "프렌드, AI 펜던트 월 999달러 구독으로 전환",
+"c": "service",
+"l": [
+{
+"s": "TechCrunch",
+"u": "https://techcrunch.com/2026/12/22/friends-ai-pendant-now-does-errands-for-a-whopping-999-a-month/"
+},
+{
+"s": "The Verge",
+"u": "https://www.theverge.com/ai-artificial-intelligence/1061968/friend-ai-pendant-999"
+}
+],
+"g": "AI 동반자 펜던트에 웹 브라우징과 쇼핑 심부름 기능을 넣고 고가 구독 모델로 바꿨어요.",
+"w": "AI 기기 구독료가 크게 오르는 사례예요."
+},
+{
+"t": "휴머노이드와 로보택시의 만남…현대차그룹, 피지컬 AI 생태계 선보인다",
+"c": "chip",
+"l": [
+{
+"s": "인공지능신문",
+"u": "https://www.aitimes.kr/news/articleView.html?idxno=43396"
+}
+],
+"kr": 1,
+"g": "모셔널의 아이오닉5 로보택시와 보스턴다이나믹스의 휴머노이드 아틀라스가 함께 나오는 티저 영상을 선보였어요.",
+"w": "자율주행과 로봇을 묶은 피지컬 AI 전략을 보여줘요."
+},
+{
+"t": "AI가 위기 감지하고 드론이 구명튜브 투하…서울시, 피지컬 AI로 한강 인명구조",
+"c": "policy",
+"l": [
+{
+"s": "인공지능신문",
+"u": "https://www.aitimes.kr/news/articleView.html?idxno=43394"
+}
+],
+"kr": 1,
+"g": "AI가 이상한 소리를 감지하면 드론이 현장에 가서 구명튜브를 던지는 체계예요. 24일 반포대교 근처에서 첫 시연을 열어요.",
+"w": "피지컬 AI가 공공 안전에 쓰이는 사례예요."
+},
+{
+"t": "오픈AI, 프런티어 AI 학습 과정서 최소 41차례 출력 중단…내부 연구 통제체계 공개",
+"c": "policy",
+"l": [
+{
+"s": "인공지능신문",
+"u": "https://www.aitimes.kr/news/articleView.html?idxno=43384"
+}
+],
+"g": "내부 최신 모델 학습 중 최소 41번 출력을 멈췄고, 약 1만 에이전트 협업 연구도 안전 검증 때문에 약 6주 중단했다고 밝혔어요.",
+"w": "AI 연구소가 내부 통제 내용을 직접 내놓은 점이 눈에 띄어요."
+},
+{
+"t": "정부, 내년 창업지원에 역대 최대 4조6943억원 투입…딥테크·지역창업·재도전 집중 육성",
+"c": "policy",
+"l": [
+{
+"s": "인공지능신문",
+"u": "https://www.aitimes.kr/news/articleView.html?idxno=43393"
+}
+],
+"kr": 1,
+"g": "창업 지원에 역대 최대 규모를 쓰고, AI 신약과 뇌-컴퓨터 인터페이스 같은 바이오 기술에도 투자를 늘려요.",
+"w": "딥테크와 AI 융합 분야에 정부 예산이 몰려요."
+},
+{
+"t": "일레븐랩스, 회의 내용을 AI 에이전트의 업무로 연결…데스크톱 앱 ‘일레븐AI’ 공개",
+"c": "service",
+"l": [
+{
+"s": "인공지능신문",
+"u": "https://www.aitimes.kr/news/articleView.html?idxno=43378"
+},
+{
+"s": "전자신문",
+"u": "https://www.etnews.com/20261223000480"
+}
+],
+"g": "회의 기록과 음성 입력을 합치고, 회의 내용을 AI 에이전트의 업무로 이어 줘요. 맥용 얼리 액세스로 나왔어요."
+},
+{
+"t": "하이퍼엑셀, 추론 특화 AI 반도체 앞세워 중남미 시장 공략",
+"c": "chip",
+"l": [
+{
+"s": "인공지능신문",
+"u": "https://www.aitimes.kr/news/articleView.html?idxno=43377"
+}
+],
+"kr": 1,
+"g": "행안부와 외교부가 보낸 사절단에 참여해 멕시코 정부와 기업들을 만났어요."
+}
+],
+"more": [
+{
+"t": "Zuora, 운영 기록으로 에이전트 강화학습 적용",
+"c": "service",
+"l": [
+{
+"s": "AWS",
+"u": "https://aws.amazon.com/blogs/machine-learning/zuora-closes-the-agent-optimization-loop-turning-production-traces-for-agentic-rl-with-amazon-bedrock-agentcore-and-amazon-sagemaker-ai/"
+}
+]
+},
+{
+"t": "메타 Muse, 친구들의 AI 에이전트끼리 일정 조율",
+"c": "service",
+"l": [
+{
+"s": "TechCrunch",
+"u": "https://techcrunch.com/2026/12/22/have-your-muse-talk-to-my-muse-and-well-get-something-on-the-calendar/"
+}
+]
+},
+{
+"t": "AI 연구소의 암호 해독 제한에 미국 암호학계 반발",
+"c": "policy",
+"l": [
+{
+"s": "TechCrunch",
+"u": "https://techcrunch.com/2026/12/22/are-we-in-the-middle-of-the-next-crypto-war/"
+}
+]
+},
+{
+"t": "자동차가 운전자의 의도와 상황을 이해한다…GM·구글, 제미나이 기반 차량용 AI 개발",
+"c": "service",
+"l": [
+{
+"s": "인공지능신문",
+"u": "https://www.aitimes.kr/news/articleView.html?idxno=43382"
+}
+]
+},
+{
+"t": "미국 의회 수출통제안, 미중 무역 휴전에 부담",
+"c": "policy",
+"l": [
+{
+"s": "Ars Technica",
+"u": "https://arstechnica.com/tech-policy/2026/12/congress-just-made-it-a-lot-harder-for-trump-to-keep-his-trade-truce-with-china/"
+}
+]
+},
+{
+"t": "SAP, Amazon Nova를 ABAP 코드용으로 추가 학습",
+"c": "model",
+"l": [
+{
+"s": "AWS",
+"u": "https://aws.amazon.com/blogs/machine-learning/how-sap-post-trained-amazon-nova-for-abap-and-proprietary-enterprise-code-with-amazon-nova-forge/"
+}
+]
+},
+{
+"t": "SKT-싱텔, 6G 공동 백서 발간 미래 통신 기술 협력 강화",
+"c": "chip",
+"l": [
+{
+"s": "SK텔레콤",
+"u": "https://news.sktelecom.com/234130"
+}
+],
+"kr": 1
+},
+{
+"t": "스틸컷, 딥페이크 탐지 정확도 이미지 98.5%·영상 95.9%·음성 98.7% 달성",
+"c": "service",
+"l": [
+{
+"s": "인공지능신문",
+"u": "https://www.aitimes.kr/news/articleView.html?idxno=43376"
+}
+],
+"kr": 1
+},
+{
+"t": "KAIST, AI 시대 대학 교육 다시 설계한다…수업·평가부터 학생 선발까지 혁신",
+"c": "policy",
+"l": [
+{
+"s": "인공지능신문",
+"u": "https://www.aitimes.kr/news/articleView.html?idxno=43391"
+}
+],
+"kr": 1
+},
+{
+"t": "LLaVA-OneVision-2.5, 스트리밍 영상 이해 모델",
+"c": "paper",
+"l": [
+{
+"s": "Hugging Face 논문",
+"u": "https://huggingface.co/papers/2612.38897"
+}
+]
+}
+]
+}
