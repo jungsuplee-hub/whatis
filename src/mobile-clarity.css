@@ -164,6 +164,6 @@
  .site-brand{grid-column:1;grid-row:1;align-self:center}
  .header-actions{grid-column:2;grid-row:1}
  .site-nav{grid-column:1/-1;grid-row:2;width:100%;max-width:none;justify-self:stretch;justify-content:stretch;padding:3px}
- .site-nav button{flex:1;min-width:0;padding:8px 3px!important;font-size:11px!important}
+ .site-nav button{flex:1;min-width:0;padding:8px 2px!important;font-size:13px!important;letter-spacing:-.03em}
  .nav-soon{display:none}
 }
