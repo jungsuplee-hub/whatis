@@ -1,0 +1,185 @@
+{
+"d": "2026-12-28",
+"at": "2026-12-28T06:52+09:00",
+"read": 24,
+"src": 11,
+"ai": true,
+"lead": "오픈AI가 AI로 수학 난제인 밀레니엄 문제의 더 강한 형태를 풀었다고 밝혔어요. 구글 딥마인드는 제미나이가 암호 해독을 돕지 못하게 막는 안전장치를 내놨어요.",
+"stories": [
+{
+"t": "오픈AI, AI가 버치·스위너턴다이어 추측 강한 형태 증명",
+"c": "paper",
+"l": [
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/openai-says-its-ai-has-now-solved-the-stronger-version-of-a-millennium-prize-problem/"
+}
+],
+"g": "오픈AI는 자사 AI가 밀레니엄 난제 중 하나인 버치·스위너턴다이어 추측의 더 강한 형태를 6일 만에 증명했다고 밝혔어요. 수학자 아비셰크 사하 교수는 모델이 두꺼운 책 분량의 새 이론 두 가지를 만들었다고 말했어요.",
+"w": "AI가 수학 최前선 연구에서 쓰이는 사례지만, 검증 결과는 더 지켜봐야 해요."
+},
+{
+"t": "구글 딥마인드, 제미나이의 암호 해독 지원 막는 안전장치 도입",
+"c": "policy",
+"l": [
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/google-deepmind-rolls-out-new-safeguards-to-stop-gemini-from-helping-break-encryption/"
+},
+{
+"s": "TechCrunch",
+"u": "https://techcrunch.com/2026/12/27/google-says-its-adding-guardrails-to-prevent-gemini-from-weakening-cryptography/"
+},
+{
+"s": "Google DeepMind",
+"u": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/"
+}
+],
+"g": "최신 제미나이 모델인 Carbon과 Neon에 암호 해독을 돕지 못하게 하는 안전장치를 넣고 사용 정책도 고치기로 했어요. AI 때문에 널리 쓰이는 암호 방식에 대한 공격 위험이 커졌다는 이유예요.",
+"w": "AI 기능을 안전을 이유로 제한하는 결정이 실제로 적용되고 있어요."
+},
+{
+"t": "아시아태평양, 연말 사이버 경계 강화…중국 결제 부문 AI 추정 공격",
+"c": "policy",
+"l": [
+{
+"s": "TechCrunch",
+"u": "https://techcrunch.com/2026/12/27/asia-pacific-ends-2026-on-high-cyber-alert/"
+}
+],
+"g": "AI를 이용한 것으로 의심되는 공격이 중국 결제 분야를 덮쳤고, 지역 곳곳에서 정보 유출이 이어져 수백만 명의 개인정보가 위험에 놓였어요.",
+"w": "AI를 쓴 공격이 실제 피해로 이어지고 있어요."
+},
+{
+"t": "내년 5대 사이버위협은…AI 자율해킹 확산하고 섀도AI 위험도",
+"c": "policy",
+"l": [
+{
+"s": "연합뉴스",
+"u": "https://www.yna.co.kr/view/AKR20261225051100017"
+}
+],
+"kr": 1,
+"g": "AI 에이전트가 스스로 공격 경로를 정하는 자율형 해킹이 퍼지고, 승인받지 않은 AI 사용 위험도 커질 것으로 내다봤어요."
+},
+{
+"t": "국민 주문에 달라진 ‘모두의 AI’...전화·길찾기 불편 고쳤다",
+"c": "service",
+"l": [
+{
+"s": "ZDNet Korea",
+"u": "https://zdnet.co.kr/view/?no=20261227184147"
+},
+{
+"s": "블로터",
+"u": "https://www.bloter.net/news/articleView.html?idxno=682337"
+}
+],
+"kr": 1,
+"g": "과기정통부가 이용자 불편을 반영해 전화 연결과 대중교통 경로 안내를 고쳤어요. 한편 출시 초기에 접속 지연과 검색 오류가 있었다는 지적도 나왔어요.",
+"w": "전 국민 무료 AI 서비스가 사용자 의견으로 달라지고 있어요."
+},
+{
+"t": "SK하이닉스, 차세대 AI 메모리 ‘HBM4E’ 조기 양산…핀당 16Gbps 이상 구현",
+"c": "chip",
+"l": [
+{
+"s": "인공지능신문",
+"u": "https://www.aitimes.kr/news/articleView.html?idxno=43436"
+}
+],
+"kr": 1,
+"g": "32Gb D램 8개를 쌓은 32GB 제품으로, 핀당 16Gbps 이상 속도를 낸다고 밝혔어요.",
+"w": "AI 가속기에 들어가는 차세대 메모리 공급이 시작돼요."
+},
+{
+"t": "클로드, 하네스 스스로 고쳐 성능 향상...AI 7종 모두 자기개선 성공",
+"c": "paper",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218905"
+}
+],
+"kr": 1,
+"g": "AI가 자신의 실행 환경인 하네스를 직접 수정하며 자기개선을 하는 실험에서 7개 모델 모두 성능이 올랐고, 클로드 오퍼스 5의 개선 폭이 가장 컸어요."
+},
+{
+"t": "텐센트, 글이나 이미지로 편집 가능한 3D 세계 만드는 Hy World 3 공개",
+"c": "model",
+"l": [
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/tencents-hy-world-3-turns-text-or-images-into-editable-3d-worlds/"
+}
+],
+"g": "걸어 다닐 수 있는 3D 장면을 만들고, 코딩 에이전트로 개별 물체를 옮길 수 있어요. 텐센트 비교에서는 월드 랩스와 엔비디아 모델을 앞섰지만 형태 정밀도는 자체 기준에 못 미쳤어요."
+},
+{
+"t": "훈련용 질문만 살짝 바꿔 AI에 백도어 심는 'Poisonless Poisoning' 연구",
+"c": "paper",
+"l": [
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/poisonless-poisoning-lets-researchers-plant-backdoors-in-ai-models-with-tiny-tweaks-to-training-prompts/"
+}
+],
+"g": "트루스풀 AI와 UC버클리 연구진은 답은 건드리지 않고 질문만 조금 바꿔 학습시켰어요. 그러면 프롬프트 앞에 'hey'만 붙여도 백도어가 작동했어요.",
+"w": "학습 데이터를 점검하는 방식으로는 놓칠 수 있는 공격 방법이에요."
+},
+{
+"t": "EU 독자 AI '유로파' 수개월 내 공개...미중 최첨단 모델 경쟁 도전",
+"c": "model",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218903"
+}
+]
+}
+],
+"more": [
+{
+"t": "머서 연구, GPT-6.2 Astra 뉴요커 만화 캡션 대회서 74% 패배",
+"c": "paper",
+"l": [
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/ai-models-think-gpt-6-2-astra-is-hilarious-humans-dont/"
+}
+]
+},
+{
+"t": "가와사키 CEO \"공장 양산용 휴머노이드 경쟁은 거의 무의미\"",
+"c": "chip",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218904"
+}
+],
+"kr": 1
+},
+{
+"t": "남양주시, 초등학교 앞 사거리 2곳에 AI '우회전알리미' 첫 도입",
+"c": "service",
+"l": [
+{
+"s": "전자신문",
+"u": "https://www.etnews.com/20261228000009"
+}
+],
+"kr": 1
+},
+{
+"t": "클로드로 맞춤 위젯 만들어 쓰는 후기",
+"c": "service",
+"l": [
+{
+"s": "Wired",
+"u": "https://www.wired.com/story/its-official-im-a-widget-guy-now-anthropic-claude/"
+}
+]
+}
+]
+}
