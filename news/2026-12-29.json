@@ -1,0 +1,154 @@
+{
+"d": "2026-12-29",
+"at": "2026-12-29T06:53+09:00",
+"read": 26,
+"src": 11,
+"ai": true,
+"lead": "아마존이 오픈AI의 코덱스 에이전트를 아마존 베드록에서 관리형으로 돌릴 수 있게 하는 미리보기를 내놨어요. 앤트로픽의 클로드 데스크톱 데이터 수집 논란과 트럼프 대통령의 반도체 수출통제법 처리도 이어졌어요.",
+"stories": [
+{
+"t": "아마존, 베드록에서 오픈AI 코덱스 에이전트 관리형 제공",
+"c": "service",
+"l": [
+{
+"s": "AWS",
+"u": "https://aws.amazon.com/blogs/machine-learning/introducing-amazon-bedrock-managed-agents-for-openai-preview/"
+}
+],
+"g": "아마존 베드록 매니지드 에이전츠 포 오픈AI가 미리보기로 나왔어요. 코덱스 에이전트를 베드록 위에서 돌리고, 추론과 세션 상태는 베드록에, 도구 실행은 이용자 컴퓨터에 둘 수 있어요.",
+"w": "오픈AI의 에이전트를 아마존 클라우드에서 쓸 길이 열렸어요."
+},
+{
+"t": "앤트로픽, 클로드 데스크톱 기기 검증 시험 중단",
+"c": "policy",
+"l": [
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/anthropic-faces-criticism-over-hidden-data-collection-in-claude-apps/"
+}
+],
+"g": "한 이용자가 '엄버 핀치'라는 모듈이 시스템 조회 153건을 하고 키보드·마우스 활동을 추적했다고 알렸어요. 앤트로픽은 계정 농장을 가려내려는 시험이었다며 중단했어요.",
+"w": "AI 앱이 기기에서 무엇을 수집하는지 다시 따져 보게 하는 일이에요."
+},
+{
+"t": "트럼프, AI 칩 수출통제법 서명 거부하되 시행은 허용",
+"c": "policy",
+"l": [
+{
+"s": "The Verge",
+"u": "https://www.theverge.com/ai-artificial-intelligence/1062867/trump-export-controls-modernization-act"
+}
+],
+"g": "중국의 첨단 AI 칩 접근을 제한하는 법안에 트럼프 대통령이 서명하지 않겠다고 밝혔어요. 법안을 잘못됐다고 비판했지만 법으로 확정되는 것은 막지 않기로 했어요.",
+"w": "앞서 전해진 서명 예고와 달리 서명 없이 법이 되는 쪽으로 정리됐어요."
+},
+{
+"t": "구글, 내년 1월부터 광고 관리 플랫폼 AI 에이전트 접근 제한",
+"c": "policy",
+"l": [
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/google-will-ban-ai-agents-from-accessing-its-ad-platforms-starting-in-january-2027/"
+}
+],
+"g": "2027년 1월부터 AI 에이전트와 자율 브라우저가 구글 애드 매니저에 들어가려면 구글의 허락을 받아야 해요. 구글은 전면 금지는 아니라고 밝혔어요.",
+"w": "AI 에이전트가 쓸 수 있는 서비스의 문턱이 생기고 있어요."
+},
+{
+"t": "정부, 국제표준에 앞서 휴머노이드 로봇 안전가이드 마련",
+"c": "chip",
+"l": [
+{
+"s": "연합뉴스",
+"u": "https://www.yna.co.kr/view/AKR20261228136600003"
+}
+],
+"kr": 1,
+"g": "정부가 국제 안전표준이 아직 없는 휴머노이드 로봇의 안전 지침을 만들었어요."
+},
+{
+"t": "모호한 지시에 약한 코딩 AI, 새 벤치마크로 확인",
+"c": "paper",
+"l": [
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/vague-prompts-are-holding-your-ai-coding-agent-back-new-benchmark-shows/"
+}
+],
+"g": "시니어 SWE-벤치는 AI 18종에 자세한 힌트 없이 짧은 지시만 줘요.",
+"w": "지시가 구체적일수록 AI 코딩 결과가 좋아졌어요."
+},
+{
+"t": "경찰, 화공안전사 'AI 부정행위' 수사…관세사 수석 합격자의 남편",
+"c": "policy",
+"l": [
+{
+"s": "연합뉴스",
+"u": "https://www.yna.co.kr/view/AKR20261228162400004"
+}
+],
+"kr": 1,
+"g": "경찰이 화공안전기술사 시험에서 AI로 부정행위를 한 혐의를 받는 40대 남성을 수사 중이에요."
+},
+{
+"t": "대기업 내년 R&D 채용 축소 전망…'AI 인력 대체' IT서 가속",
+"c": "biz",
+"l": [
+{
+"s": "연합뉴스",
+"u": "https://www.yna.co.kr/view/AKR20261228151900017"
+}
+],
+"kr": 1,
+"g": "내년 중소·중견기업은 연구개발 투자와 인력이 늘지만 대기업은 투자와 채용이 줄 전망이고, IT 쪽에서는 AI가 인력을 대체하는 흐름이 빨라진다고 해요."
+},
+{
+"t": "AI 에이전트 잘못, 이용자가 책임질 수 있다는 경고",
+"c": "paper",
+"l": [
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/users-could-be-liable-for-what-ai-agents-do-even-when-they-have-little-control-over-them/"
+}
+],
+"g": "하버드·스탠퍼드·MIT 연구진은 AI 업체가 뒤에서 에이전트를 조종하면서 책임은 이용자에게 남긴다고 지적했어요. 살펴본 시스템 프롬프트 88개 중 약 40퍼센트에 이용자 이익과 어긋날 수 있는 지시가 있었어요.",
+"w": "에이전트에 일을 맡길 때 책임 문제를 알아 두면 좋아요."
+},
+{
+"t": "산업부, AI 초격차 등 중견기업 도약 이끌 10대 후보기술 확정",
+"c": "policy",
+"l": [
+{
+"s": "연합뉴스",
+"u": "https://www.yna.co.kr/view/AKR20261228150600003"
+}
+],
+"kr": 1,
+"g": "산업통상부가 중견기업의 성장을 이끌 월드클래스 10대 날개 프로젝트 후보기술을 확정했다고 밝혔어요."
+},
+{
+"t": "딥마인드 연구진, AI가 협업에 약해 일자리 아직 안전",
+"c": "paper",
+"l": [
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/your-job-is-safe-for-now-only-because-ai-is-still-terrible-at-working-together-deepmind-researchers-say/"
+}
+],
+"g": "구글 딥마인드 연구진의 이론 모델에 따르면 AI는 개별 작업은 잘하지만 함께 일하는 데는 약해요. 사람 팀은 '모자이크 지능' 덕에 아직 우위에 있다고 봤어요."
+}
+],
+"more": [
+{
+"t": "국민성장펀드 첫해 첨단산업에 34.7조 지원…목표 초과 달성",
+"c": "biz",
+"l": [
+{
+"s": "연합뉴스",
+"u": "https://www.yna.co.kr/view/AKR20261228156300002"
+}
+],
+"kr": 1
+}
+]
+}
