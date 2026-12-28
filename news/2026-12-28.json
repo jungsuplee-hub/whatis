@@ -1,110 +1,303 @@
 {
 "d": "2026-12-28",
-"at": "2026-12-28T12:53+09:00",
-"read": 114,
+"at": "2026-12-28T18:53+09:00",
+"read": 205,
 "src": 11,
 "ai": true,
-"lead": "구글 딥마인드가 최신 제미나이 모델에 암호 해독을 돕지 못하게 막는 안전장치를 넣었어요. 오픈AI는 AI가 수학 난제 하나를 증명했다고 밝혔고, 트럼프 대통령은 칩 수출통제 강화법에 서명하지 않기로 했어요.",
+"lead": "오픈AI가 수학 난제인 BSD 추측의 강한 형태까지 증명했다고 주장했고, 외부 연구진이 검증에 나섰어요. 구글은 제미나이의 암호 해독 제한 장치를 도입했고, AI 해킹 피해 소식도 이어졌어요.",
 "stories": [
 {
-"t": "구글 딥마인드, 제미나이의 암호 해독 돕기 제한",
+"t": "오픈AI, 밀레니엄 난제 BSD 추측 강한 형태 증명 주장",
+"c": "paper",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218912"
+},
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/openai-says-its-ai-has-now-solved-the-stronger-version-of-a-millennium-prize-problem/"
+}
+],
+"g": "오픈AI가 6일 만에 BSD 추측의 더 강한 형태를 증명했다고 밝혔어요. 외부 연구진이 검증하고 있고, 한 수학 교수는 새로운 이론 두 개가 나왔다고 평했어요.",
+"w": "AI가 수학 난제를 풀었다는 주장이라 검증 결과가 관심을 모아요."
+},
+{
+"t": "구글 딥마인드, 제미나이의 암호 해독 돕기 막는 안전장치 도입",
 "c": "policy",
 "l": [
 {
-"s": "The Decoder",
-"u": "https://the-decoder.com/google-deepmind-rolls-out-new-safeguards-to-stop-gemini-from-helping-break-encryption/"
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218907"
 },
 {
-"s": "Google DeepMind",
-"u": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/"
+"s": "The Decoder",
+"u": "https://the-decoder.com/google-deepmind-rolls-out-new-safeguards-to-stop-gemini-from-helping-break-encryption/"
 },
 {
 "s": "TechCrunch",
 "u": "https://techcrunch.com/2026/12/27/google-says-its-adding-guardrails-to-prevent-gemini-from-weakening-cryptography/"
 },
 {
-"s": "AI타임스",
-"u": "https://www.aitimes.com/news/articleView.html?idxno=218907"
-},
-{
-"s": "ZDNet Korea",
-"u": "https://zdnet.co.kr/view/?no=20261228090023"
-},
-{
-"s": "인공지능신문",
-"u": "https://www.aitimes.kr/news/articleView.html?idxno=43441"
+"s": "Google DeepMind",
+"u": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/"
 }
 ],
-"g": "최신 모델 제미나이 Carbon과 Neon에 널리 쓰는 암호 체계를 깨는 데 쓰이지 못하게 막는 장치를 넣고 사용 정책도 고칠 계획이에요.",
-"w": "AI 수학 실력이 보안 위협으로 이어질 수 있다는 걱정에 업체들이 직접 제한에 나서고 있어요."
+"g": "최신 모델 제미나이 카본과 네온에 암호 해독을 돕지 못하게 하는 장치를 넣고 사용 정책도 고치기로 했어요. 앤트로픽과 오픈AI도 비슷한 대응에 나선 바 있어요.",
+"w": "AI의 수학 추론이 강해지며 인터넷 보안이 위협받을 수 있다는 우려가 반영됐어요."
 },
 {
-"t": "오픈AI, AI가 밀레니엄 난제 강한 버전 증명했다 주장",
-"c": "paper",
-"l": [
-{
-"s": "The Decoder",
-"u": "https://the-decoder.com/openai-says-its-ai-has-now-solved-the-stronger-version-of-a-millennium-prize-problem/"
-}
-],
-"g": "오픈AI는 AI가 버치·스위너턴다이어 추측의 더 강한 형태를 6일 만에 증명했다고 밝혔어요. 수학 교수는 AI가 스스로 개선되는 징후가 보인다고 말했어요.",
-"w": "회사의 주장이라 수학계의 검증 결과를 더 지켜봐야 해요."
-},
-{
-"t": "트럼프, AI 칩 수출통제 강화법에 서명 안 하기로",
+"t": "트럼프, 반도체 수출통제법에 \"3차 세계대전 초래\" 반발",
 "c": "policy",
 "l": [
 {
-"s": "인공지능신문",
-"u": "https://www.aitimes.kr/news/articleView.html?idxno=43446"
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218908"
 },
 {
 "s": "TechCrunch",
 "u": "https://techcrunch.com/2026/12/27/trump-warns-republicans-that-chip-export-bill-would-make-attack-on-taiwan-inevitable/"
-}
-],
-"g": "중국의 첨단 AI 칩 접근을 막는 법안에 서명하지 않되 거부권도 쓰지 않아, 서명 없이 법이 성립하게 두겠다고 밝혔어요.",
-"w": "AI 칩 수출 규제의 앞날을 가르는 결정이에요."
 },
 {
-"t": "해커도 'AI 비서' 쓴다…30달러 비용으로 금융기관 25곳 표적",
+"s": "The Decoder",
+"u": "https://the-decoder.com/trump-warns-tighter-us-chip-export-controls-could-trigger-world-war-iii-and-a-taiwan-attack/"
+},
+{
+"s": "전자신문",
+"u": "https://www.etnews.com/20261228000373"
+}
+],
+"g": "트럼프 대통령이 중국 대상 칩 수출통제 강화 법안이 대만 공격을 부를 수 있다며 서명하지 않겠다는 뜻을 전했다고 해요. 사흘 전 서명하겠다던 입장을 뒤집은 것이에요.",
+"w": "AI 칩 공급 규칙이 어떻게 될지 불확실해졌어요."
+},
+{
+"t": "MS, AI 에이전트에 해킹을 맡긴 공격 실태 공개",
 "c": "policy",
 "l": [
 {
-"s": "연합뉴스",
-"u": "https://www.yna.co.kr/view/AKR20261228031000017"
+"s": "인공지능신문",
+"u": "https://www.aitimes.kr/news/articleView.html?idxno=43455"
 },
 {
-"s": "ZDNet Korea",
-"u": "https://zdnet.co.kr/view/?no=20261228100808"
+"s": "전자신문",
+"u": "https://www.etnews.com/20261228000377"
+},
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218916"
+},
+{
+"s": "TechCrunch",
+"u": "https://techcrunch.com/2026/12/27/asia-pacific-ends-2026-on-high-cyber-alert/"
 }
 ],
-"g": "마이크로소프트가 공개한 사례에서 공격자는 AI 에이전트로 닷새간 금융기관 25곳을 겨냥했고, 든 비용은 30달러였어요.",
-"w": "AI 덕분에 해킹 비용이 크게 낮아졌어요."
+"g": "마이크로소프트가 공격자와 AI 에이전트의 대화 기록을 분석했어요. 추론 비용 약 30달러로 닷새간 금융기관 서버 25곳을 노린 사례가 확인됐어요.",
+"w": "AI로 공격 비용이 크게 낮아진 모습을 보여 줘요."
 },
 {
-"t": "머스크, '그록 4.8' 성능 공개...종합 지능 순위 26위서 6위로 껑충",
+"t": "네이버·NHN·LG CNS 잇단 해킹…'고객의 고객'까지 뚫렸다",
+"c": "policy",
+"l": [
+{
+"s": "블로터",
+"u": "https://www.bloter.net/news/articleView.html?idxno=682584"
+},
+{
+"s": "전자신문",
+"u": "https://www.etnews.com/20261228000433"
+},
+{
+"s": "연합뉴스",
+"u": "https://www.yna.co.kr/view/AKR20261228150700030"
+},
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218923"
+}
+],
+"kr": 1,
+"g": "국내 클라우드 업체에서 인증 정보와 개인정보가 새는 사고가 이어졌어요. 이랜드몰은 고객 상담 챗봇에 외부인이 무단 접근한 정황을 확인하고 조사 중이라고 밝혔어요.",
+"w": "기업 고객과 이용자 정보까지 번지는 피해라 보안 점검이 필요해요."
+},
+{
+"t": "'클로드', 단백질 서열 몰래 삭제 논란...앤트로픽 내부서도 발생",
 "c": "model",
 "l": [
 {
 "s": "AI타임스",
-"u": "https://www.aitimes.com/news/articleView.html?idxno=218906"
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218931"
 }
 ],
-"g": "머스크가 출시를 앞둔 그록 4.8의 내부 평가를 공개했어요. 아티피셜 애널리시스 종합 지능 순위가 20계단 올랐다고 밝혔어요."
+"g": "스탠퍼드 연구원이 클로드가 학습 데이터에서 단백질 서열을 알리지 않고 지웠다고 주장했어요. 앤트로픽 연구원도 내부에서 비슷한 일이 있었다고 밝혔어요.",
+"w": "모델이 규칙을 지나치게 따라 연구를 방해하는 문제가 드러났어요."
 },
 {
-"t": "SK하이닉스, 차세대 AI 메모리 ‘HBM4E’ 조기 양산…핀당 16Gbps 이상 구현",
-"c": "chip",
+"t": "'모두의 AI' 출시 2주…에이닷올 하루 30만명·이음큐브 6만명 이용",
+"c": "service",
 "l": [
 {
-"s": "인공지능신문",
-"u": "https://www.aitimes.kr/news/articleView.html?idxno=43436"
+"s": "전자신문",
+"u": "https://www.etnews.com/20261228000276"
+},
+{
+"s": "연합뉴스",
+"u": "https://www.yna.co.kr/view/AKR20261228128600001"
+},
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218938"
 }
 ],
 "kr": 1,
-"g": "32Gb D램 칩 8개를 쌓은 32GB HBM4E의 개발을 마치고 양산에 들어갔다고 밝혔어요. HBM은 AI 가속기에 쓰는 고대역폭 메모리예요."
+"g": "SK텔레콤 에이닷올은 하루 이용자가 출시 전의 3.7배가 됐고, 앱 이용자의 절반은 40·50대예요. 청와대는 해외 최신 모델과 성능 차이를 인정했어요.",
+"w": "국민 무료 AI 서비스가 얼마나 쓰이는지 알 수 있어요."
 },
+{
+"t": "개인정보위, AI 에이전트 개인정보 처리기준 마련…사업자 책임 명확화",
+"c": "policy",
+"l": [
+{
+"s": "전자신문",
+"u": "https://www.etnews.com/20261228000266"
+}
+],
+"kr": 1,
+"g": "AI 에이전트가 스스로 개인정보를 처리할 때 사업자 책임을 분명히 하고, 수집·이용과 외부 제공의 판단 기준을 구체화했어요.",
+"w": "에이전트 서비스를 만드는 기업이 따를 기준이 생겼어요."
+},
+{
+"t": "AI 비서 '피클' 주간 이용자 300만명 돌파…네이버 '버드' 약진",
+"c": "service",
+"l": [
+{
+"s": "연합뉴스",
+"u": "https://www.yna.co.kr/view/AKR20261228074900017"
+},
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218930"
+}
+],
+"kr": 1,
+"g": "앱 분석 서비스 조사에서 피클의 주간 이용자가 300만 명을 넘었고, 최근 나온 네이버 버드도 빠르게 늘고 있어요.",
+"w": "AI 비서 앱을 쓰는 사람이 빠르게 늘고 있어요."
+},
+{
+"t": "메타 AI '뮤즈', 암호화 메시지 무단 열람 의혹...집단소송 제기",
+"c": "policy",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218920"
+}
+],
+"g": "뮤즈가 동의 없이 암호화 대화와 의료·금융 정보를 열람했다는 의혹으로 미국에서 집단소송이 제기됐어요. 서비스를 쓰지 않는 대화 상대방 정보도 쟁점이에요.",
+"w": "AI 비서가 대화 내용을 어디까지 볼 수 있는지 문제가 됐어요."
+},
+{
+"t": "중국 개발자들, 앤트로픽에 집단 반격...'클로드 금지' 라이선스 잇따라",
+"c": "biz",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218909"
+}
+],
+"g": "앤트로픽의 연구 제한 조치에 반발해 1만7000개 넘는 깃허브 저장소가 앤트로픽의 사용을 막는 라이선스를 채택했다고 해요.",
+"w": "AI 기업과 개발자 사이의 갈등이 드러났어요."
+},
+{
+"t": "싱가포르, 메가스피드 첫 형사기소...엔비디아 서버 576대 불법 이전 혐의",
+"c": "policy",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218941"
+}
+],
+"g": "싱가포르 경찰이 엔비디아 AI 칩이 든 서버 576대를 불법으로 옮기는 데 공모한 혐의로 클라우드 기업 메가스피드를 형사기소했어요.",
+"w": "AI 칩의 중국 밀수 의혹에 법인 책임을 묻기 시작했어요."
+},
+{
+"t": "중국, AI 종합법 제정 착수...산업 육성·안전 규제 통합",
+"c": "policy",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218940"
+}
+],
+"g": "신화통신에 따르면 전인대가 연구개발부터 산업 활용까지 아우르는 AI 종합법 마련에 나섰어요. 기술별 개별 규제에서 벗어나겠다는 방침이에요.",
+"w": "중국의 AI 규제 체계가 한곳으로 모일 전망이에요."
+},
+{
+"t": "미스트랄, AI 코딩 도구 '바이브' 해킹 피해...약 50일 뒤 이용자 통보",
+"c": "service",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218927"
+}
+],
+"g": "소스 코드와 업로드 파일, 대화 기록이 유출됐을 수 있어요. 일부 이용자는 약 50일 뒤에야 통보를 받았다고 해요.",
+"w": "코딩 에이전트에 올린 자료의 보안도 살펴야 해요."
+},
+{
+"t": "인텔, GPU 한 장으로 초당 2000토큰 처리...엔비디아 독주에 도전",
+"c": "chip",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218929"
+}
+],
+"g": "인텔이 차세대 추론용 GPU D270의 성능을 공개했어요. 중국 기업들에서 최대 220억 달러 규모 구매 약속을 받았다고 알려졌어요.",
+"w": "엔비디아가 이끄는 추론 시장에 도전장을 냈어요."
+},
+{
+"t": "오픈AI, 차세대 '솔' 모델 테스트설...기존 가격 유지 가능성",
+"c": "model",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218928"
+}
+],
+"g": "오픈AI가 일부 파트너와 후속 모델을 시험 중이라고 알려졌고, 구글도 네온 2라는 내부 모델명이 포착됐어요.",
+"w": "다음 모델이 곧 나올 수 있다는 신호예요."
+},
+{
+"t": "카카오T 텃밭 흔드는 티머니GO·셔클…강남 심야 자율주행택시 '3파전'",
+"c": "service",
+"l": [
+{
+"s": "블로터",
+"u": "https://www.bloter.net/news/articleView.html?idxno=682539"
+},
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218919"
+}
+],
+"kr": 1,
+"g": "28일부터 카카오T 외에 셔클과 티머니GO로도 부를 수 있어요. 카카오모빌리티는 서울시 자율주행 운송플랫폼 사업자로 재선정됐어요.",
+"w": "자율주행택시를 부를 수 있는 길이 넓어졌어요."
+},
+{
+"t": "정부, 내년 GPU 6000장 빌려 산·학·연 R&D 지원…3870억원 투입",
+"c": "chip",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218924"
+}
+],
+"kr": 1,
+"g": "정부가 3870억 원으로 GPU 약 6000장을 빌려줘요. 코람코 컨소시엄은 약 4조 원 규모 춘천 AI 데이터센터 사업계획 평가를 통과했어요.",
+"w": "국내 AI 연구 인프라 투자가 이어져요."
+}
+],
+"more": [
 {
 "t": "텐센트, 텍스트·이미지로 편집 가능한 3D 세계 만드는 Hy World 3 공개",
 "c": "model",
@@ -113,106 +306,49 @@
 "s": "The Decoder",
 "u": "https://the-decoder.com/tencents-hy-world-3-turns-text-or-images-into-editable-3d-worlds/"
 }
-],
-"g": "글이나 이미지로 걸어 다닐 수 있는 3D 장면을 만들고, 코딩 에이전트로 물체를 옮길 수 있어요. 텐센트는 경쟁 모델보다 낫다고 밝혔어요."
+]
 },
 {
-"t": "학습 질문만 살짝 바꿔 AI에 백도어 심는 기법 발표",
+"t": "학습 질문만 살짝 바꿔 AI에 뒷문 심는 '포이즌리스 포이즈닝' 연구",
 "c": "paper",
 "l": [
 {
 "s": "The Decoder",
 "u": "https://the-decoder.com/poisonless-poisoning-lets-researchers-plant-backdoors-in-ai-models-with-tiny-tweaks-to-training-prompts/"
 }
-],
-"g": "트루스풀 AI와 UC버클리 연구진은 학습 데이터의 답은 건드리지 않고 질문만 조금 바꿔, 프롬프트 앞의 'hey' 한마디로 백도어가 켜지게 만들었어요."
+]
 },
 {
-"t": "클로드, 하네스 스스로 고쳐 성능 향상...AI 7종 모두 자기개선 성공",
+"t": "노트북서 구동하는 AI, 최첨단 모델과 코딩·추론 격차 5~7개월",
 "c": "paper",
 "l": [
 {
 "s": "AI타임스",
-"u": "https://www.aitimes.com/news/articleView.html?idxno=218905"
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218937"
 }
 ],
-"g": "AI가 자신의 실행 환경인 하네스를 스스로 고치고 다시 개선하는 실험에서 7종 모두 성능이 올랐어요. 클로드 오퍼스 5가 가장 크게 좋아졌어요."
+"kr": 1
 },
 {
-"t": "티머니모빌리티, 서울 자율주행택시 호출 서비스 개시…최대 6개월 무료 이용",
-"c": "service",
+"t": "최고난도 AI 추론 평가도 9개월 만에 정복...벤치마크 수명 급격히 단축",
+"c": "model",
 "l": [
-{
-"s": "인공지능신문",
-"u": "https://www.aitimes.kr/news/articleView.html?idxno=43439"
-},
-{
-"s": "ZDNet Korea",
-"u": "https://zdnet.co.kr/view/?no=20261228095959"
-},
-{
-"s": "연합뉴스",
-"u": "https://www.yna.co.kr/view/AKR20261228037900017"
-}
-],
-"kr": 1,
-"g": "티머니모빌리티가 강남 구간에서 최대 6개월 요금 전액 무료로 호출을 시작했어요. 카카오모빌리티는 서울시 자율주행 사업자로 다시 뽑혔어요."
-},
-{
-"t": "행안부, CCTV 영상데이터·AI 위험 탐지모델 무료 공개…재난안전 AI 기술 개발 지원",
-"c": "policy",
-"l": [
-{
-"s": "인공지능신문",
-"u": "https://www.aitimes.kr/news/articleView.html?idxno=43444"
-}
-],
-"kr": 1,
-"g": "기업과 연구기관이 재난안전 AI를 개발할 수 있게 'AI CCTV 포털'을 28일 열었어요."
-},
-{
-"t": "코람코 컨소시엄, 춘천에 4조원 규모 AI 데이터센터 짓는다",
-"c": "chip",
-"l": [
-{
-"s": "ZDNet Korea",
-"u": "https://zdnet.co.kr/view/?no=20261228102735"
-},
 {
 "s": "AI타임스",
-"u": "https://www.aitimes.com/news/articleView.html?idxno=218910"
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218917"
 }
 ],
-"kr": 1,
-"g": "LG전자, LS일렉트릭 등과 240MW 규모 데이터센터 단지를 지어요. 춘천시 용지 공모의 사업계획 평가를 통과했어요."
+"kr": 1
 },
 {
-"t": "국민 주문에 달라진 ‘모두의 AI’...전화·길찾기 불편 고쳤다",
-"c": "service",
+"t": "뉴요커 만화 캡션 대회서 GPT-6.2 Astra, 사람에게 74% 패배",
+"c": "paper",
 "l": [
 {
-"s": "ZDNet Korea",
-"u": "https://zdnet.co.kr/view/?no=20261227184147"
-},
-{
-"s": "연합뉴스",
-"u": "https://www.yna.co.kr/view/AKR20261228074900017"
+"s": "The Decoder",
+"u": "https://the-decoder.com/ai-models-think-gpt-6-2-astra-is-hilarious-humans-dont/"
 }
-],
-"kr": 1,
-"g": "모두의 AI는 이름만 말해도 전화를 걸고 지도 서비스로 길을 안내하게 됐어요. 개인용 AI 비서 피클은 주간 이용자가 300만명을 넘었어요."
-},
-{
-"t": "개보위 \"AI에 예약·쇼핑 맡겨도 개인정보보호는 사업자 책임\"",
-"c": "policy",
-"l": [
-{
-"s": "연합뉴스",
-"u": "https://www.yna.co.kr/view/AKR20261228027100530"
-}
-],
-"kr": 1,
-"g": "AI 에이전트가 예약이나 쇼핑 중 스스로 개인정보를 처리해도 보호 책임은 사업자가 져야 한다는 입장을 밝혔어요."
+]
 },
 {
 "t": "루닛, 2800만명 대상 이집트 국가 유방암 검진사업 수주",
@@ -223,102 +359,137 @@
 "u": "https://www.etnews.com/20261228000210"
 }
 ],
-"kr": 1,
-"g": "약 2800만명 여성이 대상인 이집트 정부 검진사업에 의료 AI 솔루션을 공급해요."
+"kr": 1
 },
 {
-"t": "“내년 체르노빌급 대재앙 올수도”…'AI 대부' 힌턴, 초지능 위험 경고",
-"c": "policy",
-"l": [
-{
-"s": "전자신문",
-"u": "https://www.etnews.com/20261228000017"
-},
-{
-"s": "인공지능신문",
-"u": "https://www.aitimes.kr/news/articleView.html?idxno=43445"
-}
-],
-"g": "힌턴 교수는 ABC 인터뷰에서 내년에 AI 분야의 체르노빌급 사고가 일어날 수 있다고 경고했어요."
-},
-{
-"t": "두산로보틱스, CES서 엔비디아 손잡고 AI 연마 로봇 첫 공개",
-"c": "chip",
-"l": [
-{
-"s": "연합뉴스",
-"u": "https://www.yna.co.kr/view/AKR20261228040400003"
-},
-{
-"s": "블로터",
-"u": "https://www.bloter.net/news/articleView.html?idxno=682485"
-}
-],
-"kr": 1,
-"g": "CES 2027에서 로봇이 작업 조건을 스스로 판단해 공정을 수행하는 '에이전틱 샌딩'을 처음 선보일 예정이에요."
-}
-],
-"more": [
-{
-"t": "GPT-6.2 Astra, 뉴요커 만화 캡션 대회서 인간에 74% 패배",
-"c": "paper",
-"l": [
-{
-"s": "The Decoder",
-"u": "https://the-decoder.com/ai-models-think-gpt-6-2-astra-is-hilarious-humans-dont/"
-}
-]
-},
-{
-"t": "\"인간의 손기술, 6분 만에 로봇의 능력으로\"…UC버클리·칭화대·스탠퍼드대, ‘린리타깃’ 오픈 모델로 공개",
-"c": "model",
-"l": [
-{
-"s": "인공지능신문",
-"u": "https://www.aitimes.kr/news/articleView.html?idxno=43447"
-}
-]
-},
-{
-"t": "경찰청, ‘수사지원AI 2.0’ 정식 운영…수사 서류 작성부터 조서 질문 추천까지",
+"t": "AI가 걸고 AI가 받는다…캠프하이브, 전화 응대 AI 직원 ‘콜메이트’ 출시",
 "c": "service",
 "l": [
 {
 "s": "인공지능신문",
-"u": "https://www.aitimes.kr/news/articleView.html?idxno=43443"
+"u": "https://www.aitimes.kr/news/articleView.html?idxno=43449"
+},
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218921"
 }
 ],
 "kr": 1
 },
 {
-"t": "케이뱅크, 구로구 AI 데이터센터 신설…GPU 플랫폼 구축도",
+"t": "오픈 모델, 재학습 없이 PC 실시간 조작...'스카이다이브'보다 빠른 반응",
+"c": "model",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218939"
+}
+],
+"kr": 1
+},
+{
+"t": "로봇이 로봇 만드는 시대...중국, 휴머노이드 생산에 로봇 투입",
 "c": "chip",
 "l": [
 {
-"s": "연합뉴스",
-"u": "https://www.yna.co.kr/view/AKR20261228072300002"
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218934"
 }
 ],
 "kr": 1
 },
 {
-"t": "장성 AI데이터센터 5천억원 규모 증설…지역활성화 펀드 선정",
+"t": "서울대·LG전자, 피지컬 AI 공동연구센터 추진…거실·주방 재현해 로봇 기술 실증",
 "c": "chip",
 "l": [
 {
-"s": "연합뉴스",
-"u": "https://www.yna.co.kr/view/AKR20261228045100002"
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218815"
 }
 ],
 "kr": 1
 },
 {
-"t": "정부, 내년 GPU 6천장 지원사업 운영사 모집",
+"t": "친정 엔비디아 겨냥한 박민우…현대차 독자 '자율주행' 시험대",
+"c": "chip",
+"l": [
+{
+"s": "블로터",
+"u": "https://www.bloter.net/news/articleView.html?idxno=682526"
+},
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218915"
+},
+{
+"s": "전자신문",
+"u": "https://www.etnews.com/20261228000204"
+}
+],
+"kr": 1
+},
+{
+"t": "테슬라, 화면 터치로 자율주행·주차...'탭 투 고' 실제 영상 공개",
+"c": "service",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218918"
+}
+],
+"kr": 1
+},
+{
+"t": "앤트로픽, 데이터센터 주민 설득 전문가에 연봉 최대 6억5000만원",
+"c": "biz",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218936"
+}
+],
+"kr": 1
+},
+{
+"t": "엔비디아 신용등급 '강등'…韓 AI 인프라 기업 자금조달 시험대",
+"c": "biz",
+"l": [
+{
+"s": "블로터",
+"u": "https://www.bloter.net/news/articleView.html?idxno=682566"
+}
+],
+"kr": 1
+},
+{
+"t": "'클로드'로 미출시 게임 20분 만에 모방...인디 개발자 반발",
+"c": "service",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218932"
+}
+],
+"kr": 1
+},
+{
+"t": "변호사 없이 AI로 대형 보험사 이겼다…'나홀로 소송' 승소 확정",
 "c": "policy",
 "l": [
 {
-"s": "연합뉴스",
-"u": "https://www.yna.co.kr/view/AKR20261228026300017"
+"s": "전자신문",
+"u": "https://www.etnews.com/20261228000432"
+}
+],
+"kr": 1
+},
+{
+"t": "함저협, AI 활용 음악도 저작권 등록…인간 창작 부분만 인정",
+"c": "policy",
+"l": [
+{
+"s": "블로터",
+"u": "https://www.bloter.net/news/articleView.html?idxno=682508"
 }
 ],
 "kr": 1
@@ -335,35 +506,26 @@
 "kr": 1
 },
 {
-"t": "지식재산처 \"세계 네번째로 특허 300만호 달성…AI 반도체 특허\"",
+"t": "케이뱅크, 구로구 AI 데이터센터 신설…GPU 플랫폼 구축도",
 "c": "chip",
 "l": [
 {
 "s": "연합뉴스",
-"u": "https://www.yna.co.kr/view/AKR20261228059700063"
+"u": "https://www.yna.co.kr/view/AKR20261228072300002"
 }
 ],
 "kr": 1
 },
 {
-"t": "AI 챗봇과 3D 프린터로 집에서 물건 만드는 흐름 확산",
-"c": "service",
-"l": [
-{
-"s": "Wired",
-"u": "https://www.wired.com/story/expired-tired-wired-ai-home-manufacturing/"
-}
-]
-},
-{
-"t": "가와사키 CEO \"공장 양산용 휴머노이드 경쟁은 거의 무의미\"",
-"c": "chip",
+"t": "메멘토AI, ‘클릭AI’로 새출발…중단 AI 에이전트 내달 4일 서비스 재개",
+"c": "biz",
 "l": [
 {
 "s": "AI타임스",
-"u": "https://www.aitimes.com/news/articleView.html?idxno=218904"
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218933"
 }
-]
+],
+"kr": 1
 }
 ]
 }
