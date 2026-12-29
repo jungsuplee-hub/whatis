@@ -1,99 +1,152 @@
 {
 "d": "2026-12-29",
-"at": "2026-12-29T12:53+09:00",
-"read": 121,
-"src": 16,
+"at": "2026-12-29T18:53+09:00",
+"read": 234,
+"src": 18,
 "ai": true,
-"lead": "카카오가 카카오톡 기반 개인용 AI 비서 '하츠'의 비공개 테스트를 시작했어요. 아마존이 오픈AI의 코덱스를 관리형으로 돌리는 서비스를 내놓았고, 오픈AI의 안전 검토를 둘러싼 증언도 나왔어요.",
+"lead": "카카오가 카카오톡 안에서 답장과 송금까지 해 주는 AI 비서 '하츠'의 비공개 베타를 시작했어요. 앤트로픽이 클로드 앱의 기기 정보 수집 시험을 접었고, AI 해킹 대응도 이어졌어요.",
 "stories": [
 {
-"t": "카카오 AI비서 '하츠' 비공개테스트 개시…내년 상반기 공식출시",
+"t": "카카오, 통합 AI 서비스 '하츠' 출격…에이전트 경쟁 본격 참전",
+"c": "service",
+"l": [
+{
+"s": "전자신문",
+"u": "https://www.etnews.com/20261229000451"
+},
+{
+"s": "연합뉴스",
+"u": "https://www.yna.co.kr/view/AKR20261229089551017"
+},
+{
+"s": "ZDNet Korea",
+"u": "https://zdnet.co.kr/view/?no=20261229182654"
+}
+],
+"kr": 1,
+"g": "카카오톡을 음성과 글로 제어하는 AI 에이전트예요. 내년 상반기까지 웹브라우저 제어와 AI 전화 기능을 더하고, 기존 '카나나'와 '칸바스'도 하츠로 합쳐요.",
+"w": "카카오톡 안에서 답장과 송금을 말로 처리하는 AI 비서가 나왔어요."
+},
+{
+"t": "앤트로픽, 클로드 앱 기기 정보 수집 시험 중단",
+"c": "policy",
+"l": [
+{
+"s": "ZDNet Korea",
+"u": "https://zdnet.co.kr/view/?no=20261229151835"
+},
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218953"
+},
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/anthropic-faces-criticism-over-hidden-data-collection-in-claude-apps/"
+}
+],
+"g": "클로드 데스크톱 앱에서 이용자 기기 정보를 모으는 시험이 알려졌어요. 앤트로픽은 계정 부정 이용을 막으려던 테스트라고 밝히고 기능을 없앴으며, 스마트폰 앱에서도 비슷한 시험이 있었어요.",
+"w": "AI 앱이 기기 정보를 어디까지 모으는지 이용자들이 따져 보게 됐어요."
+},
+{
+"t": "오픈AI 코덱스, 브라우저에서 아이폰 앱 실시간 미리보기",
+"c": "service",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218955"
+},
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/openais-codex-cloud-brings-live-previews-of-iphone-and-ipad-apps-to-your-browser/"
+}
+],
+"g": "코덱스 클라우드에서 아이폰과 아이패드 앱을 만들고 바로 테스트할 수 있게 됐어요. 챗GPT 플러스, 프로, 비즈니스에서 쓸 수 있고, 안드로이드와 애플워치 미리보기는 없어요.",
+"w": "맥 없이도 아이폰 앱을 만들어 볼 길이 열렸어요."
+},
+{
+"t": "삼성전자 첫 업무용 AI에이전트 '스피카' 도입…AI전환 박차",
 "c": "service",
 "l": [
 {
 "s": "연합뉴스",
-"u": "https://www.yna.co.kr/view/AKR20261229089500017"
+"u": "https://www.yna.co.kr/view/AKR20261229151300003"
+},
+{
+"s": "전자신문",
+"u": "https://www.etnews.com/20261229000361"
 }
 ],
 "kr": 1,
-"g": "카카오가 29일 오후부터 카카오톡에서 쓰는 개인용 AI 에이전트 '하츠'의 비공개 베타 테스트를 시작했어요. 공식 출시는 내년 상반기예요.",
-"w": "카카오톡 안에서 AI 비서를 쓰게 될 날이 가까워졌어요."
+"g": "삼성전자 DX부문 임직원에게 일반 사무 업무를 자동화하는 AI 에이전트를 배포했어요. 코딩 지원용 AI와 달리 반복 사무 업무를 맡아요.",
+"w": "대기업 사무직 업무에 AI 에이전트가 들어오기 시작했어요."
 },
 {
-"t": "아마존, 오픈AI 코덱스 돌리는 관리형 에이전트 미리보기",
-"c": "service",
-"l": [
-{
-"s": "AWS",
-"u": "https://aws.amazon.com/blogs/machine-learning/introducing-amazon-bedrock-managed-agents-for-openai-preview/"
-}
-],
-"g": "아마존 베드록에서 오픈AI의 코덱스 에이전트 방식을 관리형으로 쓸 수 있는 서비스가 미리보기로 나왔어요. 추론과 세션 상태는 베드록에 두고, 도구 실행은 이용자가 정한 컴퓨터에서 해요.",
-"w": "기업이 아마존 안에서 오픈AI 기반 에이전트를 만들 수 있어요."
-},
-{
-"t": "오픈AI·앤트로픽 'AI 안전 기준 완화' 의혹…美 법원 진술 공개",
+"t": "AI 해킹 불안에 靑 직접 진화…내달 보안 특화 AI 조기 투입",
 "c": "policy",
 "l": [
 {
 "s": "전자신문",
-"u": "https://www.etnews.com/20261229000049"
+"u": "https://www.etnews.com/20261229000424"
 },
 {
-"s": "AI타임스",
-"u": "https://www.aitimes.com/news/articleView.html?idxno=218960"
+"s": "연합뉴스",
+"u": "https://www.yna.co.kr/view/AKR20261229073351017"
 }
 ],
-"w": "AI 기업의 안전 관리가 실제로 지켜지는지 따져 볼 근거가 나왔어요."
+"kr": 1,
+"w": "잇단 해킹에 정부가 대응 수위를 높였어요."
 },
 {
-"t": "앤트로픽, 클로드 데스크톱 앱 정보 수집 논란에 시험 중단",
+"t": "[금융사 해킹 쇼크] AI 위협 대응 '정보 공유망' 가동…안착 과제는",
 "c": "policy",
 "l": [
-{
-"s": "The Decoder",
-"u": "https://the-decoder.com/anthropic-faces-criticism-over-hidden-data-collection-in-claude-apps/"
-},
-{
-"s": "전자신문",
-"u": "https://www.etnews.com/20261229000055"
-}
-],
-"g": "클로드 데스크톱 앱의 'Umber Finch' 모듈이 시스템 조회 153건을 하고 키보드·마우스 활동을 추적했다는 제보가 나왔어요. 앤트로픽은 계정 농장을 찾으려는 시험이었다며 중단했어요.",
-"w": "AI 앱이 내 컴퓨터에서 어떤 정보를 모으는지 살펴볼 계기예요."
-},
-{
-"t": "개인정보위, AI 비서 개인정보 책임·수집 범위 가이드라인 제시",
-"c": "policy",
-"l": [
-{
-"s": "AI타임스",
-"u": "https://www.aitimes.com/news/articleView.html?idxno=218935"
-},
 {
 "s": "블로터",
-"u": "https://www.bloter.net/news/articleView.html?idxno=682567"
+"u": "https://www.bloter.net/news/articleView.html?idxno=682685"
 }
 ],
 "kr": 1,
-"g": "AI 에이전트가 예약과 구매를 대신할 때의 개인정보 접근 범위와 책임을 담은 안내서를 냈어요. AI가 스스로 처리해도 보호 책임은 사업자에게 있다고 밝혔어요.",
-"w": "AI 비서를 쓰다 사고가 나면 책임이 사업자에게 있다는 기준이 생겼어요."
+"g": "금융권 전체가 공격 징후부터 대응 방법까지 실시간으로 나누는 공동 대응 체계를 가동해요."
 },
 {
-"t": "AI 비서 앱 주간 사용자 피클 314만 명…버드 2.6배로 90만 명",
-"c": "service",
+"t": "AI 해킹에 글로벌 은행들 비상...보안 예산 '무제한' 지원까지",
+"c": "policy",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218978"
+}
+],
+"g": "미국, 유럽, 중국 주요 은행들이 기술 개발 예산을 사이버 보안으로 돌리고 있어요. 보안 예산에 상한을 두지 않는 은행도 나왔다고 로이터가 전했어요.",
+"w": "AI 해킹 위협이 은행의 예산 배분까지 바꾸고 있어요."
+},
+{
+"t": "AI에 묻기 전 내 생각부터…수행평가 땐 활용범위 구분",
+"c": "policy",
 "l": [
 {
 "s": "ZDNet Korea",
-"u": "https://zdnet.co.kr/view/?no=20261228214327"
+"u": "https://zdnet.co.kr/view/?no=20261229182020"
 }
 ],
 "kr": 1,
-"g": "와이즈앱 리테일 조사에서 12월 21~27일 피클 주간 이용자가 314만여 명이었어요. 네이버 '버드'는 2.6배로 늘어 90만 명이었어요.",
-"w": "국내에서 AI 비서 앱을 쓰는 사람이 빠르게 늘고 있어요."
+"g": "학생이 자기 생각을 먼저 적게 하고, 수행평가에서는 학생이 직접 할 과제를 AI가 대신하지 않도록 범위를 나눴어요. 초등, 중고등, 교사용 3종이에요.",
+"w": "학교에서 AI를 어떻게 쓸지 기준이 생겼어요."
 },
 {
-"t": "트럼프, AI 반도체 수출통제법 서명 거부하되 시행 허용",
+"t": "이 대통령 \"찾아가서 AI 가르치면 어떨까\"...'모두의 AI' 방문교육 제안",
+"c": "policy",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218980"
+}
+],
+"kr": 1,
+"g": "경로당, 학교, 동호회를 찾아가 '모두의 AI' 사용법을 가르칠 인력을 일자리 사업으로 키우자고 국무회의에서 말했어요."
+},
+{
+"t": "트럼프, AI 칩 수출통제 법안 서명 안 하고 발효 허용",
 "c": "policy",
 "l": [
 {
@@ -101,150 +154,118 @@
 "u": "https://www.theverge.com/ai-artificial-intelligence/1062867/trump-export-controls-modernization-act"
 }
 ],
-"g": "트럼프 대통령은 중국의 첨단 AI 칩 접근을 제한하는 법이 잘못됐다며 서명하지 않겠다고 했어요. 다만 법으로 확정되는 것은 막지 않겠다고 했어요.",
-"w": "AI 칩 수출 규제가 더 엄격해질 길이 열렸어요."
+"g": "중국의 첨단 AI 칩 접근을 제한하는 법안이 '잘못됐다'며 서명하지 않겠다고 했어요. 다만 법으로 확정되는 것은 막지 않겠다고 밝혔어요.",
+"w": "AI 칩 수출 규제는 그대로 법이 돼요."
 },
 {
-"t": "구글, 내년 1월부터 AI 에이전트의 광고 관리 플랫폼 접근 제한",
+"t": "아마존, 베드록에서 오픈AI 코덱스 에이전트 제공(프리뷰)",
 "c": "service",
 "l": [
 {
-"s": "The Decoder",
-"u": "https://the-decoder.com/google-will-ban-ai-agents-from-accessing-its-ad-platforms-starting-in-january-2027/"
+"s": "AWS",
+"u": "https://aws.amazon.com/blogs/machine-learning/introducing-amazon-bedrock-managed-agents-for-openai-preview/"
 }
 ],
-"g": "2027년 1월부터 AI 에이전트와 자율 브라우저는 구글 애드 매니저에 접근하려면 허락을 받아야 해요. 구글은 전면 금지는 아니라고 밝혔어요.",
-"w": "AI 에이전트가 쓸 수 있는 서비스에 제한이 생기고 있어요."
+"g": "코덱스의 에이전트 방식을 아마존 베드록의 관리형 기능으로 돌릴 수 있어요. 추론과 세션 상태는 베드록에, 도구 실행은 이용자가 통제하는 컴퓨터에 둬요."
 },
 {
-"t": "국정원 “새해 자율해킹 AI 확산…생활가전까지 공격 대상”",
-"c": "policy",
-"l": [
-{
-"s": "전자신문",
-"u": "https://www.etnews.com/20261229000262"
-},
-{
-"s": "연합뉴스",
-"u": "https://www.yna.co.kr/view/AKR20261229073300017"
-}
-],
-"kr": 1,
-"g": "국정원이 내년에는 자율해킹 AI가 퍼져 생활가전까지 공격 대상이 될 것으로 내다봤어요. 과기정통부는 AI 사이버 공격과 클라우드 보안 우려로 업계를 긴급 소집했어요.",
-"w": "AI를 이용한 해킹 대비가 정부 차원의 과제가 됐어요."
-},
-{
-"t": "교육부, 초중고 AI 활용 가이드 마련…최종 검증·판단은 사람이",
-"c": "policy",
-"l": [
-{
-"s": "전자신문",
-"u": "https://www.etnews.com/20261229000198"
-},
-{
-"s": "연합뉴스",
-"u": "https://www.yna.co.kr/view/AKR20261229057000530"
-}
-],
-"kr": 1,
-"g": "학생이 수행평가 핵심 과제를 AI에 맡기지 않도록 하고, AI 활용 여부를 솔직히 밝히게 하는 내용이에요. 최종 판단은 교사가 해요.",
-"w": "학교에서 AI를 어떻게 쓸지 기준이 생겼어요."
-},
-{
-"t": "정부, 기업·공공기관 자료 AI 활용 지침 마련",
-"c": "policy",
-"l": [
-{
-"s": "연합뉴스",
-"u": "https://www.yna.co.kr/view/AKR20261229051300017"
-},
-{
-"s": "ZDNet Korea",
-"u": "https://zdnet.co.kr/view/?no=20261229101540"
-}
-],
-"kr": 1,
-"g": "과기정통부와 NIA가 AI 모델 학습용부터 에이전트 업무용까지 유형별 데이터 구축·활용 방법을 담은 지침을 냈어요.",
-"w": "공공기관과 기업이 AI를 도입할 때 참고할 기준이에요."
-},
-{
-"t": "하이퍼엑셀, 삼성 4나노 AI 추론칩 내년 3분기 본격 양산",
-"c": "chip",
-"l": [
-{
-"s": "AI타임스",
-"u": "https://www.aitimes.com/news/articleView.html?idxno=218954"
-},
-{
-"s": "인공지능신문",
-"u": "https://www.aitimes.kr/news/articleView.html?idxno=43462"
-}
-],
-"kr": 1,
-"g": "하이퍼엑셀이 삼성 파운드리 4나노 공정의 AI 추론 가속기 '버사 500' 양산을 추진해요. 태국 물류센터에서 첫 해외 실증도 해요.",
-"w": "국산 AI 추론 반도체가 양산 단계로 가고 있어요."
-},
-{
-"t": "엔비디아, 반도체 공급 넘어 AI 인프라 직접 투자…인도 기가와트급 AI 팩토리 구축 나선다",
-"c": "chip",
-"l": [
-{
-"s": "인공지능신문",
-"u": "https://www.aitimes.kr/news/articleView.html?idxno=43461"
-}
-],
-"g": "엔비디아가 인도 L&T의 디지털 인프라 부문과 손잡고 AI 인프라 구축 사업에 직접 투자해요.",
-"w": "엔비디아가 칩 공급을 넘어 인프라 사업에도 뛰어들었어요."
-},
-{
-"t": "오픈AI, 내년 초 상장 속도전",
-"c": "biz",
-"l": [
-{
-"s": "전자신문",
-"u": "https://www.etnews.com/20261229000061"
-}
-],
-"g": "오픈AI가 내년 상반기 중 기업공개를 하겠다는 방침을 업계에 알렸다고 비즈니스 인사이더가 전했어요."
-},
-{
-"t": "오픈AI, 내년 광고 수익으로 무료 사용자 전체 비용 충당 전망",
-"c": "biz",
-"l": [
-{
-"s": "AI타임스",
-"u": "https://www.aitimes.com/news/articleView.html?idxno=218952"
-}
-],
-"g": "오픈AI가 2027년 광고 수익으로 전 세계 무료 챗GPT 이용자 서비스 비용을 모두 충당할 수 있을 것으로 본다고 전해졌어요."
-},
-{
-"t": "아마존 의료 AI 에이전트, 자연어 명령에 보안 취약점 노출",
-"c": "policy",
-"l": [
-{
-"s": "전자신문",
-"u": "https://www.etnews.com/20261229000053"
-}
-],
-"g": "이스라엘 보안 기업 레인시큐리티가 아마존 '헬스 AI 어시스턴트'를 시험했더니 간단한 명령만으로 내부 정보와 보안 취약점이 드러났다고 FT가 전했어요."
-},
-{
-"t": "모호한 지시에 약한 코딩 AI, 새 평가 Senior SWE-bench",
+"t": "리만 가설 증명 코드로 AI 학습...큐원 수학 증명 성공률 39%→70%",
 "c": "paper",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218984"
+}
+],
+"g": "중국 연구진이 클로드가 만든 방대한 수학 코드를 학습에 썼어요. 큐원의 수학 증명 성공률이 39%에서 70%로 올랐다고 해요.",
+"w": "AI가 만든 수학 성과가 다른 AI의 교재로 쓰였어요."
+},
+{
+"t": "모호한 지시에 코딩 AI 고전, 새 벤치마크 공개",
+"c": "model",
 "l": [
 {
 "s": "The Decoder",
 "u": "https://the-decoder.com/vague-prompts-are-holding-your-ai-coding-agent-back-new-benchmark-shows/"
 }
 ],
-"g": "18개 AI 모델에 짧은 지시만 주고 평가했더니 최고 점수가 34.6퍼센트였어요. 지시를 정확히 줄수록 정답률이 올랐어요."
+"g": "Senior SWE-bench는 AI 18종에 간단한 지시만 줘요. 최고 점수인 Claude Fable 5도 정확성과 코드 품질을 함께 보면 34.6%에 그쳤어요.",
+"w": "지시가 구체적일수록 코딩 AI 결과가 나아져요."
+},
+{
+"t": "구글, 내년 1월부터 애드 매니저에 AI 에이전트 접근 제한",
+"c": "policy",
+"l": [
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/google-will-ban-ai-agents-from-accessing-its-ad-platforms-starting-in-january-2027/"
+}
+],
+"g": "AI 에이전트와 자율 브라우저는 구글의 허락을 받아야 접근할 수 있어요. 구글은 전면 금지는 아니라고 밝혔어요."
+},
+{
+"t": "아임웹-피클, AI 비서 기반 자사몰 쇼핑 연동 협력",
+"c": "service",
+"l": [
+{
+"s": "ZDNet Korea",
+"u": "https://zdnet.co.kr/view/?no=20261229175737"
+},
+{
+"s": "연합뉴스",
+"u": "https://www.yna.co.kr/view/AKR20261229134600017"
+}
+],
+"kr": 1,
+"g": "피클은 예약, 전화 대행, 상품 구매를 대신 처리하는 개인용 AI 비서예요. 아임웹 브랜드 쇼핑몰과 연동을 추진해요."
+},
+{
+"t": "오픈AI, 안전 문제 제기한 연구원에 승진 불이익 의혹...회사 측은 부인",
+"c": "policy",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218960"
+}
+],
+"g": "전직 연구원이 안전 문제를 제기한 연구원에게 승진 불이익을 주려 했다고 진술했어요. 회사는 부인했어요."
 }
 ],
 "more": [
 {
-"t": "AI 에이전트 행동 책임, 이용자가 질 수 있다는 연구",
+"t": "LLaDA3.0-Live, 실시간 양방향 음성 대화 오픈소스 모델",
 "c": "paper",
+"l": [
+{
+"s": "Hugging Face 논문",
+"u": "https://huggingface.co/papers/2612.44721"
+}
+]
+},
+{
+"t": "샤오미, 영상 속 3D 공간 실시간 이해하는 40억 매개변수 AI 공개",
+"c": "model",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218979"
+}
+],
+"kr": 1
+},
+{
+"t": "고객 대신 환불·해지 요청하는 AI...인간 상담원은 더 바빠졌다",
+"c": "service",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218982"
+}
+]
+},
+{
+"t": "AI 에이전트 실수, 이용자가 책임질 수 있다는 경고",
+"c": "policy",
 "l": [
 {
 "s": "The Decoder",
@@ -253,179 +274,171 @@
 ]
 },
 {
-"t": "딥마인드 연구진, AI는 아직 협업에 약하다",
+"t": "오픈AI, 챗GPT 대화창서 음악 전체 재생 추진...스포티파이 연동 확대",
+"c": "service",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218981"
+}
+],
+"kr": 1
+},
+{
+"t": "AI 채팅 '크랙' 선정성·검수 기준 논란…뤼튼 \"책임 있게 관리\"",
+"c": "policy",
+"l": [
+{
+"s": "연합뉴스",
+"u": "https://www.yna.co.kr/view/AKR20261229133552017"
+},
+{
+"s": "블로터",
+"u": "https://www.bloter.net/news/articleView.html?idxno=682645"
+}
+],
+"kr": 1
+},
+{
+"t": "미 법원, 오픈AI에 애플 영업비밀 소송 관련 문서 제출 명령",
+"c": "policy",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218983"
+}
+]
+},
+{
+"t": "소니, 플레이스테이션 개인정보 AI 학습에 활용 명시...별도 거부 설정 없어",
+"c": "policy",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218987"
+}
+]
+},
+{
+"t": "텐센트, 중국산 AI 칩 구매 확대...엔플레임 거래액 2.6배로 증가",
+"c": "chip",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218974"
+}
+]
+},
+{
+"t": "엔비디아, AI 칩 노린 범죄조직의 '10만달러 뇌물' 의혹 조사",
+"c": "chip",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218965"
+}
+]
+},
+{
+"t": "[단독]SK하이닉스, 청주 HBM 후공정 또 확장…HBM4E 대응 채비",
+"c": "chip",
+"l": [
+{
+"s": "블로터",
+"u": "https://www.bloter.net/news/articleView.html?idxno=682630"
+}
+],
+"kr": 1
+},
+{
+"t": "중국 AI 하루 토큰 사용량 1200조개 돌파...반년 만에 2.4배",
+"c": "biz",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218962"
+}
+]
+},
+{
+"t": "노타, ICLR서 GPU 메모리 절감·AI 모델 경량화 논문 2편 채택",
+"c": "paper",
+"l": [
+{
+"s": "전자신문",
+"u": "https://www.etnews.com/20261229000454"
+},
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218975"
+}
+],
+"kr": 1
+},
+{
+"t": "AI가 쓰고 심사한 논문, 연구 방법도 닮아가",
+"c": "paper",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218966"
+},
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/ai-agents-and-ai-assisted-peer-reviews-are-standardizing-statistical-methods-across-science/"
+}
+]
+},
+{
+"t": "오픈그래프랩스, 로봇 손 촉각 데이터 기술로 45억 프리시드 유치",
+"c": "biz",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218969"
+}
+],
+"kr": 1
+},
+{
+"t": "강서구, 전국 최초 '인공지능 제설 로봇' 시범 투입",
+"c": "chip",
+"l": [
+{
+"s": "전자신문",
+"u": "https://www.etnews.com/20261229000294"
+}
+],
+"kr": 1
+},
+{
+"t": "국정원 \"내년 '자율해킹 AI' 확산…생활가전까지 위협\"",
+"c": "policy",
+"l": [
+{
+"s": "연합뉴스",
+"u": "https://www.yna.co.kr/view/AKR20261229096200017"
+}
+],
+"kr": 1
+},
+{
+"t": "미국·유럽 시민들 AI 기업 불신...과반 \"개발 속도 늦춰야\"",
+"c": "policy",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=218986"
+}
+]
+},
+{
+"t": "딥마인드, AI는 협업이 약해 일자리 안전하다는 분석",
 "c": "paper",
 "l": [
 {
 "s": "The Decoder",
 "u": "https://the-decoder.com/your-job-is-safe-for-now-only-because-ai-is-still-terrible-at-working-together-deepmind-researchers-say/"
-}
-]
-},
-{
-"t": "힌튼, 고성능 오픈 모델 금지 촉구...\"내년 AI판 체르노빌 위험\"",
-"c": "policy",
-"l": [
-{
-"s": "AI타임스",
-"u": "https://www.aitimes.com/news/articleView.html?idxno=218961"
-}
-]
-},
-{
-"t": "中, 인공지능 기본법 제정 본격화…81개 조항에 산업 육성부터 안전관리·법적 책임까지",
-"c": "policy",
-"l": [
-{
-"s": "인공지능신문",
-"u": "https://www.aitimes.kr/news/articleView.html?idxno=43465"
-}
-]
-},
-{
-"t": "\"AI 기업도 제품 안전성에 책임져야\"…인도, 생성 콘텐츠 표시·추적 의무화 추진",
-"c": "policy",
-"l": [
-{
-"s": "인공지능신문",
-"u": "https://www.aitimes.kr/news/articleView.html?idxno=43466"
-}
-]
-},
-{
-"t": "과기정통부 \"보안 특화 AI 중간버전 내년 1월 현장 투입\"",
-"c": "service",
-"l": [
-{
-"s": "연합뉴스",
-"u": "https://www.yna.co.kr/view/AKR20261229085400017"
-}
-],
-"kr": 1
-},
-{
-"t": "국민성장펀드, DPU·감속기·천안 AIDC 등 1.25조 승인…올해 34.7조 공급",
-"c": "biz",
-"l": [
-{
-"s": "AI타임스",
-"u": "https://www.aitimes.com/news/articleView.html?idxno=218959"
-},
-{
-"s": "연합뉴스",
-"u": "https://www.yna.co.kr/view/AKR20261228156300002"
-}
-],
-"kr": 1
-},
-{
-"t": "AI 반도체 패키징·차세대 원자로 냉각…중견기업 주도할 '10대 초격차 기술' 확정",
-"c": "policy",
-"l": [
-{
-"s": "전자신문",
-"u": "https://www.etnews.com/20261229000264"
-},
-{
-"s": "연합뉴스",
-"u": "https://www.yna.co.kr/view/AKR20261228150600003"
-}
-],
-"kr": 1
-},
-{
-"t": "미국, 중국 최대 D램 업체 CXMT 군수기업 명단서 제외",
-"c": "chip",
-"l": [
-{
-"s": "AI타임스",
-"u": "https://www.aitimes.com/news/articleView.html?idxno=218958"
-}
-]
-},
-{
-"t": "코드 작성 넘어 소프트웨어 구조까지 재설계…알리바바, AI 코딩 에이전트 고도화",
-"c": "service",
-"l": [
-{
-"s": "인공지능신문",
-"u": "https://www.aitimes.kr/news/articleView.html?idxno=43463"
-}
-]
-},
-{
-"t": "네이버 D2SF, 피지컬 AI 스타트업 '오픈그래프랩스'에 투자",
-"c": "biz",
-"l": [
-{
-"s": "연합뉴스",
-"u": "https://www.yna.co.kr/view/AKR20261229067300017"
-}
-],
-"kr": 1
-},
-{
-"t": "과기정통부 \"AI 업체 레브잇 ISMS 미취득 확인…과태료 처분\"",
-"c": "policy",
-"l": [
-{
-"s": "연합뉴스",
-"u": "https://www.yna.co.kr/view/AKR20261229080800017"
-}
-],
-"kr": 1
-},
-{
-"t": "올해 한국인 최다 이용 앱은 카카오톡…챗GPT 첫 10위권 진입",
-"c": "service",
-"l": [
-{
-"s": "연합뉴스",
-"u": "https://www.yna.co.kr/view/AKR20261229037700017"
-}
-],
-"kr": 1
-},
-{
-"t": "'비뇨기과 원장' 추천이라더니 가짜 의사…AI 광고 무더기 적발",
-"c": "policy",
-"l": [
-{
-"s": "연합뉴스",
-"u": "https://www.yna.co.kr/view/AKR20261229058700017"
-}
-],
-"kr": 1
-},
-{
-"t": "두산로보틱스, 새해 AI 디팔레타이저 출시…로봇 포트폴리오 확대",
-"c": "chip",
-"l": [
-{
-"s": "ZDNet Korea",
-"u": "https://zdnet.co.kr/view/?no=20261229104150"
-}
-],
-"kr": 1
-},
-{
-"t": "그래파이, AI 에이전트용 DB 엔진 ‘아카식DB 라이트’ 무료 공개",
-"c": "service",
-"l": [
-{
-"s": "ZDNet Korea",
-"u": "https://zdnet.co.kr/view/?no=20261229105847"
-}
-],
-"kr": 1
-},
-{
-"t": "美 은행들, AI 해킹에 IT 예산 재배분…“보안투자 최우선”",
-"c": "policy",
-"l": [
-{
-"s": "전자신문",
-"u": "https://www.etnews.com/20261229000141"
 }
 ]
 }
