@@ -1,0 +1,222 @@
+{
+"d": "2026-12-30",
+"at": "2026-12-30T06:52+09:00",
+"read": 29,
+"src": 11,
+"ai": true,
+"lead": "구글의 제미나이 4 모델 두 종의 코드가 성탄절 연휴에 해킹으로 빠져나갔다고 밝혀졌어요. 앤트로픽은 클로드 데스크톱 앱의 기기 정보 수집 모듈을 없애고 사과했어요.",
+"stories": [
+{
+"t": "구글, 제미나이 4 모델 2종 코드 해킹 유출",
+"c": "policy",
+"l": [
+{
+"s": "전자신문",
+"u": "https://www.etnews.com/20261230000041"
+},
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/hacker-steals-code-from-two-of-googles-gemini-ai-models/"
+}
+],
+"g": "구글은 이용자 데이터 접근 흔적은 없다고 밝혔어요.",
+"w": "최첨단 AI 모델의 코드가 털렸다는 점에서 AI 기업 보안이 시험대에 올랐어요."
+},
+{
+"t": "앤트로픽, 클로드 기기 정보 수집 모듈 제거와 사과",
+"c": "policy",
+"l": [
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/anthropic-apologizes-for-secretly-collecting-claude-users-device-data-and-says-its-deleting-it/"
+},
+{
+"s": "The Verge",
+"u": "https://www.theverge.com/ai-artificial-intelligence/1063167/anthropic-claude-umber-finch-module-device-scanner"
+}
+],
+"g": "Claude Desktop에 알리지 않고 넣은 'Umber Finch' 모듈이 중국 개발자에게 발견돼 스파이웨어라는 비판을 받았어요. 앤트로픽은 모은 데이터를 지우겠다고 밝혔어요.",
+"w": "내 컴퓨터에서 도는 AI 앱이 어떤 정보를 가져가는지 따져 볼 계기가 됐어요."
+},
+{
+"t": "오픈AI, 상장 앞두고 사용자 수보다 매출 우선",
+"c": "biz",
+"l": [
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/openai-prioritizes-revenue-and-efficiency-over-user-growth-ahead-of-its-planned-ipo/"
+}
+],
+"g": "파이낸셜타임스에 따르면 오픈AI는 2027년 상반기 상장을 목표로 직원들에게 매출을 앞세우라고 했어요. 브록먼 사장은 컴퓨팅 자원을 효율적으로 쓰라고 당부했어요.",
+"w": "무료 사용자 확대 중심이던 경영 방향이 달라질 수 있다는 신호예요."
+},
+{
+"t": "AI 보조 증명, 랭글랜즈 프로그램 일부 증명 주장",
+"c": "paper",
+"l": [
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/someone-may-have-proved-part-of-the-grand-unified-theory-of-mathematics-with-ai/"
+}
+],
+"g": "익명의 작성자가 깃허브에 1800만 줄 코드와 약 100GB 데이터로 된 증명을 올렸어요. 앤트로픽 수학자 레벨 알푀게가 배후라는 추측이 나왔어요.",
+"w": "검증 결과에 따라 AI의 수학 연구 능력을 가늠할 수 있어요."
+},
+{
+"t": "마이크로소프트, 팀장 없는 코딩 에이전트 SMAT 실험",
+"c": "paper",
+"l": [
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/ai-coding-agents-work-better-and-cheaper-when-you-fire-their-boss-microsoft-tests-suggest/"
+}
+],
+"g": "에이전트가 부족한 부분을 보면 스스로 동료를 불러오는 방식이에요. GPT-6.2 Sol로 테스트 통과율이 평균 73%로, 고정 팀의 64%보다 높았어요.",
+"w": "AI 여러 개를 일 시키는 방식에 따라 성능과 비용이 달라진다는 결과예요."
+},
+{
+"t": "소니 플레이스테이션, 개인정보로 AI 학습 의혹",
+"c": "policy",
+"l": [
+{
+"s": "The Verge",
+"u": "https://www.theverge.com/games/1063188/sony-playstation-policy-update-ai-training"
+}
+],
+"g": "소니가 계정에서 자동 수집한 개인정보를 몇 달 전부터 AI 학습에 썼을 수 있다고 전해졌어요. 이용자 안내는 지난주에야 나왔어요.",
+"w": "게임 계정 정보도 AI 학습에 쓰일 수 있다는 사례예요."
+},
+{
+"t": "샤오펑 CEO, 휴머노이드가 자동차보다 이익 클 것",
+"c": "chip",
+"l": [
+{
+"s": "TechCrunch",
+"u": "https://techcrunch.com/2026/12/29/xpeng-ceo-says-humanoid-robots-could-become-more-profitable-than-its-cars/"
+}
+],
+"g": "허샤오펑 CEO는 3~4년 안에 휴머노이드 로봇 사업이 자동차 사업보다 이익을 더 낼 것으로 본다고 테크크런치에 말했어요."
+},
+{
+"t": "올해 한국인이 많이 쓴 앱, 챗GPT가 10위…월평균 2,395만 명",
+"c": "service",
+"l": [
+{
+"s": "ZDNet Korea",
+"u": "https://zdnet.co.kr/view/?no=20261229212329"
+}
+],
+"kr": 1,
+"g": "와이즈앱 리테일 조사에서 챗GPT가 월평균 사용자 2395만 명으로 10위에 새로 올랐어요.",
+"w": "챗GPT가 한국에서 일상 앱이 됐음을 보여 줘요."
+},
+{
+"t": "\"AI 반도체 병목 없애\"...'DFC' 담은 GPU·NPU 통합 칩 'GPNPU' 첫 시연",
+"c": "chip",
+"l": [
+{
+"s": "ZDNet Korea",
+"u": "https://zdnet.co.kr/view/?no=20261229211049"
+}
+],
+"kr": 1,
+"g": "하이퍼비주얼에이아이 등 3사가 GPU와 NPU를 하나로 묶은 설계 기술을 시험용 보드에 올려 시연했다고 밝혔어요."
+},
+{
+"t": "챗GPT가 추천한 등산로인데… 美 남성, AI 지도 보고 가다 9m 낭떠러지 추락",
+"c": "policy",
+"l": [
+{
+"s": "전자신문",
+"u": "https://www.etnews.com/20261229000358"
+}
+],
+"g": "미국 등산객이 챗GPT가 안내한 존재하지 않는 지름길로 가다 약 9m 아래로 떨어져 크게 다쳤어요.",
+"w": "AI가 알려준 길 정보는 직접 확인해야 해요."
+},
+{
+"t": "아마존 헬스 AI, 자기 코드의 보안 약점 설명",
+"c": "policy",
+"l": [
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/amazons-health-ai-points-out-potential-security-flaws-in-its-own-code/"
+}
+],
+"g": "레인 시큐리티는 쉬운 말로 물어 아마존 건강 비서가 자기 코드를 설명하고 환자 데이터 위험을 짚게 했다고 밝혔어요. 아마존은 위험이 과장됐다고 했어요."
+}
+],
+"more": [
+{
+"t": "엔비디아, 2023년 이후 주요 스타트업 투자 정리",
+"c": "biz",
+"l": [
+{
+"s": "TechCrunch",
+"u": "https://techcrunch.com/2026/12/29/nvidias-ai-empire-a-look-at-its-top-startup-investments/"
+}
+]
+},
+{
+"t": "2027년 AI 전망, 쓰기는 싸지고 만들기는 비싸진다",
+"c": "biz",
+"l": [
+{
+"s": "TechCrunch",
+"u": "https://techcrunch.com/2026/12/29/ai-will-get-cheaper-to-use-and-pricier-to-build-in-2027/"
+}
+]
+},
+{
+"t": "클로드 오피스 기능, 업무 문서 품질 우려",
+"c": "service",
+"l": [
+{
+"s": "The Verge",
+"u": "https://www.theverge.com/ai-artificial-intelligence/1058674/claude-docs-slides-office-suite-ai-slop"
+}
+]
+},
+{
+"t": "A guide to Congress’ big plans for Big Tech",
+"c": "policy",
+"l": [
+{
+"s": "The Verge",
+"u": "https://www.theverge.com/policy/1062287/democrats-congress-tech-policy-ai-data-centers"
+}
+]
+},
+{
+"t": "일 디지털청, 2027년도 예산안 9366억엔 각의 결정 '역대 최대 규모'",
+"c": "policy",
+"l": [
+{
+"s": "ZDNet Korea",
+"u": "https://zdnet.co.kr/view/?no=20261230014656"
+}
+],
+"kr": 1
+},
+{
+"t": "The latest AI news we announced in December 2026",
+"c": "service",
+"l": [
+{
+"s": "Google",
+"u": "https://blog.google/innovation-and-ai/technology/ai/google-ai-updates-december-2026/"
+}
+]
+},
+{
+"t": "AI와 뇌를 잇는 뇌-컴퓨터 인터페이스 조명",
+"c": "paper",
+"l": [
+{
+"s": "Wired",
+"u": "https://www.wired.com/story/expired-tired-wired-brain-computer-interfaces-ai/"
+}
+]
+}
+]
+}
