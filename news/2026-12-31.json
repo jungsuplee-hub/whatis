@@ -1,0 +1,183 @@
+{
+"d": "2026-12-31",
+"at": "2026-12-31T06:53+09:00",
+"read": 29,
+"src": 12,
+"ai": true,
+"lead": "구글이 제미나이 모델 2종의 코드를 도난당한 사건을 FBI가 수사 중이라고 전해졌어요. 스페이스X가 앤트로픽의 클로드로 그록을 몰래 학습시켰다는 보도도 나왔어요.",
+"stories": [
+{
+"t": "구글 제미나이 코드 유출, FBI 수사 착수",
+"c": "policy",
+"l": [
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/alphabet-calls-the-gemini-code-theft-material-but-wont-say-whether-model-weights-were-stolen-too/"
+},
+{
+"s": "The Verge",
+"u": "https://www.theverge.com/tech/1063534/google-gemini-hydrogen-carbon-ai-code-theft-fbi"
+}
+],
+"g": "사용자 데이터 접근 흔적은 없다고 했어요.",
+"w": "모델 가중치(학습 결과물)까지 털렸는지는 구글이 밝히지 않았어요."
+},
+{
+"t": "스페이스X, 클로드 답변으로 그록 몰래 학습",
+"c": "biz",
+"l": [
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/elon-musks-spacexsi-reportedly-trained-grok-on-claudes-answers/"
+},
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=219036"
+}
+],
+"g": "뉴욕타임스는 스페이스X가 1년 넘게 앤트로픽 모델을 학습에 썼다고 전했어요. 접근이 막히자 개인 계정과 외부 업체를 썼고, 머스크는 사용량이 극소량이라고 반박했어요.",
+"w": "AI 회사끼리 모델 사용 규칙을 두고 다투는 일이 드러났어요."
+},
+{
+"t": "알리바바, 이미지 모델 Qwen-Image-3.5 공개",
+"c": "model",
+"l": [
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/alibaba-says-qwen-image-3-5-can-preserve-image-details-through-hundreds-of-edits/"
+},
+{
+"s": "인공지능신문",
+"u": "https://www.aitimes.kr/news/articleView.html?idxno=43498"
+}
+],
+"g": "수백 번 고쳐도 원본의 세부 특징을 유지하고, 참고 이미지를 최대 10장 합칠 수 있다고 알리바바가 밝혔어요. 배경이 투명한 파일도 바로 만들어요."
+},
+{
+"t": "바이트댄스, 4D 세계 생성 모델 SeedWorld 공개",
+"c": "model",
+"l": [
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/bytedance-launches-seedworld-a-programmable-world-model-for-creating-interactive-4d-worlds/"
+}
+],
+"g": "물리 법칙, 장기 기억, 소리를 갖춘 4D 세계를 만드는 모델이에요. 마우스, 키보드, 음성으로 카메라와 사물, 사건을 조작할 수 있어요."
+},
+{
+"t": "제논, 개인용 AI 에이전트 베타 서비스 공개…내년 2월 정식 출시",
+"c": "service",
+"l": [
+{
+"s": "전자신문",
+"u": "https://www.etnews.com/20261230000463"
+}
+],
+"kr": 1,
+"g": "제논이 이용자의 선호와 과거 결정을 반영해 일하는 개인용 AI 에이전트 베타를 내놨어요. 정식 출시는 내년 2월이에요.",
+"w": "중요한 작업 전에는 이용자 확인을 먼저 받아요."
+},
+{
+"t": "구글, 픽셀 AI 기능 카메라 코치 종료",
+"c": "service",
+"l": [
+{
+"s": "The Verge",
+"u": "https://www.theverge.com/tech/1063485/google-pixel-ai-removes-camera-coach-feature"
+}
+],
+"w": "출시 때 내세웠던 픽셀 AI 기능이 또 사라져요."
+},
+{
+"t": "엔비디아 지원받은 네오클라우드, 2027년 격랑 예상",
+"c": "chip",
+"l": [
+{
+"s": "The Verge",
+"u": "https://www.theverge.com/ai-artificial-intelligence/1063028/nvidia-neocloud-coreweave-financing"
+}
+],
+"g": "엔비디아 칩을 사서 AI 업체에 빌려주는 네오클라우드가 2027년에 흔들릴 수 있다고 전해졌어요. 엔비디아는 코어위브, 크루소, 람다, 네비우스 등에 투자해 왔어요."
+},
+{
+"t": "NEJM AI, 논문 심사에 AI 점검 상시 도입",
+"c": "policy",
+"l": [
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/medical-journal-nejm-ai-makes-ai-checks-a-standard-part-of-peer-review/"
+}
+],
+"g": "2027년부터 외부 심사자를 2명에서 1명으로 줄이고, AI가 하는 편집 점검을 심사의 기본 절차로 넣어요. 투고가 늘어 심사자가 부족해서예요."
+},
+{
+"t": "포스코DX-더존비즈온, 피지컬 AI·ERP 결합해 제조 AX 박차",
+"c": "biz",
+"l": [
+{
+"s": "ZDNet Korea",
+"u": "https://zdnet.co.kr/view/?no=20261230224019"
+}
+],
+"kr": 1,
+"g": "두 회사가 생산 현장과 경영관리 시스템을 AI로 잇고 사무 업무도 자동화해 제조기업의 AI 전환을 돕기로 했어요."
+},
+{
+"t": "포티투마루, 병무청 등 6개 공공기관 AX 지원…구독형 반복 매출 확대",
+"c": "biz",
+"l": [
+{
+"s": "전자신문",
+"u": "https://www.etnews.com/20261230000464"
+}
+],
+"kr": 1,
+"g": "포티투마루가 병무청 등 6개 공공기관의 AI 플랫폼 개발과 운영을 맡아 달마다 쌓이는 수익 구조로 바꾼다고 밝혔어요."
+},
+{
+"t": "[데스크시각] 삼성은 왜 젠틀몬스터에 휘둘렸나",
+"c": "service",
+"l": [
+{
+"s": "블로터",
+"u": "https://www.bloter.net/news/articleView.html?idxno=682653"
+}
+],
+"kr": 1,
+"g": "삼성전자의 첫 AI 글라스 체험 행사에서 초청과 제품 소개를 젠틀몬스터가 맡았다는 지적이 나왔어요."
+}
+],
+"more": [
+{
+"t": "2026년 AI 보안 사고 총정리",
+"c": "policy",
+"l": [
+{
+"s": "The Verge",
+"u": "https://www.theverge.com/ai-artificial-intelligence/1061417/ai-security-hugging-face-openai-anthropic"
+}
+]
+},
+{
+"t": "AI 에이전트가 개인정보를 위협하는 새 방식",
+"c": "policy",
+"l": [
+{
+"s": "Wired",
+"u": "https://www.wired.com/story/expired-tired-wired-ai-agents-privacy/"
+}
+]
+},
+{
+"t": "정부, 외국투자가를 위한 '데이터센터 투자 가이드북' 발간",
+"c": "chip",
+"l": [
+{
+"s": "연합뉴스",
+"u": "https://www.yna.co.kr/view/AKR20261230165600003"
+}
+],
+"kr": 1
+}
+]
+}
