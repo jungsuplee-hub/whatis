@@ -1,27 +1,11 @@
 {
 "d": "2026-12-31",
-"at": "2026-12-31T06:53+09:00",
-"read": 29,
+"at": "2026-12-31T12:52+09:00",
+"read": 98,
 "src": 12,
 "ai": true,
-"lead": "구글이 제미나이 모델 2종의 코드를 도난당한 사건을 FBI가 수사 중이라고 전해졌어요. 스페이스X가 앤트로픽의 클로드로 그록을 몰래 학습시켰다는 보도도 나왔어요.",
+"lead": "스페이스X가 1년 넘게 앤트로픽의 클로드 답변으로 자사 그록을 학습시켰다는 보도가 나왔어요. 구글에 이어 앤트로픽도 비슷한 시기에 해킹 시도를 받았다고 전해졌어요.",
 "stories": [
-{
-"t": "구글 제미나이 코드 유출, FBI 수사 착수",
-"c": "policy",
-"l": [
-{
-"s": "The Decoder",
-"u": "https://the-decoder.com/alphabet-calls-the-gemini-code-theft-material-but-wont-say-whether-model-weights-were-stolen-too/"
-},
-{
-"s": "The Verge",
-"u": "https://www.theverge.com/tech/1063534/google-gemini-hydrogen-carbon-ai-code-theft-fbi"
-}
-],
-"g": "사용자 데이터 접근 흔적은 없다고 했어요.",
-"w": "모델 가중치(학습 결과물)까지 털렸는지는 구글이 밝히지 않았어요."
-},
 {
 "t": "스페이스X, 클로드 답변으로 그록 몰래 학습",
 "c": "biz",
@@ -33,74 +17,216 @@
 {
 "s": "AI타임스",
 "u": "https://www.aitimes.com/news/articleView.html?idxno=219036"
-}
-],
-"g": "뉴욕타임스는 스페이스X가 1년 넘게 앤트로픽 모델을 학습에 썼다고 전했어요. 접근이 막히자 개인 계정과 외부 업체를 썼고, 머스크는 사용량이 극소량이라고 반박했어요.",
-"w": "AI 회사끼리 모델 사용 규칙을 두고 다투는 일이 드러났어요."
 },
 {
-"t": "알리바바, 이미지 모델 Qwen-Image-3.5 공개",
-"c": "model",
+"s": "전자신문",
+"u": "https://www.etnews.com/20261231000061"
+}
+],
+"g": "뉴욕타임스는 스페이스X가 1년 넘게 앤트로픽 모델을 그록 학습에 썼다고 보도했어요. 접근이 막히자 개인 계정과 외부 업체를 썼다고 해요. 머스크는 사용량이 극소량이라고 반박했어요.",
+"w": "AI 회사끼리 모델 답변을 학습에 쓰는 문제가 불거졌어요."
+},
+{
+"t": "구글 제미나이 코드 유출, 앤트로픽도 해킹 표적",
+"c": "policy",
 "l": [
 {
 "s": "The Decoder",
-"u": "https://the-decoder.com/alibaba-says-qwen-image-3-5-can-preserve-image-details-through-hundreds-of-edits/"
+"u": "https://the-decoder.com/alphabet-calls-the-gemini-code-theft-material-but-wont-say-whether-model-weights-were-stolen-too/"
+},
+{
+"s": "The Verge",
+"u": "https://www.theverge.com/tech/1063534/google-gemini-hydrogen-carbon-ai-code-theft-fbi"
+},
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=219037"
+}
+],
+"g": "FBI가 수사 중이고, 앤트로픽도 비슷한 시기 침입 시도를 막았다고 전해졌어요.",
+"w": "모델 가중치가 유출됐는지는 구글이 밝히지 않았어요."
+},
+{
+"t": "앤트로픽, 오퍼스 5.6 데이터 30일 보관으로 제한",
+"c": "policy",
+"l": [
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/anthropic-limits-zero-data-retention-for-businesses-using-claude-opus-5-6/"
+}
+],
+"g": "앤트로픽은 클로드 오퍼스 5.6의 입력과 답변을 데이터 무보관 계약 기업에도 기본 30일 보관한다고 했어요. 표적 탈옥과 국가 지원 스파이 활동을 막기 위해서라고 밝혔어요.",
+"w": "기업 고객은 데이터 보관 조건을 다시 확인해야 해요."
+},
+{
+"t": "“AI 개발 늦춰도 보안이 먼저”…다리오 아모데이, 앤트로픽의 2027년 최우선 전략 선언",
+"c": "biz",
+"l": [
+{
+"s": "인공지능신문",
+"u": "https://www.aitimes.kr/news/articleView.html?idxno=43506"
+}
+],
+"g": "앤트로픽 CEO 다리오 아모데이는 모델 개발 속도가 늦어져도 보안 투자를 크게 늘리겠다고 밝혔어요."
+},
+{
+"t": "KT '이음큐브'서도 KTX 예매된다…환승 열차도 한번에",
+"c": "service",
+"l": [
+{
+"s": "ZDNet Korea",
+"u": "https://zdnet.co.kr/view/?no=20261231102458"
+},
+{
+"s": "연합뉴스",
+"u": "https://www.yna.co.kr/view/AKR20261231043500017"
+}
+],
+"kr": 1,
+"g": "KT 컨소시엄의 이음큐브에서 KTX 조회와 예매, 결제가 가능해졌어요. 환승 열차도 함께 찾아 준다고 해요.",
+"w": "어르신도 전화나 문자로 AI를 쓸 수 있어요."
+},
+{
+"t": "네이버 '버드' 소상공인 AI 비서로 변신…매장 관리 돕는다",
+"c": "service",
+"l": [
+{
+"s": "연합뉴스",
+"u": "https://www.yna.co.kr/view/AKR20261231050700017"
+},
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=219046"
 },
 {
 "s": "인공지능신문",
-"u": "https://www.aitimes.kr/news/articleView.html?idxno=43498"
+"u": "https://www.aitimes.kr/news/articleView.html?idxno=43503"
 }
 ],
-"g": "수백 번 고쳐도 원본의 세부 특징을 유지하고, 참고 이미지를 최대 10장 합칠 수 있다고 알리바바가 밝혔어요. 배경이 투명한 파일도 바로 만들어요."
+"kr": 1,
+"g": "네이버 AI 비서 버드와 스마트플레이스를 연결해 사장님이 대화만으로 쿠폰 발급, 리뷰 관리, 매출 분석을 할 수 있게 했어요.",
+"w": "소상공인이 별도 관리 페이지 없이 매장을 운영할 수 있어요."
 },
 {
-"t": "바이트댄스, 4D 세계 생성 모델 SeedWorld 공개",
+"t": "카카오, AI 안전 기준 강화…\"결제·계약 전 사람 승인 필수\"",
+"c": "policy",
+"l": [
+{
+"s": "연합뉴스",
+"u": "https://www.yna.co.kr/view/AKR20261231057000017"
+},
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=219057"
+}
+],
+"kr": 1,
+"g": "카카오가 결제, 계약, 데이터 삭제처럼 되돌리기 어려운 작업은 AI 에이전트가 사람 승인을 받도록 안전 기준을 강화했어요.",
+"w": "에이전트에게 일을 맡길 때 최종 결정권을 사람이 쥐게 돼요."
+},
+{
+"t": "요기요, AI 에이전트 '피클' 협력…대화형 주문·결제 연동 추진",
+"c": "service",
+"l": [
+{
+"s": "연합뉴스",
+"u": "https://www.yna.co.kr/view/AKR20261231081800030"
+}
+],
+"kr": 1,
+"g": "요기요가 개인용 AI 에이전트 피클과 손잡고 대화만으로 음식 주문과 결제를 연동하기로 했어요."
+},
+{
+"t": "바이트댄스, 프로그래밍 가능한 월드모델 시드월드 공개",
 "c": "model",
 "l": [
+{
+"s": "인공지능신문",
+"u": "https://www.aitimes.kr/news/articleView.html?idxno=43505"
+},
 {
 "s": "The Decoder",
 "u": "https://the-decoder.com/bytedance-launches-seedworld-a-programmable-world-model-for-creating-interactive-4d-worlds/"
 }
 ],
-"g": "물리 법칙, 장기 기억, 소리를 갖춘 4D 세계를 만드는 모델이에요. 마우스, 키보드, 음성으로 카메라와 사물, 사건을 조작할 수 있어요."
+"g": "소리와 물리, 장기 기억을 갖춘 4D 가상세계를 만들고 마우스, 키보드, 음성으로 카메라와 사건을 조절할 수 있다고 해요. 실제 로봇 훈련에도 쓰겠다는 구상이에요.",
+"w": "가상세계로 로봇을 훈련하는 기술 경쟁이 이어져요."
 },
 {
-"t": "제논, 개인용 AI 에이전트 베타 서비스 공개…내년 2월 정식 출시",
+"t": "알리바바, 수백 번 편집해도 유지되는 큐웬 이미지 3.5",
+"c": "model",
+"l": [
+{
+"s": "인공지능신문",
+"u": "https://www.aitimes.kr/news/articleView.html?idxno=43498"
+},
+{
+"s": "The Decoder",
+"u": "https://the-decoder.com/alibaba-says-qwen-image-3-5-can-preserve-image-details-through-hundreds-of-edits/"
+}
+],
+"g": "이미지 생성과 편집을 합친 모델로, 수백 번 고쳐도 세부 특징을 유지한다고 밝혔어요. 참조 이미지 10장 결합과 투명 배경도 지원해요."
+},
+{
+"t": "논문 검색부터 신약·단백질 설계까지…문샷 AI, 과학연구 에이전트 공개",
 "c": "service",
 "l": [
 {
-"s": "전자신문",
-"u": "https://www.etnews.com/20261230000463"
+"s": "인공지능신문",
+"u": "https://www.aitimes.kr/news/articleView.html?idxno=43508"
+}
+],
+"g": "중국 문샷 AI가 논문 검색, 실험 데이터 분석, 신약 표적 평가, 단백질 설계, 논문 작성까지 돕는 연구용 에이전트를 선보였어요."
+},
+{
+"t": "여러 토큰을 한 번에 생성·검증한다…래블업, 독자 디퓨전 언어모델 ‘미르’ 공개",
+"c": "model",
+"l": [
+{
+"s": "인공지능신문",
+"u": "https://www.aitimes.kr/news/articleView.html?idxno=43499"
 }
 ],
 "kr": 1,
-"g": "제논이 이용자의 선호와 과거 결정을 반영해 일하는 개인용 AI 에이전트 베타를 내놨어요. 정식 출시는 내년 2월이에요.",
-"w": "중요한 작업 전에는 이용자 확인을 먼저 받아요."
+"g": "토큰을 하나씩 만들지 않고 여러 개를 동시에 생성하고 검증해 추론 속도를 높인 모델이에요. 처음부터 독자 개발했다고 밝혔어요."
 },
 {
-"t": "구글, 픽셀 AI 기능 카메라 코치 종료",
-"c": "service",
+"t": "한국 정부, AI 비서 전화 끊어도 된다는 긴급 지침",
+"c": "policy",
 "l": [
 {
-"s": "The Verge",
-"u": "https://www.theverge.com/tech/1063485/google-pixel-ai-removes-camera-coach-feature"
+"s": "The Decoder",
+"u": "https://the-decoder.com/when-ai-agents-call-south-korea-says-its-ok-to-hang-up/"
 }
 ],
-"w": "출시 때 내세웠던 픽셀 AI 기능이 또 사라져요."
+"kr": 1,
+"g": "공무원이 AI 에이전트 전화를 재량으로 끊을 수 있게 했어요. 해당 앱 주간 이용자가 두 달 새 약 50배, 117만 명으로 늘었다고 해요.",
+"w": "AI 비서 전화가 공공 창구의 부담이 되고 있어요."
 },
 {
-"t": "엔비디아 지원받은 네오클라우드, 2027년 격랑 예상",
-"c": "chip",
+"t": "AI 기술패권 경쟁 새 국면…美, 새해부터 대중국 첨단 반도체 수출 제한 강화",
+"c": "policy",
 "l": [
 {
-"s": "The Verge",
-"u": "https://www.theverge.com/ai-artificial-intelligence/1063028/nvidia-neocloud-coreweave-financing"
+"s": "인공지능신문",
+"u": "https://www.aitimes.kr/news/articleView.html?idxno=43509"
 }
 ],
-"g": "엔비디아 칩을 사서 AI 업체에 빌려주는 네오클라우드가 2027년에 흔들릴 수 있다고 전해졌어요. 엔비디아는 코어위브, 크루소, 람다, 네비우스 등에 투자해 왔어요."
+"g": "반도체뿐 아니라 제조장비와 클라우드로 쓰는 AI 연산 자원까지 통제 범위를 넓힌다고 해요."
 },
 {
-"t": "NEJM AI, 논문 심사에 AI 점검 상시 도입",
+"t": "미 NSA, AI에 취약한 암호 기술 공개...인터넷 보안 표준도 포함",
+"c": "policy",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=219044"
+}
+],
+"g": "미국 정부 5개 기관이 AI 암호 해독 연구로 위협받는 기술과 교체 우선순위를 내놨어요. 인터넷에 쓰이는 P-256도 교체 대상이지만 위협이 높아진 것은 아니라고 했어요."
+},
+{
+"t": "NEJM AI, 2027년부터 AI 점검을 동료 심사 기본으로",
 "c": "policy",
 "l": [
 {
@@ -108,58 +234,162 @@
 "u": "https://the-decoder.com/medical-journal-nejm-ai-makes-ai-checks-a-standard-part-of-peer-review/"
 }
 ],
-"g": "2027년부터 외부 심사자를 2명에서 1명으로 줄이고, AI가 하는 편집 점검을 심사의 기본 절차로 넣어요. 투고가 늘어 심사자가 부족해서예요."
+"g": "외부 심사를 2명에서 1명으로 줄이고 AI 보조 점검을 표준으로 삼아요. 심사자 부족과 투고 급증 때문이라고 해요."
 },
 {
-"t": "포스코DX-더존비즈온, 피지컬 AI·ERP 결합해 제조 AX 박차",
-"c": "biz",
-"l": [
-{
-"s": "ZDNet Korea",
-"u": "https://zdnet.co.kr/view/?no=20261230224019"
-}
-],
-"kr": 1,
-"g": "두 회사가 생산 현장과 경영관리 시스템을 AI로 잇고 사무 업무도 자동화해 제조기업의 AI 전환을 돕기로 했어요."
-},
-{
-"t": "포티투마루, 병무청 등 6개 공공기관 AX 지원…구독형 반복 매출 확대",
-"c": "biz",
-"l": [
-{
-"s": "전자신문",
-"u": "https://www.etnews.com/20261230000464"
-}
-],
-"kr": 1,
-"g": "포티투마루가 병무청 등 6개 공공기관의 AI 플랫폼 개발과 운영을 맡아 달마다 쌓이는 수익 구조로 바꾼다고 밝혔어요."
-},
-{
-"t": "[데스크시각] 삼성은 왜 젠틀몬스터에 휘둘렸나",
+"t": "구글, 픽셀 AI 기능 카메라 코치 제거",
 "c": "service",
 "l": [
 {
-"s": "블로터",
-"u": "https://www.bloter.net/news/articleView.html?idxno=682653"
-}
-],
-"kr": 1,
-"g": "삼성전자의 첫 AI 글라스 체험 행사에서 초청과 제품 소개를 젠틀몬스터가 맡았다는 지적이 나왔어요."
-}
-],
-"more": [
-{
-"t": "2026년 AI 보안 사고 총정리",
-"c": "policy",
-"l": [
-{
 "s": "The Verge",
-"u": "https://www.theverge.com/ai-artificial-intelligence/1061417/ai-security-hugging-face-openai-anthropic"
+"u": "https://www.theverge.com/tech/1063485/google-pixel-ai-removes-camera-coach-feature"
 }
 ]
 },
 {
-"t": "AI 에이전트가 개인정보를 위협하는 새 방식",
+"t": "엔비디아 투자로 큰 네오클라우드, 2027년 불안",
+"c": "chip",
+"l": [
+{
+"s": "The Verge",
+"u": "https://www.theverge.com/ai-artificial-intelligence/1063028/nvidia-neocloud-coreweave-financing"
+}
+],
+"g": "엔비디아 칩을 사서 컴퓨팅을 빌려주는 업체들이 2027년 큰 변동을 맞을 수 있다고 전했어요."
+}
+],
+"more": [
+{
+"t": "산업은행, 반도체·AIDC 등 메가프로젝트에 4조 특별자금 공급",
+"c": "biz",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=219049"
+}
+],
+"kr": 1
+},
+{
+"t": "망고부스트, 국민성장펀드 외국계 첫 투자 대상 선정…200억원 간접투자",
+"c": "biz",
+"l": [
+{
+"s": "ZDNet Korea",
+"u": "https://zdnet.co.kr/view/?no=20261231121320"
+}
+],
+"kr": 1
+},
+{
+"t": "반크 \"'모두의 AI' 동해 표기 개선됐지만…김치 中기원설 여전\"",
+"c": "service",
+"l": [
+{
+"s": "연합뉴스",
+"u": "https://www.yna.co.kr/view/AKR20261231000200371"
+}
+],
+"kr": 1
+},
+{
+"t": "문체부, 국악·드론 영상 등 AI 학습용 문화데이터 90만 건 개방",
+"c": "policy",
+"l": [
+{
+"s": "AI타임스",
+"u": "https://www.aitimes.com/news/articleView.html?idxno=219045"
+}
+],
+"kr": 1
+},
+{
+"t": "AI 생성물부터 데이터 학습까지…문체부, 생성형 AI 저작권 상담사례집 발간",
+"c": "policy",
+"l": [
+{
+"s": "인공지능신문",
+"u": "https://www.aitimes.kr/news/articleView.html?idxno=43507"
+}
+],
+"kr": 1
+},
+{
+"t": "SBS, 제보영상 AI 조작 여부 가린다…1시간 영상 분석에 93초",
+"c": "service",
+"l": [
+{
+"s": "ZDNet Korea",
+"u": "https://zdnet.co.kr/view/?no=20261231105930"
+},
+{
+"s": "인공지능신문",
+"u": "https://www.aitimes.kr/news/articleView.html?idxno=43504"
+}
+],
+"kr": 1
+},
+{
+"t": "LG전자, CES서 AI 전장 솔루션 'LG 온스파이어' 공개",
+"c": "chip",
+"l": [
+{
+"s": "ZDNet Korea",
+"u": "https://zdnet.co.kr/view/?no=20261231082520"
+},
+{
+"s": "연합뉴스",
+"u": "https://www.yna.co.kr/view/AKR20261231033800003"
+}
+],
+"kr": 1
+},
+{
+"t": "비고스, 공공기관 특화 생성형 AI '참AI' 출시…공공 AX 시장 공략",
+"c": "service",
+"l": [
+{
+"s": "전자신문",
+"u": "https://www.etnews.com/20261231000085"
+}
+],
+"kr": 1
+},
+{
+"t": "챗GPT에 털어놓은 속마음...통신비밀 보호 사각지대",
+"c": "policy",
+"l": [
+{
+"s": "ZDNet Korea",
+"u": "https://zdnet.co.kr/view/?no=20261231111909"
+}
+],
+"kr": 1
+},
+{
+"t": "잘나가던 AI도 2주 만에 점유율 반토막…짧아진 AI 전성기",
+"c": "biz",
+"l": [
+{
+"s": "ZDNet Korea",
+"u": "https://zdnet.co.kr/view/?no=20261231115727"
+}
+],
+"kr": 1
+},
+{
+"t": "'세무냥이' 이어 '편입냥이'…경희대, AI 부정행위 의혹 조사",
+"c": "policy",
+"l": [
+{
+"s": "연합뉴스",
+"u": "https://www.yna.co.kr/view/AKR20261231054300061"
+}
+],
+"kr": 1
+},
+{
+"t": "AI 에이전트가 온라인 프라이버시를 위협하는 새 방식",
 "c": "policy",
 "l": [
 {
@@ -169,12 +399,23 @@
 ]
 },
 {
-"t": "정부, 외국투자가를 위한 '데이터센터 투자 가이드북' 발간",
-"c": "chip",
+"t": "AI가 진로·예상 준비 기간 설계…고용24 '잡케어+' 시범 개시",
+"c": "service",
 "l": [
 {
 "s": "연합뉴스",
-"u": "https://www.yna.co.kr/view/AKR20261230165600003"
+"u": "https://www.yna.co.kr/view/AKR20261230137600530"
+}
+],
+"kr": 1
+},
+{
+"t": "금오공대·서울과기대 공동연구팀, AI로 뉴로모픽 반도체 난제 풀었다",
+"c": "paper",
+"l": [
+{
+"s": "전자신문",
+"u": "https://www.etnews.com/20261231000058"
 }
 ],
 "kr": 1
